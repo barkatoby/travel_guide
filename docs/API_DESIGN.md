@@ -35,7 +35,6 @@ Funktionen laufen mit den Rechten des Aufrufers (`security invoker`). Wo `securi
 | `POST /api/assistant/messages`               | Nachricht an den Assistenten, Antwort als Stream | 5       |
 | `POST /api/assistant/proposals/{id}/confirm` | Vorschlag ausführen                              | 5       |
 | `POST /api/assistant/proposals/{id}/reject`  | Vorschlag verwerfen                              | 5       |
-| `GET /api/weather`                           | Wettervorhersage für Position und Zeitraum       | 5       |
 
 ### Antworten
 

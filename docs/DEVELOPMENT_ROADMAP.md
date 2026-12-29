@@ -21,9 +21,9 @@ Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App 
 
 Auftrag 2, Nachtrag: Regionen als freie Namen, Titelbild, Duplizieren einer Reise (ohne Mitglieder, Kosten, Journal, Buchungen und Fotos) sowie Tage verschieben, einfügen, teilen und zusammenführen. Dabei bleiben die Daten der Tage, ihr Inhalt wandert. Die Migrationen `20261229120000_trip_extras.sql` und `20261229120100_media_storage.sql` müssen im gehosteten Projekt eingespielt sein.
 
-Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Fotos im Journal und als Titelbild sind umgesetzt. Es fehlt das Wetter (Dienst offen). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
+Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Fotos im Journal und als Titelbild sind umgesetzt. Die Übersicht einer Reise zeigt das Wetter je Station und am Standort, die Karte ein zuschaltbares Regenradar ([ADR 0008](adr/0008-wetter-und-regenradar.md)). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
 
-Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
+Der Wetterdienst ist auch für das KI-Werkzeug in Auftrag 5 da.
 
 Auftrag 1: Migrationen und RLS-Tests bestehen lokal. Die Datenbank liegt in der Region Frankfurt (eu-central-1); dort sind alle Migrationen eingespielt. Einladungen funktionieren als Link, der Versand per E-Mail fehlt noch.
 
@@ -35,7 +35,6 @@ Auftrag 1: Migrationen und RLS-Tests bestehen lokal. Die Datenbank liegt in der 
 | Anbieter für Strecken und Fahrzeiten (das Lastenheft nennt keinen) | Auftrag 3 |
 | Anbieter für die Adress- und Ortssuche                             | Auftrag 3 |
 | Speicherort der Kartenpakete, abhängig von Dateigröße und Kosten   | Auftrag 4 |
-| Wetterdienst                                                       | Auftrag 5 |
 
 ## Größte Risiken
 

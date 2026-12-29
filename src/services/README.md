@@ -10,7 +10,7 @@ Ein Ordner je externem System oder technischer Aufgabe. Services kennen weder Ob
 | `sync`     | Warteschlange, Abgleich, Konflikterkennung               | Browser    | 4       |
 | `maps`     | Kartenadapter, Kartenquellen, Speicher für Kartenpakete  | Browser    | 3, 4    |
 | `routing`  | Adapter für Strecken und Fahrzeiten, Anbieter noch offen | Server     | 3       |
-| `weather`  | Adapter für Wetterdaten, Anbieter noch offen             | Server     | 5       |
+| `weather`  | Wettervorhersage und Regenradar (ADR 0008)               | Browser    | 6       |
 | `ai`       | Claude API, Werkzeuge, Vorschläge                        | nur Server | 5       |
 
 Module, die nur auf dem Server laufen dürfen, beginnen mit `import "server-only"`.
