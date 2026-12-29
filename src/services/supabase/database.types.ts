@@ -1002,6 +1002,8 @@ export type Database = {
           opening_hours: string | null;
           price_info: string | null;
           region_id: string | null;
+          research_summary: string | null;
+          researched_at: string | null;
           season: string | null;
           updated_at: string;
           updated_by: string | null;
@@ -1027,6 +1029,8 @@ export type Database = {
           opening_hours?: string | null;
           price_info?: string | null;
           region_id?: string | null;
+          research_summary?: string | null;
+          researched_at?: string | null;
           season?: string | null;
           updated_at?: string;
           updated_by?: string | null;
@@ -1051,6 +1055,8 @@ export type Database = {
           opening_hours?: string | null;
           price_info?: string | null;
           region_id?: string | null;
+          research_summary?: string | null;
+          researched_at?: string | null;
           season?: string | null;
           updated_at?: string;
           updated_by?: string | null;
@@ -1966,6 +1972,8 @@ export type Database = {
           opening_hours: string | null;
           price_info: string | null;
           region_id: string | null;
+          research_summary: string | null;
+          researched_at: string | null;
           season: string | null;
           updated_at: string;
           updated_by: string | null;
@@ -1999,6 +2007,8 @@ export type Database = {
           opening_hours: string | null;
           price_info: string | null;
           region_id: string | null;
+          research_summary: string | null;
+          researched_at: string | null;
           season: string | null;
           updated_at: string;
           updated_by: string | null;

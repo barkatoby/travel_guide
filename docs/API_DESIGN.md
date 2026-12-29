@@ -1,6 +1,6 @@
 # API-Design
 
-Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius`, `places_in_bounds`, `apply_sync_operations` und `pull_changes`. Von den Route Handlern sind `POST /api/routes/calculate`, `GET /api/geocode` und `GET /api/rates` umgesetzt.
+Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius`, `places_in_bounds`, `apply_sync_operations` und `pull_changes`. Von den Route Handlern sind `POST /api/routes/calculate`, `GET /api/geocode`, `GET /api/places/search` und `GET /api/rates` umgesetzt.
 
 ## Drei Wege zum Server
 
@@ -33,6 +33,7 @@ Funktionen laufen mit den Rechten des Aufrufers (`security invoker`). Wo `securi
 | `POST /api/routes/calculate`                 | Strecke und Fahrzeit berechnen                   | 3       |
 | `GET /api/rates`                             | Euro-Referenzkurs der EZB zu Währung und Datum   | Euro    |
 | `GET /api/geocode`                           | Orte per Name oder Adresse suchen                | 3       |
+| `GET /api/places/search`                     | Orte einer Art im Umkreis suchen                 | 3       |
 | `POST /api/offline-packages/{id}/download`   | Zeitlich begrenzte Download-URL ausstellen       | 4       |
 | `POST /api/assistant/messages`               | Nachricht an den Assistenten, Antwort als Stream | 5       |
 | `POST /api/assistant/proposals/{id}/confirm` | Vorschlag ausführen                              | 5       |

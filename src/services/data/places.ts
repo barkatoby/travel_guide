@@ -262,3 +262,29 @@ export async function addSource(placeId: string, input: SourceInput) {
 export async function removeSource(sourceId: string) {
   await save([markDeleted("sources", sourceId)]);
 }
+
+/** Entfernt Text, Datum, Verlässlichkeit und Quellen der Recherche. */
+export async function removeAssessment(placeId: string) {
+  const db = await localDb();
+  const place = (await all(db, "places")).find((p) => p.id === placeId);
+  const sources = (await listSources(placeId)).filter((s) =>
+    s.supported_fields?.includes("research_summary"),
+  );
+  await save([
+    {
+      table: "places",
+      id: placeId,
+      action: "update",
+      fields: {
+        research_summary: null,
+        researched_at: null,
+        confidence: null,
+        verification_status:
+          place?.verification_status === "researched"
+            ? "unverified"
+            : place?.verification_status,
+      },
+    },
+    ...sources.map((s) => markDeleted("sources", s.id)),
+  ]);
+}

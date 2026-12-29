@@ -61,29 +61,29 @@ erDiagram
 
 ## Tabellen aus dem Lastenheft
 
-| Tabelle            | Wichtigste Felder                                                                                                                                                            |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`         | `id` gleich `auth.users.id`, Anzeigename, Sprache, Standardwährung. Entsteht mit dem Konto                                                                                   |
-| `trips`            | Name, Beschreibung, Start, Ende, Reiseart, Titelbild, Budget, Währung, Status, Ländercodes, `created_by`                                                                     |
-| `trip_members`     | `trip_id`, `user_id`, `role` (owner, editor, viewer), eindeutig je Paar                                                                                                      |
-| `trip_invitations` | `trip_id`, Rolle (editor, viewer), Hash des Tokens, optional E-Mail, Ablauf, angenommen, widerrufen                                                                          |
-| `regions`          | Name, Ländercode, Fläche, übergeordnete Region. Stammdaten, für Benutzer nur lesbar                                                                                          |
-| `trip_days`        | `trip_id`, Datum, Position, Überschrift, Start-, Ziel- und Übernachtungsort, Notizen                                                                                         |
-| `places`           | Name, Beschreibung, Kategorie, Position (optional), Adresse, Land, Region, Kontakt, Preis, Öffnungszeiten, Saison, Prüfstatus, Prüfdatum, Vertrauenswürdigkeit, `created_by` |
-| `place_categories` | Schlüssel, Bezeichnung, Symbol, übergeordnete Kategorie. Stammdaten                                                                                                          |
-| `trip_places`      | `trip_id`, `place_id`, Planungsstatus, optional Reisetag, Position                                                                                                           |
-| `routes`           | `trip_id`, Reisetag, Art (geplant, alternativ, tatsächlich), Verlauf, Meter, Sekunden, Quelle der Berechnung                                                                 |
-| `vehicles`         | Besitzer, Name, Maße, Dachaufbau, Anhänger; nur für den Besitzer sichtbar. Die Reise hält in `trips.vehicle` eine Kopie der wirksamen Werte                                  |
-| `route_stops`      | `trip_id`, `route_id`, Ort oder Position, Reihenfolge, Aufenthaltsdauer                                                                                                      |
-| `activities`       | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeit, Distanz, Höhenmeter, Dauer, Schwierigkeit mit Skala                                                                  |
-| `accommodations`   | `place_id` (höchstens eine je Ort), Art, Ausstattung, Zufahrt, Fahrzeugmaße, Reservierung, Saison                                                                            |
-| `bookings`         | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeitraum, Status, Preis, Währung, Buchungsnummer                                                                           |
-| `sources`          | `place_id`, URL, Herausgeber, Abrufdatum, belegte Felder, amtliche Quelle ja/nein                                                                                            |
-| `expenses`         | `trip_id`, Kategorie, Betrag, Währung, Wechselkurs, Datum, bezahlt von, Sichtbarkeit                                                                                         |
-| `journal_entries`  | `trip_id`, Text, Zeitpunkt, Position, Reisetag, Ort, Autor, Sichtbarkeit                                                                                                     |
-| `offline_packages` | Name, Version, Abdeckung, Zoomstufen, Größe, Dateien mit SHA-256, Lizenzhinweis. Stammdaten                                                                                  |
-| `sync_operations`  | Vom Client vergebene Vorgangs-ID, Benutzer, Tabelle, Datensatz, Basisversion, Ergebnis                                                                                       |
-| `ai_research_jobs` | `trip_id`, Benutzer, Auftrag, Status, Ergebnis, Tokenverbrauch. Nur für den Auftraggeber sichtbar                                                                            |
+| Tabelle            | Wichtigste Felder                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `profiles`         | `id` gleich `auth.users.id`, Anzeigename, Sprache, Standardwährung. Entsteht mit dem Konto                                                                                                                         |
+| `trips`            | Name, Beschreibung, Start, Ende, Reiseart, Titelbild, Budget, Währung, Status, Ländercodes, `created_by`                                                                                                           |
+| `trip_members`     | `trip_id`, `user_id`, `role` (owner, editor, viewer), eindeutig je Paar                                                                                                                                            |
+| `trip_invitations` | `trip_id`, Rolle (editor, viewer), Hash des Tokens, optional E-Mail, Ablauf, angenommen, widerrufen                                                                                                                |
+| `regions`          | Name, Ländercode, Fläche, übergeordnete Region. Stammdaten, für Benutzer nur lesbar                                                                                                                                |
+| `trip_days`        | `trip_id`, Datum, Position, Überschrift, Start-, Ziel- und Übernachtungsort, Notizen                                                                                                                               |
+| `places`           | Name, Beschreibung, Kategorie, Position (optional), Adresse, Land, Region, Kontakt, Preis, Öffnungszeiten, Saison, Prüfstatus, Prüfdatum, Vertrauenswürdigkeit, recherchierte Einschätzung mit Datum, `created_by` |
+| `place_categories` | Schlüssel, Bezeichnung, Symbol, übergeordnete Kategorie. Stammdaten                                                                                                                                                |
+| `trip_places`      | `trip_id`, `place_id`, Planungsstatus, optional Reisetag, Position                                                                                                                                                 |
+| `routes`           | `trip_id`, Reisetag, Art (geplant, alternativ, tatsächlich), Verlauf, Meter, Sekunden, Quelle der Berechnung                                                                                                       |
+| `vehicles`         | Besitzer, Name, Maße, Dachaufbau, Anhänger; nur für den Besitzer sichtbar. Die Reise hält in `trips.vehicle` eine Kopie der wirksamen Werte                                                                        |
+| `route_stops`      | `trip_id`, `route_id`, Ort oder Position, Reihenfolge, Aufenthaltsdauer                                                                                                                                            |
+| `activities`       | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeit, Distanz, Höhenmeter, Dauer, Schwierigkeit mit Skala                                                                                                        |
+| `accommodations`   | `place_id` (höchstens eine je Ort), Art, Ausstattung, Zufahrt, Fahrzeugmaße, Reservierung, Saison                                                                                                                  |
+| `bookings`         | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeitraum, Status, Preis, Währung, Buchungsnummer                                                                                                                 |
+| `sources`          | `place_id`, URL, Herausgeber, Abrufdatum, belegte Felder, amtliche Quelle ja/nein                                                                                                                                  |
+| `expenses`         | `trip_id`, Kategorie, Betrag, Währung, Wechselkurs, Datum, bezahlt von, Sichtbarkeit                                                                                                                               |
+| `journal_entries`  | `trip_id`, Text, Zeitpunkt, Position, Reisetag, Ort, Autor, Sichtbarkeit                                                                                                                                           |
+| `offline_packages` | Name, Version, Abdeckung, Zoomstufen, Größe, Dateien mit SHA-256, Lizenzhinweis. Stammdaten                                                                                                                        |
+| `sync_operations`  | Vom Client vergebene Vorgangs-ID, Benutzer, Tabelle, Datensatz, Basisversion, Ergebnis                                                                                                                             |
+| `ai_research_jobs` | `trip_id`, Benutzer, Auftrag, Status, Ergebnis, Tokenverbrauch. Nur für den Auftraggeber sichtbar                                                                                                                  |
 
 ## Ergänzte Tabellen
 
