@@ -1,0 +1,161 @@
+/** Regeln für berechnete Straßenrouten (ADR 0011). */
+import type { Coordinates } from "./places";
+import { dayLegs, type Leg, type RouteDay } from "./overview";
+import type { TripVehicle } from "./vehicle";
+
+export const ROUTE_SOURCE = "valhalla";
+/** Mehr Stationen nimmt der Routendienst nicht in einer Anfrage. */
+export const MAX_WAYPOINTS = 20;
+
+export interface RouteOptions {
+  avoidFerries: boolean;
+  unpaved: boolean;
+  vehicle: TripVehicle | null;
+}
+
+export interface ComputedRoute {
+  id: string;
+  path: Coordinates[];
+  distanceM: number | null;
+  durationS: number | null;
+  hasFerry: boolean;
+  source: string | null;
+  inputKey: string | null;
+}
+
+export type PlanDay = RouteDay & {
+  avoid_ferries?: boolean;
+  use_unpaved?: boolean;
+};
+
+export interface DayDistance extends Leg {
+  /** Stationen ohne direkte Wiederholung. */
+  waypoints: Coordinates[];
+  options: RouteOptions;
+  /** Null, wenn es nichts zu berechnen gibt. */
+  key: string | null;
+  /** Kilometer und Linie stammen aus einer passenden Straßenroute. */
+  road: boolean;
+  durationS: number | null;
+  hasFerry: boolean;
+  path: Coordinates[];
+}
+
+const point = (p: Coordinates) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+
+/** Alles, was in eine Route einfließt. Ändert es sich, ist sie veraltet. */
+export function routeKey(points: Coordinates[], o: RouteOptions): string {
+  const v = o.vehicle;
+  return [
+    points.map(point).join(";"),
+    o.avoidFerries ? "f" : "",
+    o.unpaved ? "u" : "",
+    v ? `${v.height}x${v.width}@${v.topSpeed ?? ""}` : "",
+  ].join("|");
+}
+
+/**
+ * Etappen je Tag wie `dayLegs`, mit Straßenkilometern, wo eine Route zu den
+ * heutigen Stationen, Schaltern und Fahrzeugmaßen passt.
+ */
+export function dayDistances(
+  days: PlanDay[],
+  stops: { dayId: string | null; placeId: string; status?: string }[],
+  coordinates: Map<string, Coordinates | null>,
+  routes: ComputedRoute[],
+  vehicle: TripVehicle | null,
+): DayDistance[] {
+  const byId = new Map(routes.map((r) => [r.id, r]));
+  return dayLegs(days, stops, coordinates).map((leg, i) => {
+    const waypoints = leg.points.filter(
+      (p, n) => n === 0 || point(p) !== point(leg.points[n - 1]),
+    );
+    const options = {
+      avoidFerries: !!days[i].avoid_ferries,
+      unpaved: !!days[i].use_unpaved,
+      vehicle,
+    };
+    const key = waypoints.length > 1 ? routeKey(waypoints, options) : null;
+    const route = byId.get(leg.dayId);
+    const road =
+      !!key &&
+      route?.source === ROUTE_SOURCE &&
+      route.inputKey === key &&
+      route.path.length > 1;
+    return {
+      ...leg,
+      waypoints,
+      options,
+      key,
+      road,
+      meters: road ? (route!.distanceM ?? leg.meters) : leg.meters,
+      durationS: road ? route!.durationS : null,
+      hasFerry: road && route!.hasFerry,
+      path: road ? route!.path : leg.points,
+    };
+  });
+}
+
+/** Verlauf in der Kodierung von Valhalla (Polyline mit 6 Nachkommastellen). */
+export function decodePolyline6(text: string): Coordinates[] {
+  const path: Coordinates[] = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
+  const next = () => {
+    let result = 0;
+    let shift = 0;
+    let byte: number;
+    do {
+      byte = text.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    return result & 1 ? ~(result >> 1) : result >> 1;
+  };
+  while (index < text.length) {
+    lat += next();
+    lng += next();
+    path.push({ lat: lat / 1e6, lng: lng / 1e6 });
+  }
+  return path;
+}
+
+/** Vereinfacht nach Douglas-Peucker, damit Routen klein bleiben. */
+export function simplify(path: Coordinates[], toleranceM: number) {
+  if (path.length < 3) return path;
+  const METERS_PER_DEGREE = 111_320;
+  const scale = Math.cos((path[0].lat * Math.PI) / 180);
+  const xy = path.map((p) => [
+    p.lng * scale * METERS_PER_DEGREE,
+    p.lat * METERS_PER_DEGREE,
+  ]);
+  const keep = new Set([0, path.length - 1]);
+  const open = [[0, path.length - 1]];
+  while (open.length) {
+    const [from, to] = open.pop()!;
+    const [ax, ay] = xy[from];
+    const dx = xy[to][0] - ax;
+    const dy = xy[to][1] - ay;
+    const length = dx * dx + dy * dy;
+    let worst = 0;
+    let at = 0;
+    for (let i = from + 1; i < to; i++) {
+      const px = xy[i][0] - ax;
+      const py = xy[i][1] - ay;
+      const t = length
+        ? Math.max(0, Math.min(1, (px * dx + py * dy) / length))
+        : 0;
+      const distance = Math.hypot(px - t * dx, py - t * dy);
+      if (distance > worst) {
+        worst = distance;
+        at = i;
+      }
+    }
+    if (worst > toleranceM) {
+      keep.add(at);
+      open.push([from, at], [at, to]);
+    }
+  }
+  return path.filter((_, i) => keep.has(i));
+}

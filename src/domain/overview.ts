@@ -65,14 +65,16 @@ export interface Leg {
  */
 export function dayLegs(
   days: RouteDay[],
-  stops: { dayId: string | null; placeId: string }[],
+  stops: { dayId: string | null; placeId: string; status?: string }[],
   coordinates: Map<string, Coordinates | null>,
 ): Leg[] {
   let last: string | null = null;
   return days.map((day) => {
     const ids = [
       day.start_place_id ?? last,
-      ...stops.filter((s) => s.dayId === day.id).map((s) => s.placeId),
+      ...stops
+        .filter((s) => s.dayId === day.id && s.status !== "discarded")
+        .map((s) => s.placeId),
       day.end_place_id,
       day.overnight_place_id,
     ].filter((id): id is string => !!id);
