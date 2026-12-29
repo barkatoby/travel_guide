@@ -702,6 +702,7 @@ export type Database = {
           journal_entry_id: string | null;
           kind: Database["public"]["Enums"]["media_kind"];
           mime_type: string | null;
+          place_id: string | null;
           size_bytes: number | null;
           storage_path: string;
           trip_id: string;
@@ -721,6 +722,7 @@ export type Database = {
           journal_entry_id?: string | null;
           kind: Database["public"]["Enums"]["media_kind"];
           mime_type?: string | null;
+          place_id?: string | null;
           size_bytes?: number | null;
           storage_path: string;
           trip_id: string;
@@ -739,6 +741,7 @@ export type Database = {
           journal_entry_id?: string | null;
           kind?: Database["public"]["Enums"]["media_kind"];
           mime_type?: string | null;
+          place_id?: string | null;
           size_bytes?: number | null;
           storage_path?: string;
           trip_id?: string;
@@ -754,6 +757,13 @@ export type Database = {
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "media_place_id_fkey";
+            columns: ["place_id"];
+            isOneToOne: false;
+            referencedRelation: "places";
             referencedColumns: ["id"];
           },
           {
@@ -1001,6 +1011,7 @@ export type Database = {
           name: string;
           opening_hours: string | null;
           price_info: string | null;
+          region: string | null;
           region_id: string | null;
           research_summary: string | null;
           researched_at: string | null;
@@ -1028,6 +1039,7 @@ export type Database = {
           name: string;
           opening_hours?: string | null;
           price_info?: string | null;
+          region?: string | null;
           region_id?: string | null;
           research_summary?: string | null;
           researched_at?: string | null;
@@ -1054,6 +1066,7 @@ export type Database = {
           name?: string;
           opening_hours?: string | null;
           price_info?: string | null;
+          region?: string | null;
           region_id?: string | null;
           research_summary?: string | null;
           researched_at?: string | null;
@@ -1971,6 +1984,7 @@ export type Database = {
           name: string;
           opening_hours: string | null;
           price_info: string | null;
+          region: string | null;
           region_id: string | null;
           research_summary: string | null;
           researched_at: string | null;
@@ -2006,6 +2020,7 @@ export type Database = {
           name: string;
           opening_hours: string | null;
           price_info: string | null;
+          region: string | null;
           region_id: string | null;
           research_summary: string | null;
           researched_at: string | null;

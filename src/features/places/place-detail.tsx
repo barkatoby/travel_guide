@@ -38,6 +38,7 @@ import {
   type Place,
 } from "@/services/data/places";
 import { PlaceFields } from "./place-fields";
+import { PlacePhotos } from "./place-photos";
 import { Assessment } from "./assessment";
 import { PortalLinks } from "./portal-links";
 import { Stay } from "./stay";
@@ -70,6 +71,7 @@ export function PlaceDetail({ placeId }: { placeId: string }) {
       data.coordinates ? formatCoordinates(data.coordinates) : null,
     ],
     ["Adresse", data.address],
+    ["Region", data.region],
     ["Land", data.country_code],
     [
       "Website",
@@ -157,6 +159,7 @@ export function PlaceDetail({ placeId }: { placeId: string }) {
           </>
         )}
       </section>
+      <PlacePhotos place={data} editable={editable} />
       <Research place={data} editable={editable} reload={place.reload} />
       <Stay
         key={`stay-${data.id}`}

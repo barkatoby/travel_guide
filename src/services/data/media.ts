@@ -44,6 +44,9 @@ async function photos() {
 export const photosOfEntry = async (entryId: string) =>
   (await photos()).filter((m) => m.journal_entry_id === entryId);
 
+export const photosOfPlace = async (placeId: string) =>
+  (await photos()).filter((m) => m.place_id === placeId);
+
 export const photoByPath = async (path: string) =>
   (await photos()).find((m) => m.storage_path === path) ?? null;
 
@@ -52,7 +55,11 @@ export async function addPhoto(
   tripId: string,
   userId: string,
   file: File,
-  options: { entryId?: string; visibility: "private" | "shared" },
+  options: {
+    entryId?: string;
+    placeId?: string;
+    visibility: "private" | "shared";
+  },
 ) {
   const blob = await shrink(file);
   const id = crypto.randomUUID();
@@ -60,6 +67,7 @@ export async function addPhoto(
   const fields = {
     trip_id: tripId,
     journal_entry_id: options.entryId ?? null,
+    place_id: options.placeId ?? null,
     kind: "photo",
     storage_path: path,
     mime_type: "image/jpeg",

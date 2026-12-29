@@ -73,6 +73,9 @@ export function PlaceFields({
           />
         </Field>
       </div>
+      <Field label="Region" error={errors.region}>
+        <Input name="region" defaultValue={place?.region ?? ""} />
+      </Field>
       <Field label="Website" error={errors.website}>
         <Input name="website" type="url" defaultValue={place?.website} />
       </Field>

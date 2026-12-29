@@ -23,6 +23,7 @@ const PLACE = [
   "address",
   "country_code",
   "region_id",
+  "region",
   "contact",
   "price_info",
   "opening_hours",

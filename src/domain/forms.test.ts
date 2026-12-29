@@ -52,6 +52,7 @@ describe("Ortsformular", () => {
       coordinates: "",
       address: "",
       country_code: "",
+      region: "",
       website: "javascript:alert(1)",
       phone: "",
       price_info: "",
