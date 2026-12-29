@@ -23,6 +23,36 @@ Privatwege nur, soweit nicht gesperrt oder verboten ([Naturvårdsverket zu Priva
 
 Länsstyrelsen (je Schutzgebiet), sverigesnationalparker.se, naturkartan.se. Feuerverbote gesondert prüfen.
 
+## Regionale Regeln
+
+Die Länsstyrelse erlässt Regeln je Naturreservat und Nationalpark sowie Feuerverbote, Gemeinden erlassen örtliche Ordnungs- und Verkehrsvorschriften. Beispiel: Im [Nationalpark Tiveden](https://www.lansstyrelsen.se/orebro/besoksmal/naturreservat/tivedens-nationalpark.html) dürfen Wohnmobile von 0 bis 6 Uhr nicht auf den Parkplätzen stehen.
+
+## Strafen (SEK)
+
+Feste Bußgelder stehen im [Ordningsbotskatalog der Staatsanwaltschaft](https://www.aklagare.se/om-oss/dokument/ordningsbotskatalog/) (Anhänge 1A Verkehr, 4B Umwelt, 4C Ordnung), Stand der Abfrage 29.12.2026:
+
+| Verstoß                                      | SEK             |
+| -------------------------------------------- | --------------- |
+| Zu schnell, je nach Tempo und Überschreitung | 1.500 bis 4.000 |
+| Handy in der Hand am Steuer                  | 1.500           |
+| Ohne Gurt (Fahrer)                           | 1.500           |
+| Trotz örtlichem Fahrverbot gefahren          | 1.000           |
+| Privatweg trotz deutlichem Verbot befahren   | 500             |
+| Müll wegwerfen, leichter Fall                | 800             |
+| Verstoß gegen Hunderegel der Gemeinde        | 1.000           |
+
+Bruch eines Feuerverbots: Geldstrafe ([Länsstyrelsen](https://www.lansstyrelsen.se/stockholm/natur-och-landsbygd/om-eldningsforbud.html)), Höhe nicht belegt. Verbotenes Geländefahren und Verstöße gegen Reservatsregeln: Höhe nicht belegt. Falschparken ahnden Gemeinden mit eigenen Gebühren.
+
+## Gepflogenheiten
+
+Aus dem [Verhaltensleitfaden von Naturvårdsverket](https://www.naturvardsverket.se/499a9c/globalassets/vagledning/allemansratten/material/2025-handbok-engelska-latt-att-gora-allemansratt-a4-helhet.pdf):
+
+- Feuer nur, wenn sicher und kein Verbot gilt, möglichst Kocher oder feste Feuerstelle, nur heruntergefallenes Holz, nicht auf Felsen.
+- Hunde von 1. März bis 20. August an der Leine, in Rentiergebieten immer.
+- Allen Müll mitnehmen, auch Essensreste. Toilette abseits von Wegen, Häusern und Wasser.
+- Gatter schließen, Abstand zu Weidetieren, bestellte Felder meiden.
+- Angeln gehört nicht zum Jedermannsrecht und braucht oft eine Karte. In der Jagdzeit Jagdgebiete meiden.
+
 ## Suchbegriffe
 
 husbil, ställplats, fricamping, vildcamping, grusväg, skogsbilväg, vandring, vandringsled

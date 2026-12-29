@@ -23,6 +23,31 @@ Fahren abseits von Straßen ist nach dem Motorferdselloven grundsätzlich verbot
 
 [UT.no](https://ut.no) (Tourenplaner mit Hinweisen), Parkverwaltungen. Wetter- und Lawinenwarnungen: varsom.no, yr.no. Feuerverbote gesondert prüfen.
 
+## Regionale Regeln
+
+Gemeinden und Statsforvalter erlassen eigene Verbote, zum Beispiel die [Friluftsforskrift für die Lofoten](https://lovdata.no/dokument/LF/forskrift/2021-06-22-2418) oder ein Übernachtungsverbot für Wohnmobile auf einem [Parkplatz in Dovre](https://lovdata.no/dokument/LF/forskrift/2020-06-15-1439). lovdata.no verweigert den automatischen Abruf: auf Seiten der Gemeinde oder des Parks prüfen und den Link zum Selbstlesen nennen.
+
+## Strafen (NOK)
+
+Verstöße gegen Jedermannsrecht, Feuerverbot und Motorferdselloven können mit Geldbuße geahndet werden. Feste Sätze dafür sind hier nicht belegt: "Höhe nicht belegt" schreiben. Für das neue Motorferdselloven sieht die [Ausschussempfehlung](https://www.stortinget.no/no/Saker-og-publikasjoner/Publikasjoner/Innstillinger/Stortinget/2025-2026/inns-202526-436l/?all=true) Geldbuße oder Haft vor.
+
+Verkehr, vereinfachtes Bußgeld, Werte aus dem [Anhörungsentwurf für 2026](https://www.regjeringen.no/contentassets/b8354504a8c6490bb4450ec860ae7298/forslag-til-endring-i-forskrift-om-forenklet-forelegg-i-vegtrafikksaker-oppjustering-av-botesatser-2026.pdf), ob so beschlossen ist nicht geprüft:
+
+| Verstoß                                      | NOK              |
+| -------------------------------------------- | ---------------- |
+| Zu schnell, je nach Tempo und Überschreitung | 1.250 bis 16.700 |
+| Verbotsschild "Einfahrt verboten"            | 8.650            |
+| Halten an gelber oder weißer Sperrlinie      | 6.550            |
+
+Für 2027 liegt ein [neuer Entwurf](https://www.regjeringen.no/no/dokumenter/horing-forslag-til-endring-i-forskrift-om-forenklet-forelegg-i-vegtrafikk-saker-oppjustering-av-botesatser-lavere-botesatser-for-mindrearige-mv/id3195829/) vor (Anhörung bis 15.01.2027, etwa 2,2 % mehr).
+
+## Gepflogenheiten
+
+- Feuer: von 15. April bis 15. September kein offenes Lagerfeuer in der Natur, außer an zugelassenen Feuerstellen ([Visit Norway](https://www.visitnorway.com/things-to-do/outdoor-activities/the-laws-of-nature/)).
+- Müll mitnehmen. Toilette weit weg von Wegen und Wasser, Loch graben. Gatter schließen, Weidetiere nicht füttern. Auf markierten Wegen bleiben.
+- Hunde: von 1. April bis 20. August Leinenpflicht im ganzen Land, Gemeinden teils strenger ([Regierung](https://www.regjeringen.no/no/tema/mat-fiske-og-landbruk/dyr/regler-om-bandtvang/id2993654/)).
+- [Bergregeln von DNT](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/The-Norwegian-Mountain-Code/): Tour ankündigen, Wetter und Lawinenlage prüfen, Ausrüstung und Karte mitnehmen, rechtzeitig umkehren.
+
 ## Suchbegriffe
 
 bobil, fricamping, telttur, grusvei, bomvei, fjelltur, turforslag
