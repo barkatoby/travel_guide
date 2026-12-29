@@ -9,6 +9,8 @@ import { PlaceBrowser } from "@/features/places/place-browser";
 import { PlaceDetail } from "@/features/places/place-detail";
 import { Settings } from "@/features/settings/settings";
 import { CurrentPlan } from "@/features/trips/current-plan";
+import { TripBudget } from "@/features/trips/trip-budget";
+import { TripJournal } from "@/features/trips/trip-journal";
 import { TripList } from "@/features/trips/trip-list";
 import { TripOverview } from "@/features/trips/trip-overview";
 import { TripPlaces } from "@/features/trips/trip-places";
@@ -40,6 +42,8 @@ function view(path: string) {
       if (!id) return <TripList />;
       if (sub === "planung") return <TripPlan tripId={id} />;
       if (sub === "orte") return <TripPlaces tripId={id} />;
+      if (sub === "budget") return <TripBudget tripId={id} />;
+      if (sub === "journal") return <TripJournal tripId={id} />;
       return <TripOverview tripId={id} />;
     case "orte":
       if (id) return <PlaceDetail placeId={id} />;

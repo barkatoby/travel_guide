@@ -1,0 +1,99 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  clientFor,
+  createAccount,
+  expectNoSideScroll,
+  signIn,
+} from "./helpers";
+
+const dialog = (page: Page) => page.getByRole("dialog");
+
+test("Ausgaben und Journal, auch ohne Verbindung", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const email = await createAccount("Mika");
+  await signIn(page, email);
+
+  await page.getByRole("button", { name: "Neue Reise" }).click();
+  await dialog(page).getByLabel("Name").fill("Kassensturz");
+  await dialog(page).getByLabel("Budget").fill("500");
+  await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Kassensturz" }),
+  ).toBeVisible();
+  const tripId = page.url().split("/").pop()!;
+
+  await page.getByRole("link", { name: "Budget", exact: true }).click();
+  await page.getByRole("button", { name: "Neue Ausgabe" }).click();
+  await dialog(page).getByLabel("Betrag").fill("100");
+  await dialog(page).getByLabel("Währung", { exact: true }).fill("CHF");
+  await dialog(page).getByLabel("Kurs in EUR").fill("1,05");
+  await dialog(page).getByLabel("Wofür").fill("Tanken");
+  await dialog(page).getByRole("button", { name: "Ausgabe speichern" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.getByText("395,00 €")).toBeVisible();
+  await expectNoSideScroll(page);
+
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Tanken bearbeiten" }).click();
+  await dialog(page).getByLabel("Betrag").fill("200");
+  await dialog(page)
+    .getByRole("button", { name: "Änderungen speichern" })
+    .click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.getByText("290,00 €")).toBeVisible();
+
+  await page.getByRole("button", { name: "Neue Ausgabe" }).click();
+  await dialog(page).getByLabel("Betrag").fill("12,50");
+  await dialog(page).getByLabel("Wofür").fill("Andenken");
+  await dialog(page).getByLabel("Sichtbar für").selectOption("private");
+  await dialog(page).getByRole("button", { name: "Ausgabe speichern" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.getByText("Nur für dich.")).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(page.getByText(/warte[nt] auf die Übertragung/)).toBeHidden({
+    timeout: 15_000,
+  });
+
+  await page.getByRole("link", { name: "Journal", exact: true }).click();
+  await page.getByRole("button", { name: "Neuer Eintrag" }).click();
+  await dialog(page).getByLabel("Text").fill("Erster Abend am Wasser.");
+  await dialog(page).getByLabel("Standort").fill("47.1, 8.2");
+  await dialog(page).getByRole("button", { name: "Eintrag speichern" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.getByText("Erster Abend am Wasser.")).toBeVisible();
+  await expect(page.getByText("47.10000, 8.20000")).toBeVisible();
+  await expectNoSideScroll(page);
+
+  // Was auf dem Server angekommen ist.
+  const server = await clientFor(email);
+  await expect(async () => {
+    const expenses = await server
+      .from("expenses")
+      .select("amount, visibility, expense_shares(amount, deleted_at)")
+      .eq("trip_id", tripId)
+      .order("amount", { ascending: false });
+    expect(expenses.data).toEqual([
+      {
+        amount: 200,
+        visibility: "shared",
+        expense_shares: [{ amount: 200, deleted_at: null }],
+      },
+      { amount: 12.5, visibility: "private", expense_shares: [] },
+    ]);
+    const journal = await server
+      .from("journal_entries")
+      .select("body, visibility")
+      .eq("trip_id", tripId);
+    expect(journal.data).toEqual([
+      { body: "Erster Abend am Wasser.", visibility: "private" },
+    ]);
+  }).toPass();
+  expect(errors).toEqual([]);
+});

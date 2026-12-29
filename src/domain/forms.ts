@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from "./budget";
 import { parseCoordinates } from "./places";
 
 /** Prüfung der Formulareingaben. Die Datenbank prüft zusätzlich selbst. */
@@ -163,6 +164,56 @@ export const profileSchema = z.object({
   default_currency: currency,
 });
 export type ProfileInput = z.output<typeof profileSchema>;
+
+const decimal = (digits: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .transform((value) => value.replace(",", "."))
+    .pipe(
+      z
+        .string()
+        .regex(new RegExp(`^\\d{1,9}(\\.\\d{1,${digits}})?$`), message)
+        .transform(Number),
+    );
+
+export const expenseSchema = z.object({
+  category: z.enum(
+    Object.keys(EXPENSE_CATEGORIES) as [ExpenseCategory, ...ExpenseCategory[]],
+  ),
+  amount: decimal(2, "Betrag ohne Tausenderpunkte, etwa 12,50."),
+  currency,
+  exchange_rate: z.union([
+    z.literal("").transform(() => null),
+    decimal(8, "Kurs als Zahl, etwa 1,05.").refine(
+      (value) => value > 0,
+      "Der Kurs muss größer als null sein.",
+    ),
+  ]),
+  spent_on: z.iso.date("Bitte das Datum wählen."),
+  description: optionalText(500),
+  paid_by: optionalId,
+  visibility: z.enum(["shared", "private"]),
+});
+export type ExpenseInput = z.output<typeof expenseSchema>;
+
+export const journalSchema = z.object({
+  body: requiredText(20000),
+  date: z.iso.date("Bitte das Datum wählen."),
+  time: z.string().regex(/^\d{2}:\d{2}$/, "Bitte die Uhrzeit wählen."),
+  trip_day_id: optionalId,
+  place_id: optionalId,
+  coordinates: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || parseCoordinates(value) !== null,
+      "Breite und Länge in Dezimalgrad, etwa 47.3769, 8.5417.",
+    )
+    .transform((value) => parseCoordinates(value)),
+  visibility: z.enum(["shared", "private"]),
+});
+export type JournalInput = z.output<typeof journalSchema>;
 
 export type FieldErrors = Record<string, string>;
 
