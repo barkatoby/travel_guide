@@ -23,6 +23,8 @@ Auftrag 2, Nachtrag: Regionen als freie Namen, Titelbild, Duplizieren einer Reis
 
 Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Fotos im Journal und als Titelbild sind umgesetzt. Die Übersicht einer Reise zeigt das Wetter je Station und am Standort, die Karte ein zuschaltbares Regenradar ([ADR 0008](adr/0008-wetter-und-regenradar.md)). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
 
+Orte finden: Suche rund um einen Punkt in einer Reise, Links zu Portalen und Import recherchierter Einschätzungen sind umgesetzt ([ADR 0012](adr/0012-recherche-im-projekt.md)). Die Migration `20261229220000_research.sql` muss im gehosteten Projekt eingespielt sein. Die Suche ist mit dem echten Schlüssel noch nicht durch die Oberfläche geprüft.
+
 Der Wetterdienst ist auch für das KI-Werkzeug in Auftrag 5 da.
 
 Auftrag 1: Migrationen und RLS-Tests bestehen lokal. Die Datenbank liegt in der Region Frankfurt (eu-central-1); dort sind alle Migrationen eingespielt. Einladungen funktionieren als Link, der Versand per E-Mail fehlt noch.
