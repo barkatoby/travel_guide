@@ -38,3 +38,17 @@ export const formatNumber = (value: number) => value.toLocaleString("de-DE");
 
 export const formatMeters = (meters: number) =>
   `${meters.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`;
+
+/** Betrag in Euro, das Original in Klammern. Ohne Kurs bleibt das Original. */
+export function formatInEuro(
+  amount: number,
+  currency: string,
+  rate: number | null,
+  approximate = false,
+) {
+  if (currency === "EUR" || rate === null) {
+    return formatMoney(amount, currency);
+  }
+  const euro = formatMoney(Math.round(amount * rate * 100) / 100, "EUR");
+  return `${approximate ? "ca. " : ""}${euro} (${formatMoney(amount, currency)})`;
+}

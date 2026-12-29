@@ -37,6 +37,21 @@ test("Ausgaben und Journal, auch ohne Verbindung", async ({
   await dialog(page).getByRole("button", { name: "Ausgabe speichern" }).click();
   await expect(dialog(page)).toBeHidden();
   await expect(page.getByText("395,00 €")).toBeVisible();
+  await expect(page.getByText("105,00 € (100,00 CHF)")).toBeVisible();
+
+  // Ohne eigenen Kurs holt die App ihn. Die Zentralbank wird hier nicht befragt.
+  await page.route("**/api/rates?*", (route) =>
+    route.fulfill({ json: { data: { rate: 0.1, date: "2026-01-05" } } }),
+  );
+  await page.getByRole("button", { name: "Neue Ausgabe" }).click();
+  await dialog(page).getByLabel("Betrag").fill("50");
+  await dialog(page).getByLabel("Währung", { exact: true }).fill("NOK");
+  await dialog(page).getByLabel("Wofür").fill("Maut");
+  await dialog(page).getByRole("button", { name: "Ausgabe speichern" }).click();
+  await expect(page.getByText("5,00 € (50,00 NOK)")).toBeVisible();
+  await page.getByRole("button", { name: "Maut löschen" }).click();
+  await dialog(page).getByRole("button", { name: "Ausgabe löschen" }).click();
+  await expect(page.getByText("395,00 €")).toBeVisible();
   await expectNoSideScroll(page);
 
   await context.setOffline(true);
@@ -78,6 +93,8 @@ test("Ausgaben und Journal, auch ohne Verbindung", async ({
       .from("expenses")
       .select("amount, visibility, expense_shares(amount, deleted_at)")
       .eq("trip_id", tripId)
+      // Die wieder gelöschte Ausgabe steht nur noch als Löschmarke da.
+      .is("deleted_at", null)
       .order("amount", { ascending: false });
     expect(expenses.data).toEqual([
       {

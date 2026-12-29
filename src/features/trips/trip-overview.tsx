@@ -44,7 +44,7 @@ export function TripOverview({ tripId }: { tripId: string }) {
               <dd>
                 {trip.budget === null
                   ? "Nicht angegeben"
-                  : formatMoney(trip.budget, trip.currency)}
+                  : formatMoney(trip.budget, "EUR")}
               </dd>
             </dl>
             {canOnTrip(trip.role, "trip:edit-content") && (

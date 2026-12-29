@@ -7,11 +7,9 @@ import type { Trip } from "@/services/data/trips";
 export function TripFields({
   trip,
   errors,
-  currency = "EUR",
 }: {
   trip?: Trip & { regions: string[] };
   errors: FieldErrors;
-  currency?: string;
 }) {
   return (
     <>
@@ -52,22 +50,14 @@ export function TripFields({
       <Field label="Regionen" hint="Mit Komma trennen" error={errors.regions}>
         <Input name="regions" defaultValue={trip?.regions.join(", ")} />
       </Field>
-      <div className="grid grid-cols-[1fr_6rem] gap-3">
-        <Field label="Budget" error={errors.budget}>
-          <Input
-            name="budget"
-            inputMode="decimal"
-            defaultValue={trip?.budget ?? ""}
-          />
-        </Field>
-        <Field label="Währung" error={errors.currency}>
-          <Input
-            name="currency"
-            maxLength={3}
-            defaultValue={trip?.currency ?? currency}
-          />
-        </Field>
-      </div>
+      <Field label="Budget in Euro" error={errors.budget}>
+        <Input
+          name="budget"
+          inputMode="decimal"
+          defaultValue={trip?.budget ?? ""}
+        />
+      </Field>
+      <input type="hidden" name="currency" value="EUR" />
       <Field label="Beschreibung" error={errors.description}>
         <Textarea name="description" defaultValue={trip?.description ?? ""} />
       </Field>
