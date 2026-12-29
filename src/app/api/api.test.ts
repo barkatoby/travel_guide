@@ -70,9 +70,11 @@ describe("/api/rates", () => {
   });
 
   it("fragt die Zentralbank nur nach Währung und Datum", async () => {
-    const fetched = vi.fn().mockResolvedValue(
-      new Response("TIME_PERIOD,OBS_VALUE\n2026-01-05,10.0"),
-    );
+    const fetched = vi
+      .fn()
+      .mockResolvedValue(
+        new Response("TIME_PERIOD,OBS_VALUE\n2026-01-05,10.0"),
+      );
     vi.stubGlobal("fetch", fetched);
     const response = await ask("currency=NOK&date=2026-01-06");
     expect(await response.json()).toEqual({

@@ -104,7 +104,7 @@ export function Dashboard() {
                 <div key={t.id} className="contents">
                   <dt className="min-w-0 break-words">Budget {t.name}</dt>
                   <dd className="text-right">
-                    {formatMoney(t.budget!, t.currency)}
+                    {formatMoney(t.budget!, "EUR")}
                   </dd>
                 </div>
               ))}

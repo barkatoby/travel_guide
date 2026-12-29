@@ -43,8 +43,6 @@ export async function getRate(
 export async function getLatestRates(currencies: string[]) {
   const unique = [...new Set(currencies)];
   return Object.fromEntries(
-    await Promise.all(
-      unique.map(async (c) => [c, await getRate(c)] as const),
-    ),
+    await Promise.all(unique.map(async (c) => [c, await getRate(c)] as const)),
   );
 }

@@ -16,6 +16,7 @@ import {
   type Progress,
 } from "@/domain/overview";
 import { daySummary, totalNote } from "@/domain/routing";
+import { HOME_CURRENCY } from "@/domain/rates";
 import { BOOKING_KINDS, BOOKING_STATUS, label } from "@/domain/travel-modules";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { localToday } from "@/domain/trips";
@@ -30,9 +31,11 @@ import {
   formatDate,
   formatDateTime,
   formatDay,
+  formatInEuro,
   formatMoney,
 } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
+import { getLatestRates } from "@/services/rates/client";
 import { listChecklist } from "@/services/data/checklist";
 import { listExpenses } from "@/services/data/expenses";
 import {
@@ -283,6 +286,12 @@ function Appointments({
   trip: TripWithRole;
   bookings: Booking[];
 }) {
+  const currencies = [
+    ...new Set(bookings.flatMap((b) => b.currency ?? [])),
+  ].sort();
+  const rates = useQuery(`rates:${currencies}`, () =>
+    getLatestRates(currencies),
+  );
   const sections = [
     ["Gebucht", bookings.filter((b) => b.status === "confirmed")],
     ["Noch zu buchen", bookings.filter((b) => b.status !== "confirmed")],
@@ -312,9 +321,11 @@ function Appointments({
                           : "Ohne Termin",
                         b.status !== "confirmed" && BOOKING_STATUS[b.status],
                         b.price !== null &&
-                          formatMoney(
+                          formatInEuro(
                             Number(b.price),
-                            b.currency ?? trip.currency,
+                            b.currency ?? HOME_CURRENCY,
+                            rates.data?.[b.currency ?? HOME_CURRENCY] ?? null,
+                            true,
                           ),
                       ]
                         .filter(Boolean)
@@ -331,8 +342,8 @@ function Appointments({
 }
 
 function Costs({ trip, data }: { trip: TripWithRole; data: Data }) {
-  const sum = summarize(data.expenses, trip.currency);
-  const money = (value: number) => formatMoney(value, trip.currency);
+  const sum = summarize(data.expenses, HOME_CURRENCY);
+  const money = (value: number) => formatMoney(value, HOME_CURRENCY);
   const spent = sum.shared + sum.personal;
   return (
     <Card title="Kosten" href={`/reisen/${trip.id}/budget`} link="Zum Budget">
@@ -406,7 +417,7 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
   const base = `/reisen/${trip.id}`;
   const total = data.legs.reduce((sum, l) => sum + l.meters, 0);
   const destination = nextDestination(data.legs, today);
-  const spent = summarize(data.expenses, trip.currency);
+  const spent = summarize(data.expenses, HOME_CURRENCY);
   const open = data.todos.filter((t) => !t.done);
 
   return (
@@ -448,7 +459,7 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
         />
         <Stat
           name="Ausgaben"
-          value={formatMoney(spent.shared + spent.personal, trip.currency)}
+          value={formatMoney(spent.shared + spent.personal, HOME_CURRENCY)}
         />
       </dl>
 
