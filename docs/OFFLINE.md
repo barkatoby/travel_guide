@@ -12,7 +12,7 @@
 - Eine Reise anlegen oder endgültig löschen, Einladungen, Mitgliederrollen.
 - Das Kartenbild. Ohne Verbindung erscheinen Orte und Linien auf leerem Grund.
 
-Notizen und Ausgaben werden schon abgeglichen und lokal gespeichert, haben aber noch keine Oberfläche (Auftrag 6).
+Ausgaben und Journaleinträge lassen sich ebenfalls offline erfassen.
 
 ## Aufbau
 
