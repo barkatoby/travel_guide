@@ -19,7 +19,7 @@ Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort
 
 Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Es fehlen die Kartenpakete (Speicherort und Datenquelle offen) und ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
 
-Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Es fehlen Fotos, Camping und Unterkünfte, Aktivitäten, GPX, Buchungen und Wetter.
+Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Es fehlen Fotos (braucht Dateispeicher) und Wetter (Dienst offen). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
 
 Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
 

@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "./budget";
 import { parseCoordinates } from "./places";
+import {
+  ACTIVITY_KINDS,
+  BOOKING_KINDS,
+  BOOKING_STATUS,
+  STAY_KINDS,
+} from "./travel-modules";
 
 /** Prüfung der Formulareingaben. Die Datenbank prüft zusätzlich selbst. */
 const optionalText = (max: number) =>
@@ -214,6 +220,97 @@ export const journalSchema = z.object({
   visibility: z.enum(["shared", "private"]),
 });
 export type JournalInput = z.output<typeof journalSchema>;
+
+const optionalDateTime = z
+  .union([z.literal(""), z.iso.datetime({ local: true })])
+  .transform((value) => (value ? new Date(value).toISOString() : null));
+
+const optionalNumber = (message: string) =>
+  z
+    .string()
+    .trim()
+    .transform((value) => value.replace(",", "."))
+    .pipe(
+      z.union(
+        [
+          z.literal("").transform(() => null),
+          z
+            .string()
+            .regex(/^\d{1,6}(\.\d{1,2})?$/)
+            .transform(Number),
+        ],
+        message,
+      ),
+    );
+
+const keys = <T extends string>(list: Record<T, string>) =>
+  z.enum(Object.keys(list) as [T, ...T[]]);
+
+const endsAfterStart = (v: {
+  starts_at: string | null;
+  ends_at: string | null;
+}) => !v.starts_at || !v.ends_at || v.ends_at >= v.starts_at;
+const endError = {
+  path: ["ends_at"],
+  message: "Das Ende liegt vor dem Beginn.",
+};
+
+export const activitySchema = z
+  .object({
+    title: requiredText(200),
+    kind: keys(ACTIVITY_KINDS),
+    trip_day_id: optionalId,
+    place_id: optionalId,
+    starts_at: optionalDateTime,
+    ends_at: optionalDateTime,
+    difficulty: optionalText(50),
+    difficulty_scale: optionalText(50),
+  })
+  .refine(endsAfterStart, endError);
+export type ActivityInput = z.output<typeof activitySchema>;
+
+export const bookingSchema = z
+  .object({
+    title: requiredText(200),
+    kind: keys(BOOKING_KINDS),
+    status: keys(BOOKING_STATUS),
+    trip_day_id: optionalId,
+    place_id: optionalId,
+    starts_at: optionalDateTime,
+    ends_at: optionalDateTime,
+    price: optionalNumber("Betrag ohne Tausenderpunkte, etwa 89,50."),
+    currency,
+    reference: optionalText(100),
+  })
+  .refine(endsAfterStart, endError);
+export type BookingInput = z.output<typeof bookingSchema>;
+
+const yesNo = z
+  .enum(["", "yes", "no"])
+  .transform((v) => (v === "" ? undefined : v === "yes"));
+const positive = optionalNumber("Zahl, etwa 3,2.").refine(
+  (v) => v === null || v > 0,
+  "Größer als null.",
+);
+
+export const staySchema = z.object({
+  kind: keys(STAY_KINDS),
+  power: yesNo,
+  water: yesNo,
+  sanitary: yesNo,
+  disposal: yesNo,
+  wifi: yesNo,
+  access_notes: optionalText(1000),
+  max_height_m: positive,
+  max_length_m: positive,
+  max_weight_kg: optionalNumber("Ganze Zahl in Kilogramm.").refine(
+    (v) => v === null || (Number.isInteger(v) && v > 0),
+    "Ganze Zahl in Kilogramm.",
+  ),
+  reservation_info: optionalText(1000),
+  season: optionalText(500),
+});
+export type StayInput = z.output<typeof staySchema>;
 
 export type FieldErrors = Record<string, string>;
 
