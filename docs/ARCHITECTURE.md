@@ -1,0 +1,75 @@
+# Architektur
+
+Dieses Dokument beschreibt den Zielaufbau. Was davon umgesetzt ist, steht in der [Roadmap](DEVELOPMENT_ROADMAP.md). Die Begründungen stehen in den [ADRs](adr/README.md).
+
+## Überblick
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Oberfläche] --> Repo[Repositories]
+    Repo --> Dexie[(IndexedDB)]
+    Sync[Synchronisation] --> Dexie
+    Karte[MapLibre] --> Pakete[(Kartenpakete im OPFS)]
+    SW[Service Worker]
+  end
+  subgraph Vercel
+    API[Next.js Route Handler]
+  end
+  subgraph Supabase
+    Auth
+    DB[(PostgreSQL + PostGIS mit RLS)]
+    Storage[(Private Buckets)]
+  end
+  Sync --> DB
+  UI --> API
+  UI --> Auth
+  API --> DB
+  API --> Claude[Claude API]
+  Pakete -. Download .-> Storage
+```
+
+## Schichten
+
+| Schicht     | Ordner              | Aufgabe                         | Darf importieren                  |
+| ----------- | ------------------- | ------------------------------- | --------------------------------- |
+| Routen      | `src/app`           | URLs, Layouts, Route Handler    | alle anderen                      |
+| Features    | `src/features`      | Oberfläche und Abläufe je Modul | services, domain, components, lib |
+| Services    | `src/services`      | Anbindung externer Systeme      | domain, lib                       |
+| Domain      | `src/domain`        | Reine Fachregeln und Typen      | nur domain                        |
+| Gemeinsames | `components`, `lib` | Fachfreie Bausteine             | keine Schicht mit Fachlogik       |
+
+ESLint bricht ab, wenn `domain`, `services`, `features`, `components` oder `lib` gegen diese Richtung importieren.
+
+## Datenzugriff
+
+Features lesen und schreiben ausschließlich über Repositories in `src/services/data`. Bis Auftrag 3 sprechen diese direkt mit Supabase. Mit Auftrag 4 lesen sie aus Dexie, und die Synchronisation gleicht mit dem Server ab. Die Features ändern sich dabei nicht. Daraus folgt: Ansichten mit Reisedaten sind Client Components, denn auf dem Server gerenderte Seiten sind ohne Verbindung nicht verfügbar ([ADR 0004](adr/0004-offline-und-synchronisation.md)).
+
+Next.js speichert mit `cacheComponents` nur, was ausdrücklich mit `use cache` markiert ist. Nutzerbezogene Daten bekommen diese Markierung nicht.
+
+## Sicherheit
+
+- Die Datenbank entscheidet über jeden Zugriff ([ADR 0003](adr/0003-berechtigungen-in-der-datenbank.md)). Oberfläche und API prüfen zusätzlich, ersetzen RLS aber nicht.
+- Route Handler arbeiten mit der Sitzung des Benutzers, nicht mit dem Secret Key. Ausnahmen, etwa der Versand von Einladungen, werden einzeln begründet.
+- Die Identität auf dem Server kommt aus `supabase.auth.getClaims()`, das die Signatur prüft. `getSession()` ist dafür nicht geeignet.
+- Jede Eingabe an einem Route Handler wird gegen ein Schema geprüft.
+- Beim Abmelden werden lokale Reisedaten gelöscht. Vorher warnt die App, falls noch Änderungen auf die Übertragung warten.
+- Lokale Daten sind nur durch die Gerätesperre geschützt. Das gehört in die Hinweise für Benutzer.
+
+## Karte
+
+Ein Adapter in `src/services/maps` liefert Stil, Quellen und Lizenzhinweise. Die Karte selbst kennt den Anbieter nicht. Online und offline wird dasselbe Format (PMTiles) verwendet ([ADR 0005](adr/0005-offline-karten.md)).
+
+## KI-Assistent
+
+Claude läuft nur auf dem Server und sieht Daten nur über festgelegte Werkzeuge mit den Rechten des angemeldeten Benutzers. Werkzeuge mit Schreibwirkung legen einen Vorschlag an, den der Benutzer bestätigt ([ADR 0006](adr/0006-ki-schreibaktionen.md)). Fällt die KI aus, funktioniert der Rest der App weiter.
+
+## Umgebungen
+
+| Umgebung   | App            | Datenbank                   |
+| ---------- | -------------- | --------------------------- |
+| Lokal      | `npm run dev`  | Supabase CLI (ab Auftrag 1) |
+| Vorschau   | Vercel Preview | eigenes Supabase-Projekt    |
+| Produktion | Vercel         | eigenes Supabase-Projekt    |
+
+Vorschau und Produktion teilen sich nie eine Datenbank. Hosting-Projekte sind noch nicht angelegt.

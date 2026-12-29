@@ -1,0 +1,9 @@
+.next/
+coverage/
+package-lock.json
+next-env.d.ts
+# Originale des Auftraggebers und generierte Dateien nicht umformatieren
+docs/Lastenheft.md
+docs/auftraege/
+AGENTS.md
+LICENSE
