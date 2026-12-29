@@ -1,4 +1,6 @@
 /** Aufrufe der eigenen Route Handler aus dem Browser. */
+import type { NearbyHit, SearchKind } from "@/domain/discovery";
+import type { Coordinates } from "@/domain/places";
 import { supabase } from "../supabase/client";
 import type { AddressHit, RouteRequest, RouteResult } from "./types";
 
@@ -46,3 +48,17 @@ export const requestAddresses = (text: string, signal?: AbortSignal) =>
   call<AddressHit[]>(`/api/geocode?${new URLSearchParams({ text })}`, {
     signal,
   });
+
+export const requestNearby = (
+  query: { kind: SearchKind; center: Coordinates; radiusKm: number },
+  signal?: AbortSignal,
+) =>
+  call<{ hits: NearbyHit[]; truncated: boolean }>(
+    `/api/places/search?${new URLSearchParams({
+      kind: query.kind,
+      lat: String(query.center.lat),
+      lng: String(query.center.lng),
+      radius: String(query.radiusKm),
+    })}`,
+    { signal },
+  );

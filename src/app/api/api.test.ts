@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withinLimit } from "@/services/routing/api";
 import { GET } from "./geocode/route";
+import { GET as searchPlaces } from "./places/search/route";
 import { POST } from "./routes/calculate/route";
 
 const getUser = vi.fn();
@@ -51,5 +52,24 @@ describe("Route Handler", () => {
       }),
     );
     expect(search.status).toBe(400);
+  });
+
+  it("prüft die Ortssuche", async () => {
+    const search = (query: string, token = "t") =>
+      searchPlaces(
+        new Request(`http://app/api/places/search?${query}`, {
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+        }),
+      );
+    const ok = "kind=camping&lat=50&lng=10&radius=5";
+    expect((await search(ok, "")).status).toBe(401);
+    for (const bad of [
+      "kind=x&lat=50&lng=10&radius=5",
+      "kind=camping&lat=91&lng=10&radius=5",
+      "kind=camping&lat=50&lng=10&radius=7",
+      "kind=camping&lng=10&radius=5",
+    ]) {
+      expect((await search(bad)).status).toBe(400);
+    }
   });
 });
