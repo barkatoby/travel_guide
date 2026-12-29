@@ -117,6 +117,7 @@ export const placeSchema = z.object({
     .toUpperCase()
     .regex(/^([A-Z]{2})?$/, "Kürzel mit zwei Buchstaben.")
     .transform((value) => value || null),
+  region: optionalText(200),
   website: z
     .string()
     .trim()

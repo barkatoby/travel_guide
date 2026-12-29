@@ -81,6 +81,23 @@ test("Tage umstellen, Regionen, Duplizieren und Fotos", async ({
     await save(page, "Ort speichern");
   }
 
+  // Region und Foto an einem Ort.
+  await page.getByRole("link", { name: /Mole/ }).click();
+  await page.getByRole("button", { name: "Bearbeiten" }).click();
+  await dialog(page).getByLabel("Region").fill("Seenland");
+  await save(page, "Änderungen speichern");
+  await expect(
+    page.getByRole("definition").filter({ hasText: "Seenland" }),
+  ).toBeVisible();
+  await page.getByLabel("Fotos hinzufügen").setInputFiles(await picture(page));
+  await loaded(page, /Foto 1 von Mole/);
+  await expectNoSideScroll(page);
+  await page.reload();
+  await loaded(page, /Foto 1 von Mole/);
+  await page.getByRole("button", { name: "Foto 1 entfernen" }).click();
+  await save(page, "Foto löschen");
+  await expect(page.getByRole("img", { name: /von Mole/ })).toBeHidden();
+
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "2 Reisetage anlegen" }).click();
   const add = page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen");
@@ -139,7 +156,10 @@ test("Tage umstellen, Regionen, Duplizieren und Fotos", async ({
   };
   await context.setOffline(false);
   await expect.poll(uploaded, { timeout: 20_000 }).toEqual(["uploaded"]);
-  const stored = await server.from("media").select("storage_path");
+  const stored = await server
+    .from("media")
+    .select("storage_path")
+    .is("deleted_at", null);
   for (const { storage_path } of stored.data!) {
     const file = await server.storage.from("media").download(storage_path);
     expect(file.data?.type).toBe("image/jpeg");

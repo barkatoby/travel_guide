@@ -15,7 +15,7 @@
 
 - Übersicht über die aktuellen Reisen mit Aktivitäten, Buchungen, Ausgaben und Offline-Stand.
 - Anmeldung, Reisen mit Rollen und Einladung per Link, Regionen, Titelbild, Duplizieren.
-- Orte mit Kategorien, Filtern, Quellen, persönlichen Angaben und Übernachtungsangaben; Suche in der Nähe und Import recherchierter Einschätzungen ([ADR 0013](adr/0013-recherche-im-projekt.md)).
+- Orte mit Region und Fotos, Kategorien, Filtern, Quellen, persönlichen Angaben und Übernachtungsangaben; Suche in der Nähe und Import recherchierter Einschätzungen ([ADR 0013](adr/0013-recherche-im-projekt.md)).
 - Tagesplan mit Zwischenstopps (auch per Ziehen, auf andere Tage), Tage verschieben, einfügen, teilen und zusammenführen; Straßenrouten nach Fahrzeugmaßen mit Schotter-Alternative ([ADR 0011](adr/0011-routing-und-adresssuche.md)).
 - Karte mit Markern, Ebenen, Filtern, Standort, Umkreissuche und Navigation in externe Apps ([Karten](KARTEN.md)).
 - Offline-Daten, Abgleich mit Konfliktlösung, installierbare App und Offline-Karten ([Offline-Betrieb](OFFLINE.md), [ADR 0010](adr/0010-offline-kacheln.md)).
@@ -29,8 +29,6 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 | Prio | Fehlt                                                                                                 | Quelle             | Aufwand |
 | ---- | ----------------------------------------------------------------------------------------------------- | ------------------ | ------- |
-| P0   | Bilder an Orten                                                                                       | LH 3.4             | mittel  |
-| P0   | Region eines Ortes erfassen und anzeigen (braucht Migration)                                          | LH 3.4             | klein   |
 | P1   | Offline-Funktion testen (Knopf in den Einstellungen)                                                  | LH 5.5             | klein   |
 | P1   | Fotos gezielt für offline vormerken (bisher nur bereits angesehene)                                   | LH 5.2             | klein   |
 | P3   | Wanderungen: Start und Ziel, Saison, Sicherheitshinweise, GPX-Datei aufbewahren, Strecke an Aktivität | LH 3.7             | mittel  |
