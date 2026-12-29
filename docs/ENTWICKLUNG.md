@@ -38,7 +38,7 @@ Zu jeder Rechteprüfung gehört auch der verbotene Fall: Ein Test, der nur den e
 
 ## shadcn/ui
 
-`components.json` legt Stil und Pfade fest. Komponenten holt `npx shadcn add <name>` nach `src/components/ui/`. Sie gehören danach zum Projektcode und dürfen angepasst werden. Es werden nur Komponenten geholt, die eine Oberfläche tatsächlich nutzt.
+`components.json` legt Stil und Pfade fest. Komponenten holt `npx shadcn add <name>` nach `src/components/ui/`. Danach `npm run format` ausführen. Die Komponenten gehören dann zum Projektcode und dürfen angepasst werden. Es werden nur Komponenten geholt, die eine Oberfläche tatsächlich nutzt. Die Pakete `@base-ui/react`, `class-variance-authority` und `lucide-react` sind dafür bereits installiert, weil `shadcn add` sie voraussetzt und nicht selbst nachlädt.
 
 ## Eine Entscheidung festhalten
 

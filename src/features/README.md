@@ -11,10 +11,10 @@ Andere Features importieren nur aus der `index.ts` eines Features, nicht aus des
 | `dashboard`      | Startseite mit Übersichten                      | 3.1        | 2       |
 | `places`         | POIs, Kategorien, Filter, persönliche Bewertung | 3.4        | 2       |
 | `itinerary`      | Reisetage, Etappen, Stopps, Alternativen        | 3.5        | 2       |
-| `accommodations` | Camping, Unterkünfte, Buchungen                 | 3.6        | 2       |
-| `activities`     | Aktivitäten, Wanderungen, GPX                   | 3.7        | 2       |
+| `accommodations` | Camping, Unterkünfte, Buchungen                 | 3.6        | 6       |
+| `activities`     | Aktivitäten, Wanderungen, GPX                   | 3.7        | 6       |
 | `map`            | Karte, Layer, Marker, Routenanzeige             | 3.3        | 3       |
 | `offline`        | Sync-Status, Konflikte, Kartenpakete, Diagnose  | 5          | 4       |
 | `assistant`      | KI-Chat, Recherche, Freigabe von Vorschlägen    | 4          | 5       |
-| `budget`         | Ausgaben, Währungen, Auswertung                 | 3.8        | 2       |
-| `journal`        | Tagebuch und Fotos                              | 3.9        | 2       |
+| `budget`         | Ausgaben, Währungen, Auswertung                 | 3.8        | 6       |
+| `journal`        | Tagebuch und Fotos                              | 3.9        | 6       |
