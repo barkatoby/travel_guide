@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseForm, placeSchema, tripSchema } from "./forms";
+import { parseForm, placeSchema, tripSchema, vehicleSchema } from "./forms";
 
 const trip = {
   name: " Sommer ",
@@ -62,5 +62,37 @@ describe("Ortsformular", () => {
     expect(result.errors).toEqual({
       website: "Adresse mit http:// oder https://.",
     });
+  });
+});
+
+describe("vehicleSchema", () => {
+  const empty = {
+    name: "Bus",
+    height_m: "2,35",
+    width_m: "1.9",
+    length_m: "",
+    roof_height_m: "",
+    trailer_height_m: "",
+    trailer_width_m: "",
+    trailer_length_m: "",
+    trailer_max_speed_kmh: "",
+  };
+
+  it("liest Komma und Punkt und füllt den Dachaufbau mit 0", () => {
+    expect(parseForm(vehicleSchema, empty).data).toMatchObject({
+      height_m: 2.35,
+      width_m: 1.9,
+      roof_height_m: 0,
+      trailer_height_m: null,
+    });
+  });
+
+  it("verlangt die Höhe und prüft Grenzen", () => {
+    expect(
+      parseForm(vehicleSchema, { ...empty, height_m: "" }).errors?.height_m,
+    ).toBeDefined();
+    expect(
+      parseForm(vehicleSchema, { ...empty, width_m: "9" }).errors?.width_m,
+    ).toBeDefined();
   });
 });

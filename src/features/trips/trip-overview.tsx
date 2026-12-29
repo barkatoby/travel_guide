@@ -13,6 +13,7 @@ import { TripMembers } from "./trip-members";
 import { TripFields } from "./trip-fields";
 import { Cover } from "./trip-cover";
 import { TripFrame } from "./trip-frame";
+import { TripVehicleChoice } from "./trip-vehicle";
 
 export function TripOverview({ tripId }: { tripId: string }) {
   const router = useRouter();
@@ -22,6 +23,11 @@ export function TripOverview({ tripId }: { tripId: string }) {
         <>
           {trip.cover_path && <Cover trip={trip} />}
           <TripDashboard trip={trip} />
+          <TripVehicleChoice
+            trip={trip}
+            canEdit={canOnTrip(trip.role, "trip:edit-content")}
+            reload={reload}
+          />
           <section className="flex flex-col gap-3">
             <h2>Angaben zur Reise</h2>
             {!trip.cover_path && <Cover trip={trip} />}
