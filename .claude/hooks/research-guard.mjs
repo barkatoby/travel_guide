@@ -47,8 +47,13 @@ function allowed({ tool_name: tool, tool_input: input, cwd }) {
       // Ohne Pfad würde das ganze Projekt durchsucht.
       return inside(input.path, readable);
     case "Glob":
-      // Das Muster darf nicht aus dem Ordner herausführen.
-      return !/^[/~]|\.\./.test(input.pattern) && inside(input.path, readable);
+      // Das Muster darf nicht aus dem Ordner herausführen. Klammern und
+      // Rückstriche könnten `/` oder `..` verstecken, `{,x}/etc` etwa.
+      return (
+        /^[\p{L}\p{N} _.*?/-]+$/u.test(input.pattern) &&
+        !/^\/|\.\./.test(input.pattern) &&
+        inside(input.path, readable)
+      );
     default:
       return false;
   }
