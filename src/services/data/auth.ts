@@ -62,9 +62,12 @@ export async function signUp(
   return data.session !== null;
 }
 
-export async function signOut() {
-  // Nur dieses Gerät abmelden, das geht auch ohne Verbindung.
-  const { error } = await supabase().auth.signOut({ scope: "local" });
+/**
+ * „local“ meldet nur dieses Gerät ab und geht auch ohne Verbindung, „global“
+ * beendet alle Sitzungen des Kontos.
+ */
+export async function signOut(scope: "local" | "global" = "local") {
+  const { error } = await supabase().auth.signOut({ scope });
   if (error) throw toDataError(error);
 }
 
@@ -75,7 +78,28 @@ export async function requestPasswordReset(email: string) {
   if (error) throw toDataError(error);
 }
 
-export async function updatePassword(password: string) {
-  const { error } = await supabase().auth.updateUser({ password });
+/**
+ * `current` fehlt nur beim Zurücksetzen per E-Mail. Die Prüfung hier schützt
+ * ein offen liegendes Gerät; serverseitig erzwingt sie erst die Einstellung in
+ * Supabase.
+ */
+export async function updatePassword(
+  password: string,
+  current?: { email: string; password: string },
+) {
+  if (current) {
+    const { error } = await supabase().auth.signInWithPassword(current);
+    if (error) {
+      throw toDataError(
+        error.code === "invalid_credentials"
+          ? { message: "Das aktuelle Passwort stimmt nicht." }
+          : error,
+      );
+    }
+  }
+  const { error } = await supabase().auth.updateUser({
+    password,
+    ...(current && { current_password: current.password }),
+  });
   if (error) throw toDataError(error);
 }

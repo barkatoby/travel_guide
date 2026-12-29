@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createAccount, signIn, useBlankMap } from "./helpers";
+import { clientFor, createAccount, signIn, useBlankMap } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
 
@@ -60,4 +60,37 @@ test("Ein in eine zweite Reise übernommener Ort ist eine Kopie", async ({
   // Nach dem Abgleich bleibt die Kopie, die Datenbank hat sie angenommen.
   await page.reload();
   await expect(copy).toBeVisible();
+});
+
+test("Passwort ändern verlangt das alte; überall abmelden", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const email = await createAccount("Jona");
+  await signIn(page, email);
+  const other = await clientFor(email);
+
+  await page.goto("/einstellungen");
+  await page.getByLabel("Aktuelles Passwort").fill("falsch-geraten");
+  await page.getByLabel("Neues Passwort").fill("noch-ein-passwort-9");
+  await page.getByRole("button", { name: "Passwort speichern" }).click();
+  await expect(
+    page.getByText("Das aktuelle Passwort stimmt nicht."),
+  ).toBeVisible();
+  await page.getByLabel("Aktuelles Passwort").fill("test-passwort-123");
+  await page.getByRole("button", { name: "Passwort speichern" }).click();
+  await expect(page.getByText("Passwort geändert.")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Auf allen Geräten abmelden" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Überall abmelden" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  // Auch die Sitzung des anderen Geräts lässt sich nicht mehr erneuern.
+  await expect
+    .poll(async () => !!(await other.auth.refreshSession()).error)
+    .toBe(true);
 });

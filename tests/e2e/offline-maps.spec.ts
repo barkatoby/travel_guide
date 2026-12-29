@@ -138,6 +138,14 @@ test("Karte laden, ohne Netz ansehen und löschen", async ({
 
   await page.goto("/einstellungen");
   await expect(saved(page).getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("button", { name: "Offline-Funktion prüfen" }).click();
+  const result = page.getByRole("list", { name: "Ergebnis der Prüfung" });
+  await expect(result.getByRole("listitem")).toHaveText([
+    /^✓ App startet/,
+    /^✓ Reisedaten/,
+    /^✓ Schrift und Symbole/,
+    /^✓ Offline-Karten vollständig/,
+  ]);
   for (const name of ["Kartentour", "Ausschnitt"]) {
     await page
       .getByRole("button", { name: new RegExp(`^${name}.* löschen$`) })

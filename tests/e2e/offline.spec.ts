@@ -119,7 +119,7 @@ test("Ohne Verbindung starten, ändern und später abgleichen", async ({
 
   // Abmelden entfernt die Daten vom Gerät.
   await page.goto("/einstellungen");
-  await page.getByRole("button", { name: "Abmelden" }).click();
+  await page.getByRole("button", { name: "Abmelden", exact: true }).click();
   await expect(page.getByRole("button", { name: "Anmelden" })).toBeVisible();
   const databases = await page.evaluate(async () =>
     (await indexedDB.databases()).map((db) => db.name),
