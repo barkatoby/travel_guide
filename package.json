@@ -9,6 +9,10 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "db:start": "supabase db start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase db reset && supabase test db",
+    "db:types": "supabase gen types typescript --schema public > src/services/supabase/database.types.ts && prettier --write src/services/supabase/database.types.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
@@ -34,6 +38,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn": "^4.24.1",
+    "supabase": "^3.8.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
