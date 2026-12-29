@@ -7,22 +7,66 @@ import {
   Loading,
   PageHeader,
 } from "@/components/states";
+import { summarize } from "@/domain/budget";
+import { HOME_CURRENCY } from "@/domain/rates";
 import { localToday, sortTrips, tripPhase } from "@/domain/trips";
 import { useUser } from "@/features/auth/session";
+import { useSyncStatus } from "@/features/offline/use-sync-status";
 import { NewTripButton, TripRows } from "@/features/trips/trip-list";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
+import { listExpenses } from "@/services/data/expenses";
+import { listActivities, listBookings } from "@/services/data/modules";
 import { listPlaces } from "@/services/data/places";
-import { listTrips } from "@/services/data/trips";
+import { listTrips, type TripWithRole } from "@/services/data/trips";
+import { offlineStore } from "@/services/maps/offline/store";
+
+/** Kennzahlen je Reise für die Übersicht (Lastenheft 3.1). */
+async function figures(trips: TripWithRole[]) {
+  // Ohne Kartenspeicher (etwa privates Fenster) bleibt der Rest sichtbar.
+  const maps = await offlineStore()
+    .maps()
+    .catch(() => []);
+  return Promise.all(
+    trips.map(async (trip) => {
+      const [activities, bookings, expenses] = await Promise.all([
+        listActivities(trip.id),
+        listBookings(trip.id),
+        listExpenses(trip.id),
+      ]);
+      const sum = summarize(expenses, HOME_CURRENCY);
+      const own = maps.filter((m) => m.tripId === trip.id);
+      return {
+        trip,
+        activities: activities.length,
+        confirmed: bookings.filter((b) => b.status === "confirmed").length,
+        open: bookings.filter(
+          (b) => b.status === "planned" || b.status === "requested",
+        ).length,
+        spent: sum.shared + sum.personal,
+        map:
+          own.length === 0
+            ? "nicht geladen"
+            : own.some((m) => m.complete)
+              ? "geladen"
+              : "unvollständig",
+      };
+    }),
+  );
+}
 
 export function Dashboard() {
   const user = useUser();
+  const { lastSync, pending } = useSyncStatus();
   const overview = useQuery(`dashboard:${user.id}`, async () => {
     const [trips, places] = await Promise.all([
       listTrips(user.id),
       listPlaces(user.id),
     ]);
-    return { trips, places };
+    const current = sortTrips(trips, localToday()).filter((t) =>
+      ["active", "upcoming", "undated"].includes(tripPhase(t, localToday())),
+    );
+    return { trips, places, current, figures: await figures(current) };
   });
   const today = localToday();
 
@@ -30,10 +74,7 @@ export function Dashboard() {
     return <ErrorState error={overview.error} onRetry={overview.reload} />;
   }
   if (!overview.data) return <Loading />;
-  const { trips, places } = overview.data;
-  const current = sortTrips(trips, today).filter((t) =>
-    ["active", "upcoming", "undated"].includes(tripPhase(t, today)),
-  );
+  const { trips, places, current } = overview.data;
   const changes = [
     ...trips.map((t) => ({
       key: t.id,
@@ -68,6 +109,41 @@ export function Dashboard() {
           </EmptyState>
         )}
       </section>
+      {overview.data.figures.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2>Stand der Planung</h2>
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {overview.data.figures.map((f) => (
+              <li key={f.trip.id} className="rounded-xl border bg-card p-4">
+                <h3 className="break-words">
+                  <Link href={`/reisen/${f.trip.id}`} className="underline">
+                    {f.trip.name}
+                  </Link>
+                </h3>
+                <dl
+                  aria-label={`Stand ${f.trip.name}`}
+                  className="mt-2 grid grid-cols-[1fr_max-content] gap-x-4 gap-y-1 text-sm"
+                >
+                  <dt>Aktivitäten</dt>
+                  <dd className="text-right">{f.activities}</dd>
+                  <dt>Buchungen</dt>
+                  <dd className="text-right">
+                    {f.confirmed} bestätigt, {f.open} offen
+                  </dd>
+                  <dt>Ausgaben</dt>
+                  <dd className="text-right">
+                    {formatMoney(f.spent, HOME_CURRENCY)}
+                    {f.trip.budget !== null &&
+                      ` von ${formatMoney(f.trip.budget, "EUR")}`}
+                  </dd>
+                  <dt>Offline-Karte</dt>
+                  <dd className="text-right">{f.map}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <section className="flex flex-col gap-3">
           <h2>Zuletzt geändert</h2>
@@ -98,16 +174,16 @@ export function Dashboard() {
             <dd className="text-right">{trips.length}</dd>
             <dt>Gespeicherte Orte</dt>
             <dd className="text-right">{places.length}</dd>
-            {current
-              .filter((t) => t.budget !== null)
-              .map((t) => (
-                <div key={t.id} className="contents">
-                  <dt className="min-w-0 break-words">Budget {t.name}</dt>
-                  <dd className="text-right">
-                    {formatMoney(t.budget!, "EUR")}
-                  </dd>
-                </div>
-              ))}
+            <dt>Daten offline, Stand</dt>
+            <dd className="text-right">
+              {lastSync ? formatDate(lastSync) : "noch nicht geladen"}
+            </dd>
+            {pending > 0 && (
+              <>
+                <dt>Noch nicht übertragen</dt>
+                <dd className="text-right">{pending}</dd>
+              </>
+            )}
           </dl>
         </section>
       </div>
