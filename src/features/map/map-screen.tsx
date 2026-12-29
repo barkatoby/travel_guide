@@ -9,9 +9,10 @@ import { NavigationLinks } from "@/components/navigation-links";
 import { ErrorState, Loading, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { distanceMeters, formatDistance } from "@/domain/geo";
+import { distanceMeters, formatDistance, type Bounds } from "@/domain/geo";
 import { formatCoordinates, type Coordinates } from "@/domain/places";
 import { useUser } from "@/features/auth/session";
+import { DownloadCard } from "@/features/offline-maps/download-card";
 import { useQuery } from "@/lib/use-query";
 import { getItinerary } from "@/services/data/itinerary";
 import { listCategories, listPlaces } from "@/services/data/places";
@@ -75,6 +76,8 @@ export function MapScreen() {
   const [origin, setOrigin] = useState<"map" | "me">("map");
   const [mapCenter, setMapCenter] = useState<Coordinates | null>(null);
   const [position, setPosition] = useState<Coordinates | null>(null);
+  const [bounds, setBounds] = useState<Bounds | null>(null);
+  const [region, setRegion] = useState<Bounds | null>(null);
   const [positionError, setPositionError] = useState<string | null>(null);
 
   // Ohne Umkreissuche darf das Verschieben die Liste nicht umsortieren.
@@ -240,7 +243,23 @@ export function MapScreen() {
             fitKey={[tripId, position?.lat, position?.lng].join("|")}
             onSelect={setSelectedId}
             onCenter={setMapCenter}
+            onBounds={setBounds}
           />
+          {region ? (
+            <DownloadCard
+              request={{ kind: "region", bounds: region }}
+              onClose={() => setRegion(null)}
+            />
+          ) : (
+            <Button
+              variant="outline"
+              className="self-start"
+              disabled={!bounds}
+              onClick={() => setRegion(bounds)}
+            >
+              Ausschnitt offline speichern
+            </Button>
+          )}
           {lines.length > 0 && (
             <p className="text-sm text-muted-foreground">
               Angezeigte Linien zusammen: {formatDistance(total)}. Tagesetappen

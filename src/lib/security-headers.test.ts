@@ -25,6 +25,7 @@ describe("Schutz-Header", () => {
       "https://api.open-meteo.com",
       "https://api.rainviewer.com",
       "https://tilecache.rainviewer.com",
+      "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/",
     ]);
   });
 
@@ -34,6 +35,14 @@ describe("Schutz-Header", () => {
         mapStyleUrl: "https://karten.example/stil.json",
       }),
     ).toContain("https://karten.example");
+  });
+
+  it("nimmt eine eigene Kartenquelle statt der voreingestellten", () => {
+    const sources = directive("connect-src", {
+      mapArchiveUrl: "https://karten.example/welt.pmtiles",
+    });
+    expect(sources).toContain("https://karten.example");
+    expect(sources!.join(" ")).not.toContain("source.coop");
   });
 
   it("verbietet Einbetten, Plugins und fremde Skripte", () => {

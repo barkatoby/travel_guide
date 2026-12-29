@@ -3,8 +3,11 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { boundsOf } from "@/domain/geo";
+import { boundsOf, type Bounds } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
+import { tileLoader } from "@/services/maps/offline/protocol";
+import { offlineStore } from "@/services/maps/offline/store";
+import { OFFLINE_PROTOCOL } from "@/services/maps/offline/style";
 import { loadStyle, mapProvider } from "@/services/maps/provider";
 import {
   CATEGORY_COLORS,
@@ -23,6 +26,7 @@ interface Props {
   fitKey: string;
   onSelect: (id: string) => void;
   onCenter: (center: Coordinates) => void;
+  onBounds?: (bounds: Bounds) => void;
   /** Höhe, wo die Karte nicht die ganze Ansicht trägt. */
   heightClass?: string;
 }
@@ -65,6 +69,7 @@ export function MapCanvas(props: Props) {
       if (cancelled || !container.current) return;
       setFailed(blank);
       maplibre.setWorkerUrl(mapProvider.workerUrl);
+      maplibre.addProtocol(OFFLINE_PROTOCOL, tileLoader(offlineStore()));
       instance = new maplibre.Map({
         container: container.current,
         style,
@@ -104,6 +109,13 @@ export function MapCanvas(props: Props) {
         const report = () => {
           const { lat, lng } = instance!.getCenter().wrap();
           callbacks.current.onCenter({ lat, lng });
+          const view = instance!.getBounds();
+          callbacks.current.onBounds?.([
+            view.getWest(),
+            view.getSouth(),
+            view.getEast(),
+            view.getNorth(),
+          ]);
         };
         instance.on("moveend", report);
         report();
