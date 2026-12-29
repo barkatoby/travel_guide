@@ -139,7 +139,7 @@ Ein Ort, zu dem nichts Belastbares zu finden ist, kommt nicht in die Ergebnisdat
 
 #### Regeln beim Import
 
-- Das Format wird streng geprüft, ein fehlerhafter Eintrag wird mit Grund genannt und übersprungen.
+- Das Format wird streng geprüft, ein fehlerhafter Eintrag wird mit Grund genannt und übersprungen. Unbekannte Zusatzfelder werden ignoriert.
 - Mit `id` werden nur Einschätzung, Datum und Quellen ergänzt, nur bei Orten dieser Reise. Unbekannte IDs werden übersprungen. Name, Lage und Kategorie bleiben.
 - Ohne `id` entsteht ein neuer Ort (vorgemerkt), außer die Reise hat schon einen gleichen Namens im Umkreis von 100 m. Dann gilt er als derselbe.
 - Ein erneuter Import ersetzt die Einschätzung und ergänzt nur neue Quellen. Der Prüfstatus wird „recherchiert“; „verifiziert“ bleibt.
