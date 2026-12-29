@@ -6,6 +6,8 @@ const source = {
     {
       id: "p1",
       name: "Ort A",
+      research_summary: "Text",
+      researched_at: "2031-01-01",
       location: { type: "Point", coordinates: [10, 50] },
       contact: { website: "https://example.test" },
       created_by: "other",
@@ -51,6 +53,10 @@ describe("Ort einer Reise hinzufügen", () => {
     expect(place.fields.location).toBe("SRID=4326;POINT(10 50)");
     expect(place.fields).not.toHaveProperty("created_by");
     expect(place.fields).not.toHaveProperty("version");
+    expect(place.fields).toMatchObject({
+      research_summary: "Text",
+      researched_at: "2031-01-01",
+    });
     expect(place.local).toMatchObject({ name: "Ort A", created_by: "me" });
     expect(link.fields).toEqual({ trip_id: "t2", place_id: place.id });
     expect(details.map((c) => [c.table, c.fields.place_id])).toEqual([

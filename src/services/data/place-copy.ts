@@ -30,6 +30,8 @@ const PLACE = [
   "verification_status",
   "verified_at",
   "confidence",
+  "research_summary",
+  "researched_at",
 ];
 const DETAILS = {
   accommodations: [
