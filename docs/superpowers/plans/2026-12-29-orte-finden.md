@@ -207,7 +207,7 @@ expect(
 
 **Files:**
 
-- Create: `docs/adr/0012-recherche-im-projekt.md`
+- Create: `docs/adr/0013-recherche-im-projekt.md`
 - Modify: `docs/adr/README.md`, `docs/DEVELOPMENT_ROADMAP.md`, `docs/DATA_MODEL.md`
 
 - [ ] **Step 1:** ADR: Abweichung vom Lastenheft 4.1 (Recherche nicht in der App), Grund „keine Kosten“, keine Portalbewertungen und warum.

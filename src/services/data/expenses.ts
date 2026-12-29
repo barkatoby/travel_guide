@@ -117,3 +117,15 @@ export async function deleteExpense(id: string) {
     },
   ]);
 }
+
+/** Trägt einen Kurs nach, der beim Erfassen ohne Netz gefehlt hat. */
+export async function setExpenseRate(id: string, rate: number) {
+  await save([
+    {
+      table: "expenses",
+      id,
+      action: "update",
+      fields: { exchange_rate: rate },
+    },
+  ]);
+}

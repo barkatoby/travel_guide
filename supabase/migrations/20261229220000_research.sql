@@ -1,4 +1,4 @@
--- Recherchierte Einschätzung je Ort (docs/adr/0012).
+-- Recherchierte Einschätzung je Ort (docs/adr/0013).
 alter table public.places
   add column research_summary text check (char_length(research_summary) <= 1500),
   add column researched_at date;

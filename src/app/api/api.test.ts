@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withinLimit } from "@/services/routing/api";
 import { GET } from "./geocode/route";
 import { GET as searchPlaces } from "./places/search/route";
+import { GET as getRates } from "./rates/route";
 import { POST } from "./routes/calculate/route";
 
 const getUser = vi.fn();
@@ -71,5 +72,51 @@ describe("Route Handler", () => {
     ]) {
       expect((await search(bad)).status).toBe(400);
     }
+  });
+});
+
+describe("/api/rates", () => {
+  const ask = (query: string, token = "t") =>
+    getRates(
+      new Request(`http://app/api/rates?${query}`, {
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      }),
+    );
+
+  it("verlangt Sitzung und gültige Währung", async () => {
+    expect((await ask("currency=NOK", "")).status).toBe(401);
+    expect((await ask("currency=NOKK")).status).toBe(400);
+    expect((await ask("currency=NOK&date=morgen")).status).toBe(400);
+  });
+
+  it("fragt die Zentralbank nur nach Währung und Datum", async () => {
+    const fetched = vi
+      .fn()
+      .mockResolvedValue(
+        new Response("TIME_PERIOD,OBS_VALUE\n2026-01-05,10.0"),
+      );
+    vi.stubGlobal("fetch", fetched);
+    const response = await ask("currency=NOK&date=2026-01-06");
+    expect(await response.json()).toEqual({
+      data: { rate: 0.1, date: "2026-01-05" },
+    });
+    expect(String(fetched.mock.calls[0][0])).toBe(
+      "https://data-api.ecb.europa.eu/service/data/EXR/D.NOK.EUR.SP00.A?endPeriod=2026-01-06&lastNObservations=1&detail=dataonly&format=csvdata",
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it("meldet unbekannte Währungen und Ausfälle", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("", { status: 404 })),
+    );
+    expect((await ask("currency=XXA")).status).toBe(404);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("", { status: 500 })),
+    );
+    expect((await ask("currency=NOK")).status).toBe(503);
+    vi.unstubAllGlobals();
   });
 });

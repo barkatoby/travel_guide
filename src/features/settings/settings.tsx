@@ -56,13 +56,7 @@ export function Settings() {
                     defaultValue={profile.data!.display_name}
                   />
                 </Field>
-                <Field label="Standardwährung" error={errors.default_currency}>
-                  <Input
-                    name="default_currency"
-                    maxLength={3}
-                    defaultValue={profile.data!.default_currency}
-                  />
-                </Field>
+                <input type="hidden" name="default_currency" value="EUR" />
               </>
             )}
           </Form>

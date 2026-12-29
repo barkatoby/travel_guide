@@ -7,8 +7,9 @@ import { DayPlaceFields, TimeFields } from "@/components/trip-fields";
 import { Input } from "@/components/ui/input";
 import { bookingSchema, type FieldErrors } from "@/domain/forms";
 import { BOOKING_KINDS, BOOKING_STATUS, label } from "@/domain/travel-modules";
+import { HOME_CURRENCY } from "@/domain/rates";
 import { canOnTrip } from "@/domain/trip-permissions";
-import { formatDateTime, formatDay, formatMoney } from "@/lib/format";
+import { formatDateTime, formatDay, formatInEuro } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { getItinerary } from "@/services/data/itinerary";
 import {
@@ -18,12 +19,19 @@ import {
   type Booking,
 } from "@/services/data/modules";
 import type { TripWithRole } from "@/services/data/trips";
+import { getLatestRates } from "@/services/rates/client";
 
 export function Bookings({ trip }: { trip: TripWithRole }) {
   const data = useQuery(`bookings:${trip.id}`, async () => ({
     bookings: await listBookings(trip.id),
     plan: await getItinerary(trip.id),
   }));
+  const currencies = [
+    ...new Set(data.data?.bookings.flatMap((b) => b.currency ?? [])),
+  ].sort();
+  const rates = useQuery(`rates:${currencies}`, () =>
+    getLatestRates(currencies),
+  );
   if (data.error) {
     return <ErrorState error={data.error} onRetry={data.reload} />;
   }
@@ -94,7 +102,7 @@ export function Bookings({ trip }: { trip: TripWithRole }) {
                 <Input
                   name="currency"
                   maxLength={3}
-                  defaultValue={booking?.currency ?? trip.currency}
+                  defaultValue={booking?.currency ?? HOME_CURRENCY}
                 />
               </Field>
             </div>
@@ -137,7 +145,12 @@ export function Bookings({ trip }: { trip: TripWithRole }) {
                 <p className="text-sm break-words">
                   {[
                     b.price !== null &&
-                      formatMoney(Number(b.price), b.currency ?? trip.currency),
+                      formatInEuro(
+                        Number(b.price),
+                        b.currency ?? HOME_CURRENCY,
+                        rates.data?.[b.currency ?? HOME_CURRENCY] ?? null,
+                        true,
+                      ),
                     b.reference && `Nummer ${b.reference}`,
                   ]
                     .filter(Boolean)

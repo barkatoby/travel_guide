@@ -1,6 +1,6 @@
 import type { Coordinates } from "./places";
 
-/** Links zur Suche beim Portal. Bewertungen holt die App nicht (ADR 0012). */
+/** Links zur Suche beim Portal. Bewertungen holt die App nicht (ADR 0013). */
 export function portalLinks(
   place: { name: string; coordinates: Coordinates | null },
   categoryKey: string | null,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
@@ -12,18 +12,21 @@ import {
   summarize,
 } from "@/domain/budget";
 import { expenseSchema, type FieldErrors } from "@/domain/forms";
+import { HOME_CURRENCY, keepRate } from "@/domain/rates";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { useUser } from "@/features/auth/session";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatInEuro, formatMoney } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import {
   deleteExpense,
   listExpenses,
   saveExpense,
+  setExpenseRate,
   type TripExpense,
 } from "@/services/data/expenses";
 import { listMembers } from "@/services/data/members";
 import type { TripWithRole } from "@/services/data/trips";
+import { getRate } from "@/services/rates/client";
 
 type Members = Awaited<ReturnType<typeof listMembers>>;
 
@@ -33,6 +36,12 @@ export function Budget({ trip }: { trip: TripWithRole }) {
     expenses: await listExpenses(trip.id),
     members: await listMembers(trip.id),
   }));
+  useMissingRates(
+    data.data?.expenses,
+    user.id,
+    canOnTrip(trip.role, "trip:edit-content"),
+    data.reload,
+  );
 
   if (data.error) {
     return <ErrorState error={data.error} onRetry={data.reload} />;
@@ -40,14 +49,13 @@ export function Budget({ trip }: { trip: TripWithRole }) {
   if (!data.data) return <Loading />;
   const { expenses, members } = data.data;
   const canShare = canOnTrip(trip.role, "trip:edit-content");
-  const summary = summarize(expenses, trip.currency);
-  const money = (value: number) => formatMoney(value, trip.currency);
+  const summary = summarize(expenses, HOME_CURRENCY);
+  const money = (value: number) => formatMoney(value, HOME_CURRENCY);
   const name = (id: string | null) =>
     members.find((m) => m.userId === id)?.name ?? "Ehemaliges Mitglied";
 
   const fields = (errors: FieldErrors, expense?: TripExpense) => (
     <ExpenseFields
-      trip={trip}
       userId={user.id}
       members={members}
       canShare={canShare}
@@ -64,10 +72,15 @@ export function Budget({ trip }: { trip: TripWithRole }) {
           "input[data-share]:checked",
         ),
       ].map((box) => box.value);
+      const exchange_rate =
+        keepRate(input, expense) ??
+        (input.currency === HOME_CURRENCY
+          ? null
+          : await getRate(input.currency, input.spent_on));
       await saveExpense(
         trip.id,
         user.id,
-        input,
+        { ...input, exchange_rate },
         chosen.length ? splitEvenly(input.amount, chosen) : [],
         expense?.id,
       );
@@ -136,8 +149,12 @@ export function Budget({ trip }: { trip: TripWithRole }) {
                       <span className="min-w-0 font-medium break-words">
                         {title}
                       </span>
-                      <span className="whitespace-nowrap">
-                        {formatMoney(expense.amount, expense.currency)}
+                      <span className="text-right">
+                        {formatInEuro(
+                          expense.amount,
+                          expense.currency,
+                          expense.exchangeRate,
+                        )}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground">
@@ -208,6 +225,40 @@ export function Budget({ trip }: { trip: TripWithRole }) {
   );
 }
 
+/** Holt fehlende Kurse nach, für alles, was das Konto ändern darf. */
+function useMissingRates(
+  expenses: TripExpense[] | undefined,
+  userId: string,
+  canShare: boolean,
+  done: () => void,
+) {
+  // Jedes Nachtragen lädt die Liste neu; kein Kurs darf doppelt geschrieben werden.
+  const busy = useRef(false);
+  useEffect(() => {
+    const open = (expenses ?? []).filter(
+      (e) =>
+        e.currency !== HOME_CURRENCY &&
+        e.exchangeRate === null &&
+        (e.visibility === "shared" ? canShare : e.createdBy === userId),
+    );
+    if (open.length === 0 || busy.current) return;
+    busy.current = true;
+    void (async () => {
+      let changed = false;
+      for (const expense of open) {
+        const rate = await getRate(expense.currency, expense.date);
+        if (rate === null) continue;
+        await setExpenseRate(expense.id, rate);
+        changed = true;
+      }
+      busy.current = false;
+      if (changed) done();
+    })().catch(() => {
+      busy.current = false;
+    });
+  }, [expenses, userId, canShare, done]);
+}
+
 function Breakdown({
   title,
   rows,
@@ -237,14 +288,12 @@ function Breakdown({
 const today = () => new Date().toLocaleDateString("sv");
 
 function ExpenseFields({
-  trip,
   userId,
   members,
   canShare,
   expense,
   errors,
 }: {
-  trip: TripWithRole;
   userId: string;
   members: Members;
   canShare: boolean;
@@ -258,8 +307,9 @@ function ExpenseFields({
   const [visibility, setVisibility] = useState(
     expense?.visibility ?? (canShare ? "shared" : "private"),
   );
-  const [currency, setCurrency] = useState(expense?.currency ?? trip.currency);
-  const foreign = currency.trim().toUpperCase() !== trip.currency;
+  const [currency, setCurrency] = useState(expense?.currency ?? HOME_CURRENCY);
+  const code = currency.trim().toUpperCase();
+  const foreign = code !== HOME_CURRENCY;
   return (
     <>
       <div className="grid grid-cols-[1fr_6rem] gap-3">
@@ -281,8 +331,8 @@ function ExpenseFields({
       </div>
       {foreign ? (
         <Field
-          label={`Kurs in ${trip.currency}`}
-          hint={`Wert einer Einheit in ${trip.currency}`}
+          label={`Kurs in ${HOME_CURRENCY}`}
+          hint={`Wert einer Einheit ${code} in Euro. Leer lassen für den Kurs der Europäischen Zentralbank.`}
           error={errors.exchange_rate}
         >
           <Input

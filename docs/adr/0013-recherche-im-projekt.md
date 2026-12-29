@@ -1,4 +1,4 @@
-# 0012: Orte aus OpenStreetMap, Recherche außerhalb der App
+# 0013: Orte aus OpenStreetMap, Recherche außerhalb der App
 
 - Status: angenommen
 - Datum: 2026-12-29
