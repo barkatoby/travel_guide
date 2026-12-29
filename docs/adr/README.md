@@ -8,5 +8,6 @@
 | [0004](0004-offline-und-synchronisation.md)     | Lokale Datenbank als Quelle der Oberfläche  | vorgeschlagen |
 | [0005](0005-offline-karten.md)                  | Kartenpakete als Dateien im OPFS            | vorgeschlagen |
 | [0006](0006-ki-schreibaktionen.md)              | KI schreibt nur über bestätigte Vorschläge  | angenommen    |
+| [0007](0007-online-karte.md)                    | Online-Karte von OpenFreeMap                | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.

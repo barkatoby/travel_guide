@@ -4,6 +4,7 @@ import {
   CalendarDays,
   House,
   Luggage,
+  Map as MapIcon,
   MapPin,
   Settings,
   type LucideIcon,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Übersicht", icon: House },
   { href: "/reisen", label: "Reisen", icon: Luggage },
+  { href: "/karte", label: "Karte", icon: MapIcon },
   { href: "/planung", label: "Tagesplan", icon: CalendarDays },
   { href: "/orte", label: "Orte", icon: MapPin },
   { href: "/einstellungen", label: "Einstellungen", icon: Settings },
@@ -32,14 +34,14 @@ function activeHref(pathname: string) {
 
 function NavList({ current }: { current?: string }) {
   return (
-    <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1">
+    <ul className="grid grid-cols-6 md:flex md:flex-col md:gap-1">
       {ITEMS.map(({ href, label, icon: Icon }) => (
         <li key={href}>
           <Link
             href={href}
             aria-current={current === href ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[0.7rem] text-muted-foreground md:min-h-10 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[0.65rem] text-muted-foreground md:min-h-10 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
               "hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-primary",
             )}
           >

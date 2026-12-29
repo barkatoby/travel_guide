@@ -52,3 +52,6 @@ next-env.d.ts
 # Supabase CLI
 /supabase/.temp/
 /supabase/.branches/
+
+# Aus node_modules kopierter Karten-Worker
+/public/maplibre/

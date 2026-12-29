@@ -78,7 +78,7 @@ export async function listCategories() {
   return unwrap(
     await supabase()
       .from("place_categories")
-      .select("id, label")
+      .select("id, key, label")
       .order("label"),
   );
 }
