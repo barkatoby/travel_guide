@@ -20,6 +20,8 @@ import {
 import { daySummary, type DayDistance } from "@/domain/routing";
 import { useUser } from "@/features/auth/session";
 import { formatDay, formatMeters } from "@/lib/format";
+import { formatDistance } from "@/domain/geo";
+import { formatDuration } from "@/domain/gpx";
 import { useQuery } from "@/lib/use-query";
 import {
   addDays,
@@ -28,6 +30,7 @@ import {
   rearrangeDays,
   setAvoidFerries,
   setDayStops,
+  setUseUnpaved,
   updateDay,
   type TripDay,
 } from "@/services/data/itinerary";
@@ -464,6 +467,40 @@ function DayRoute({
       {distance.road && distance.hasFerry && distance.options.avoidFerries && (
         <p>Fähre nötig: Es gibt keinen Weg ohne.</p>
       )}
+      {distance.alternative && (
+        <div className="flex flex-col items-start gap-1 rounded-lg border border-dashed p-3">
+          <p className="font-medium">
+            Mit Schotter: {formatDistance(distance.alternative.distanceM ?? 0)}{" "}
+            · ca. {formatDuration(distance.alternative.durationS ?? 0)} ·{" "}
+            {formatDistance(distance.alternative.unpavedM ?? 0)} Schotter
+            {distance.alternative.hasFerry && " · mit Fähre"}
+          </p>
+          <p className="text-muted-foreground">
+            Befahrbarkeit vor Ort prüfen (Schranken, Maut, Sperrungen).
+          </p>
+          {canEdit && (
+            <Button
+              variant="outline"
+              aria-label={`Schotter-Alternative nehmen, ${label}`}
+              disabled={busy}
+              onClick={() => run(() => setUseUnpaved(day.id, true))}
+            >
+              Diese nehmen
+            </Button>
+          )}
+        </div>
+      )}
+      {canEdit && day.use_unpaved && (
+        <Button
+          variant="outline"
+          className="self-start"
+          aria-label={`Wieder die schnellste Route, ${label}`}
+          disabled={busy}
+          onClick={() => run(() => setUseUnpaved(day.id, false))}
+        >
+          Schotter gewählt: wieder die schnellste Route
+        </Button>
+      )}
       {problem && <p className="text-destructive">{problem}</p>}
       {unlocated.length > 0 && (
         <p className="text-muted-foreground">
@@ -474,7 +511,9 @@ function DayRoute({
         <Checkbox
           label="Fähre vermeiden"
           aria-label={`Fähre vermeiden, ${label}`}
-          checked={day.avoid_ferries}
+          // Ungesteuert, damit der Haken beim Speichern nicht zurückspringt.
+          key={String(day.avoid_ferries)}
+          defaultChecked={day.avoid_ferries}
           disabled={busy}
           onChange={(event) => {
             const avoid = event.target.checked;

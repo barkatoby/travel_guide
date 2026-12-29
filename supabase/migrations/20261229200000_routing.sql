@@ -41,6 +41,7 @@ alter table public.trip_days
   add column use_unpaved boolean not null default false;
 alter table public.routes
   add column has_ferry boolean not null default false,
+  add column unpaved_m integer check (unpaved_m >= 0),
   add column input_key text check (char_length(input_key) <= 2000);
 
 create or replace function private.synced_tables()

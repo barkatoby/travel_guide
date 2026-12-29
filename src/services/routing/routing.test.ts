@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { searchAddress } from "./geoapify";
-import { calculateRoute, valhallaBody } from "./valhalla";
+import { calculateRoute, chunks, valhallaBody } from "./valhalla";
 
 const points = [
   { lat: 38.5, lng: -120.2 },
@@ -32,12 +32,28 @@ describe("Routendienst", () => {
       summary: { length: 12.5, time: 900.4, has_ferry: true },
       legs: [{ shape: "_izlhA~rlgdF_{geC~ywl@" }],
     };
-    await expect(calculateRoute(request, answer({ trip }))).resolves.toEqual({
+    const edges = [{ length: 2.5, unpaved: true }, { length: 10 }];
+    await expect(
+      calculateRoute(request, answer({ trip, edges })),
+    ).resolves.toEqual({
       path: points,
       distanceM: 12_500,
       durationS: 900,
       hasFerry: true,
+      unpavedM: 2500,
     });
+  });
+
+  it("wählt für Schotter die kürzeste Strecke", () => {
+    const body = valhallaBody({ ...request, unpaved: true });
+    expect(body.costing_options.auto).toEqual({ shortest: true });
+  });
+
+  it("teilt lange Strecken für die Auswertung", () => {
+    const line = [0, 1, 2, 3, 4].map((lat) => ({ lat, lng: 0 }));
+    const parts = chunks(line);
+    expect(parts.map((part) => part.length)).toEqual([3, 3]);
+    expect(parts[1][0]).toEqual(parts[0].at(-1));
   });
 
   it.each([

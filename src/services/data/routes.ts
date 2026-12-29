@@ -33,6 +33,7 @@ export async function listRoutes(): Promise<StoredRoute[]> {
       distanceM: row.distance_m,
       durationS: row.duration_s,
       hasFerry: !!row.has_ferry,
+      unpavedM: row.unpaved_m,
       source: row.calculation_source,
       inputKey: row.input_key,
     }));

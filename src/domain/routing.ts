@@ -8,6 +8,14 @@ import type { TripVehicle } from "./vehicle";
 export const ROUTE_SOURCE = "valhalla";
 /** Mehr Stationen nimmt der Routendienst nicht in einer Anfrage. */
 export const MAX_WAYPOINTS = 20;
+/** Ab diesem Mehr an Schotter lohnt sich die Alternative. */
+export const UNPAVED_GAIN_M = 2000;
+
+/** Kennung der Schotter-Alternative, aus der des Reisetags abgeleitet. */
+export function alternativeId(dayId: string): string {
+  const head = (parseInt(dayId.slice(0, 8), 16) ^ 0xa17e0000) >>> 0;
+  return head.toString(16).padStart(8, "0") + dayId.slice(8);
+}
 
 export interface RouteOptions {
   avoidFerries: boolean;
@@ -21,6 +29,7 @@ export interface ComputedRoute {
   distanceM: number | null;
   durationS: number | null;
   hasFerry: boolean;
+  unpavedM?: number | null;
   source: string | null;
   inputKey: string | null;
 }
@@ -40,7 +49,13 @@ export interface DayDistance extends Leg {
   road: boolean;
   durationS: number | null;
   hasFerry: boolean;
+  unpavedM: number | null;
   path: Coordinates[];
+  /** Eingabe der Schotter-Alternative; null, wo keine gesucht wird. */
+  alternativeKey: string | null;
+  /** Schon berechnet, auch wenn sie sich nicht lohnt. */
+  alternativeChecked: boolean;
+  alternative: ComputedRoute | null;
 }
 
 const point = (p: Coordinates) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
@@ -84,6 +99,20 @@ export function dayDistances(
       route?.source === ROUTE_SOURCE &&
       route.inputKey === key &&
       route.path.length > 1;
+    const alternativeKey =
+      key && !options.unpaved
+        ? routeKey(waypoints, { ...options, unpaved: true })
+        : null;
+    const other = alternativeKey
+      ? byId.get(alternativeId(leg.dayId))
+      : undefined;
+    const checked = !!other && other.inputKey === alternativeKey;
+    const worthIt =
+      road &&
+      checked &&
+      route!.unpavedM != null &&
+      other.unpavedM != null &&
+      other.unpavedM - route!.unpavedM >= UNPAVED_GAIN_M;
     return {
       ...leg,
       waypoints,
@@ -94,6 +123,10 @@ export function dayDistances(
       durationS: road ? route!.durationS : null,
       hasFerry: road && route!.hasFerry,
       path: road ? route!.path : leg.points,
+      unpavedM: road ? (route!.unpavedM ?? null) : null,
+      alternativeKey,
+      alternativeChecked: checked,
+      alternative: worthIt ? other : null,
     };
   });
 }
@@ -107,6 +140,9 @@ export function daySummary(day: DayDistance): string {
     km,
     day.durationS !== null && `ca. ${formatDuration(day.durationS)}`,
     day.hasFerry && "mit Fähre",
+    !!day.unpavedM &&
+      day.unpavedM >= 100 &&
+      `${formatDistance(day.unpavedM)} Schotter`,
   ]
     .filter(Boolean)
     .join(" · ");

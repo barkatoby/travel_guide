@@ -3,6 +3,7 @@
  * Stationen, Schalter oder Fahrzeugmaße sich geändert haben.
  */
 import {
+  alternativeId,
   MAX_WAYPOINTS,
   ROUTE_SOURCE,
   type DayDistance,
@@ -30,23 +31,55 @@ export function routeProblem(key: string | null): string | null {
   return pausedUntil > Date.now() ? pauseMessage : null;
 }
 
-async function store(tripId: string, day: DayDistance, result: RouteResult) {
+/** Eine Route, die noch fehlt: die des Tages oder ihre Alternative. */
+interface Job {
+  day: DayDistance;
+  id: string;
+  kind: "planned" | "alternative";
+  key: string;
+  unpaved: boolean;
+}
+
+function jobs(distances: DayDistance[]): Job[] {
+  return distances.flatMap((day): Job[] => {
+    if (day.key && !day.road) {
+      const { unpaved } = day.options;
+      return [{ day, id: day.dayId, kind: "planned", key: day.key, unpaved }];
+    }
+    // Die Alternative erst, wenn die Route des Tages steht.
+    if (day.road && day.alternativeKey && !day.alternativeChecked) {
+      return [
+        {
+          day,
+          id: alternativeId(day.dayId),
+          kind: "alternative",
+          key: day.alternativeKey,
+          unpaved: true,
+        },
+      ];
+    }
+    return [];
+  });
+}
+
+async function store(tripId: string, job: Job, result: RouteResult) {
   const line = result.path.map((p) => [p.lng, p.lat]);
   const fields = {
-    trip_day_id: day.dayId,
-    kind: "planned",
+    trip_day_id: job.day.dayId,
+    kind: job.kind,
     distance_m: result.distanceM,
     duration_s: result.durationS,
     has_ferry: result.hasFerry,
+    unpaved_m: result.unpavedM,
     calculation_source: ROUTE_SOURCE,
-    input_key: day.key,
+    input_key: job.key,
     deleted_at: null,
   };
-  const exists = await (await localDb()).rows("routes").get(day.dayId);
+  const exists = await (await localDb()).rows("routes").get(job.id);
   await save([
     {
       table: "routes",
-      id: day.dayId,
+      id: job.id,
       action: exists ? "update" : "insert",
       fields: {
         ...fields,
@@ -67,7 +100,11 @@ async function dropObsolete(
   distances: DayDistance[],
   routes: { id: string; source: string | null }[],
 ) {
-  const without = new Set(distances.filter((d) => !d.key).map((d) => d.dayId));
+  const without = new Set(
+    distances
+      .filter((d) => !d.key)
+      .flatMap((d) => [d.dayId, alternativeId(d.dayId)]),
+  );
   await save(
     routes
       .filter((r) => r.source === ROUTE_SOURCE && without.has(r.id))
@@ -80,51 +117,67 @@ async function dropObsolete(
   );
 }
 
+async function calculate(tripId: string, job: Job) {
+  const { day, key } = job;
+  if (day.waypoints.length > MAX_WAYPOINTS) {
+    failed.set(key, {
+      message: `Mehr als ${MAX_WAYPOINTS} Stationen an einem Tag lassen sich nicht berechnen.`,
+      until: Infinity,
+    });
+    emitDataChanged();
+    return;
+  }
+  const { avoidFerries, vehicle } = day.options;
+  try {
+    const result = await requestRoute({
+      points: day.waypoints,
+      avoidFerries,
+      ...(job.unpaved && { unpaved: true }),
+      ...(vehicle && {
+        height: vehicle.height,
+        width: vehicle.width,
+        ...(vehicle.topSpeed && { topSpeed: vehicle.topSpeed }),
+      }),
+    });
+    await store(tripId, job, result);
+  } catch (error) {
+    const status = error instanceof RequestError ? error.status : null;
+    const message = (error as Error).message;
+    if (status === 422) {
+      failed.set(key, { message, until: Infinity });
+    } else if (status === null) {
+      // Speichern abgelehnt, etwa weil ein anderes Gerät schneller war.
+      failed.set(key, { message, until: Date.now() + RETRY_AFTER_MS });
+    } else {
+      pausedUntil = Date.now() + RETRY_AFTER_MS;
+      pauseMessage = message;
+    }
+    emitDataChanged();
+  }
+}
+
 /** Nur für Mitglieder mit Schreibrecht aufrufen. */
 export async function updateTripRoutes(userId: string, tripId: string) {
   if (!navigator.onLine || running.has(tripId)) return;
   running.add(tripId);
   try {
-    const { distances, routes } = await getTripDistances(userId, tripId);
-    await dropObsolete(distances, routes);
-    for (const day of distances) {
+    const first = await getTripDistances(userId, tripId);
+    let { distances } = first;
+    await dropObsolete(distances, first.routes);
+    const done = new Set<string>();
+    // Nach jeder Route neu lesen: Die Tage können sich inzwischen ändern.
+    for (;;) {
       if (!navigator.onLine || pausedUntil > Date.now()) return;
-      if (!day.key || day.road || routeProblem(day.key)) continue;
-      if (day.waypoints.length > MAX_WAYPOINTS) {
-        failed.set(day.key, {
-          message: `Mehr als ${MAX_WAYPOINTS} Stationen an einem Tag lassen sich nicht berechnen.`,
-          until: Infinity,
-        });
-        emitDataChanged();
-        continue;
-      }
-      const { avoidFerries, vehicle } = day.options;
-      try {
-        const result = await requestRoute({
-          points: day.waypoints,
-          avoidFerries,
-          ...(vehicle && {
-            height: vehicle.height,
-            width: vehicle.width,
-            ...(vehicle.topSpeed && { topSpeed: vehicle.topSpeed }),
-          }),
-        });
-        await store(tripId, day, result);
-      } catch (error) {
-        const status = error instanceof RequestError ? error.status : null;
-        const message = (error as Error).message;
-        if (status === 422) {
-          failed.set(day.key, { message, until: Infinity });
-        } else if (status === null) {
-          // Speichern abgelehnt, etwa weil ein anderes Gerät schneller war.
-          failed.set(day.key, { message, until: Date.now() + RETRY_AFTER_MS });
-        } else {
-          pausedUntil = Date.now() + RETRY_AFTER_MS;
-          pauseMessage = message;
-        }
-        emitDataChanged();
-      }
+      const all = jobs(distances).filter(
+        (j) => !done.has(`${j.id}:${j.key}`) && !routeProblem(j.key),
+      );
+      // Zuerst alle Tagesrouten, dann die Alternativen.
+      const job = all.find((j) => j.kind === "planned") ?? all[0];
+      if (!job) return;
+      done.add(`${job.id}:${job.key}`);
+      await calculate(tripId, job);
       await new Promise((resolve) => setTimeout(resolve, SPACING_MS));
+      ({ distances } = await getTripDistances(userId, tripId));
     }
   } finally {
     running.delete(tripId);

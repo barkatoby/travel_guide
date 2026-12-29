@@ -78,6 +78,8 @@ export interface DayPoints {
   points: Coordinates[];
   /** Kilometer der Straßenroute; ohne sie sind die Punkte Luftlinie. */
   roadMeters?: number;
+  /** Schotter-Alternative dieses Tages. */
+  alternative?: { points: Coordinates[]; meters: number };
 }
 
 /**
@@ -94,6 +96,12 @@ export function dayLines(
       tripId,
       points: d.road ? d.path : d.waypoints,
       ...(d.road && { roadMeters: d.meters }),
+      ...(d.alternative && {
+        alternative: {
+          points: d.alternative.path,
+          meters: d.alternative.distanceM ?? pathLength(d.alternative.path),
+        },
+      }),
     }))
     .filter((day) => day.points.length > 1);
 }
@@ -127,9 +135,21 @@ export function visibleLines(
       path: d.points,
       meters: d.roadMeters ?? pathLength(d.points),
     })),
-    // Berechnete Tagesrouten stecken schon in den Tagen; veraltete bleiben weg.
+    ...days.flatMap((d) =>
+      d.alternative
+        ? [
+            {
+              layer: "alternative" as const,
+              tripId: d.tripId,
+              path: d.alternative.points,
+              meters: d.alternative.meters,
+            },
+          ]
+        : [],
+    ),
+    // Berechnete Routen stecken schon in den Tagen; veraltete bleiben weg.
     ...routes
-      .filter((r) => !(r.source === ROUTE_SOURCE && r.kind === "planned"))
+      .filter((r) => r.source !== ROUTE_SOURCE)
       .map((r) => ({
         layer: r.kind,
         tripId: r.tripId,

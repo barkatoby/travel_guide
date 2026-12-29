@@ -12,6 +12,7 @@ export const routeRequestSchema = z.object({
     .min(2)
     .max(MAX_WAYPOINTS),
   avoidFerries: z.boolean(),
+  unpaved: z.boolean().optional(),
   height: z.number().min(0.5).max(10).optional(),
   width: z.number().min(0.5).max(6).optional(),
   topSpeed: z.number().int().min(20).max(130).optional(),

@@ -80,6 +80,17 @@ export async function setAvoidFerries(dayId: string, avoid: boolean) {
   ]);
 }
 
+export async function setUseUnpaved(dayId: string, unpaved: boolean) {
+  await save([
+    {
+      table: "trip_days",
+      id: dayId,
+      action: "update",
+      fields: { use_unpaved: unpaved },
+    },
+  ]);
+}
+
 export async function deleteDay(dayId: string) {
   const db = await localDb();
   const links = (await db

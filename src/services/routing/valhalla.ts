@@ -2,14 +2,19 @@
  * Routen vom Valhalla-Server des FOSSGIS e.V. (ADR 0011). Läuft nur auf dem
  * Server. Freiwilligen-Dienst: höchstens eine Anfrage je Sekunde.
  */
+import { pathLength } from "@/domain/geo";
+import type { Coordinates } from "@/domain/places";
 import { decodePolyline6, simplify } from "@/domain/routing";
 import { rateLimited, ServiceError, unavailable } from "./errors";
 import type { RouteRequest, RouteResult } from "./types";
 
-const URL = "https://valhalla1.openstreetmap.de/route";
+const BASE = "https://valhalla1.openstreetmap.de";
 const CLIENT_ID = "travel-guide-dashboard";
 const SPACING_MS = 1100;
 const TOLERANCE_M = 20;
+/** Die Streckenauswertung nimmt höchstens 200 km je Anfrage. */
+const TRACE_CHUNK_M = 150_000;
+const TRACE_CHUNK_POINTS = 15_000;
 const WHAT = "Die Routenberechnung";
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -28,42 +33,100 @@ interface Trip {
   legs: { shape: string }[];
 }
 
-export function valhallaBody(request: RouteRequest) {
-  const { points, avoidFerries, height, width, topSpeed } = request;
+function autoOptions(request: RouteRequest) {
+  const { avoidFerries, unpaved, height, width, topSpeed } = request;
   return {
-    locations: points.map((p) => ({ lat: p.lat, lon: p.lng })),
+    ...(height && { height }),
+    ...(width && { width }),
+    ...(topSpeed && { top_speed: topSpeed }),
+    ...(avoidFerries && { use_ferry: 0 }),
+    ...(unpaved && { shortest: true }),
+  };
+}
+
+export function valhallaBody(request: RouteRequest) {
+  return {
+    locations: request.points.map((p) => ({ lat: p.lat, lon: p.lng })),
     costing: "auto",
-    costing_options: {
-      auto: {
-        ...(height && { height }),
-        ...(width && { width }),
-        ...(topSpeed && { top_speed: topSpeed }),
-        ...(avoidFerries && { use_ferry: 0 }),
-      },
-    },
+    costing_options: { auto: autoOptions(request) },
     units: "kilometers",
     directions_type: "none",
   };
 }
 
-export async function calculateRoute(
-  request: RouteRequest,
-  fetcher: typeof fetch = fetch,
-): Promise<RouteResult> {
-  const response = await spaced(() =>
-    fetcher(URL, {
+function post(endpoint: string, body: unknown, fetcher: typeof fetch) {
+  return spaced(() =>
+    fetcher(`${BASE}/${endpoint}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "User-Agent": CLIENT_ID,
         "X-Client-Id": CLIENT_ID,
       },
-      body: JSON.stringify(valhallaBody(request)),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(30_000),
     }),
-  ).catch(() => {
-    throw unavailable(WHAT);
-  });
+  );
+}
+
+/** Teilt den Verlauf in Stücke, die sich in einer Anfrage auswerten lassen. */
+export function chunks(path: Coordinates[]): Coordinates[][] {
+  const result: Coordinates[][] = [];
+  let start = 0;
+  let meters = 0;
+  for (let i = 1; i < path.length; i++) {
+    meters += pathLength([path[i - 1], path[i]]);
+    if (meters >= TRACE_CHUNK_M || i - start >= TRACE_CHUNK_POINTS) {
+      result.push(path.slice(start, i + 1));
+      start = i;
+      meters = 0;
+    }
+  }
+  if (start < path.length - 1) result.push(path.slice(start));
+  return result;
+}
+
+/** Unbefestigte Meter entlang der Route. Ohne Antwort bleibt es offen. */
+async function unpavedMeters(
+  path: Coordinates[],
+  request: RouteRequest,
+  fetcher: typeof fetch,
+): Promise<number | null> {
+  let kilometers = 0;
+  for (const part of chunks(path)) {
+    const response = await post(
+      "trace_attributes",
+      {
+        shape: part.map((p) => ({ lat: p.lat, lon: p.lng })),
+        costing: "auto",
+        costing_options: { auto: autoOptions(request) },
+        shape_match: "map_snap",
+        units: "kilometers",
+        filters: {
+          attributes: ["edge.length", "edge.unpaved"],
+          action: "include",
+        },
+      },
+      fetcher,
+    ).catch(() => null);
+    if (!response?.ok) return null;
+    const { edges = [] } = (await response.json()) as {
+      edges?: { length: number; unpaved?: boolean }[];
+    };
+    for (const edge of edges) if (edge.unpaved) kilometers += edge.length;
+  }
+  return Math.round(kilometers * 1000);
+}
+
+export async function calculateRoute(
+  request: RouteRequest,
+  fetcher: typeof fetch = fetch,
+): Promise<RouteResult> {
+  const response = await post("route", valhallaBody(request), fetcher).catch(
+    () => {
+      throw unavailable(WHAT);
+    },
+  );
   if (response.status === 429) throw rateLimited(WHAT);
   if (response.status === 400) {
     throw new ServiceError(
@@ -80,5 +143,6 @@ export async function calculateRoute(
     distanceM: Math.round(trip.summary.length * 1000),
     durationS: Math.round(trip.summary.time),
     hasFerry: !!trip.summary.has_ferry,
+    unpavedM: await unpavedMeters(path, request, fetcher),
   };
 }

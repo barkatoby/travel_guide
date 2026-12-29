@@ -74,6 +74,7 @@ export function MapScreen() {
   const [layers, setLayers] = useState<LineLayer[]>([
     "days",
     "planned",
+    "alternative",
     "actual",
   ]);
   const [text, setText] = useState("");
@@ -121,7 +122,9 @@ export function MapScreen() {
   const { categories, trips } = data.data;
   const selected = places.find((p) => p.id === selectedId);
   const unlocated = data.data.places.filter((p) => !p.coordinates).length;
-  const total = lines.reduce((sum, line) => sum + line.meters, 0);
+  const total = lines
+    .filter((line) => line.layer !== "alternative")
+    .reduce((sum, line) => sum + line.meters, 0);
 
   function locate() {
     setPositionError(null);

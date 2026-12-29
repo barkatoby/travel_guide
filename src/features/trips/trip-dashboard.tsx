@@ -77,6 +77,7 @@ async function load(userId: string, tripId: string) {
     lines: visibleLines(dayLines(legs, tripId), routes, tripId, [
       "days",
       "planned",
+      "alternative",
       "actual",
     ]),
     bookings: bookings.filter((b) => b.status !== "cancelled"),

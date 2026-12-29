@@ -1244,6 +1244,7 @@ export type Database = {
           path: unknown;
           trip_day_id: string | null;
           trip_id: string;
+          unpaved_m: number | null;
           updated_at: string;
           updated_by: string | null;
           version: number;
@@ -1263,6 +1264,7 @@ export type Database = {
           path?: unknown;
           trip_day_id?: string | null;
           trip_id: string;
+          unpaved_m?: number | null;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
@@ -1281,6 +1283,7 @@ export type Database = {
           path?: unknown;
           trip_day_id?: string | null;
           trip_id?: string;
+          unpaved_m?: number | null;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;

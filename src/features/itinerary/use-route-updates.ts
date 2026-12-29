@@ -16,7 +16,7 @@ export function useRouteUpdates(
 ) {
   const user = useUser();
   const signature = distances
-    ?.map((d) => `${d.dayId}:${d.key}:${d.road}`)
+    ?.map((d) => `${d.dayId}:${d.key}:${d.road}:${d.alternativeChecked}`)
     .join(" ");
 
   useEffect(() => {

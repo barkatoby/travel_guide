@@ -15,7 +15,7 @@ Auftrag 2 nennt Aktivitäten, Camping, Budget und Reisejournal bereits in der Na
 
 Auftrag 2: Anmeldung, Übersicht, Reisen mit Rollen und Einladungen, Orte mit Filtern und Quellen sowie Tagesplanung sind umgesetzt und in Desktop- und iPhone-Maßen getestet. Aus Lastenheft 3.2 und 3.5 fehlen noch: Reise duplizieren, Titelbild, Regionen, Tage verschieben, Etappen teilen und zusammenführen und Ziehen mit der Maus (sortiert wird mit Pfeiltasten). Alternativrouten und geplante gegen tatsächliche Etappen kommen mit den Routen in Auftrag 3. Auf echtem iPhone-Safari ist noch nichts geprüft.
 
-Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort, Umkreissuche, Luftlinien je Reisetag und Navigation in externe Apps ist umgesetzt ([Karten](KARTEN.md)). Es fehlen Straßenrouten und eine Adresssuche, weil dafür Dienste gewählt werden müssen.
+Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort, Umkreissuche, Luftlinien je Reisetag und Navigation in externe Apps ist umgesetzt ([Karten](KARTEN.md)). Straßenrouten nach Fahrzeugmaßen mit Schotter-Alternative und die Adresssuche sind umgesetzt ([ADR 0011](adr/0011-routing-und-adresssuche.md)). Die Adresssuche ist noch nicht gegen den echten Dienst geprüft (Schlüssel `GEOAPIFY_API_KEY` fehlt).
 
 Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Offline-Karten entlang der Route sind umgesetzt ([ADR 0010](adr/0010-offline-kacheln.md)). Es fehlt ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
 
@@ -33,7 +33,6 @@ Auftrag 1: Migrationen und RLS-Tests bestehen lokal. Die Datenbank liegt in der 
 | ------------------------------------------------------------------ | --------- |
 | Dienst für den Versand von Einladungen per E-Mail                  | Auftrag 2 |
 | Anbieter für Strecken und Fahrzeiten (das Lastenheft nennt keinen) | Auftrag 3 |
-| Anbieter für die Adress- und Ortssuche                             | Auftrag 3 |
 
 ## Größte Risiken
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  alternativeId,
   dayDistances,
   decodePolyline6,
   routeKey,
@@ -91,6 +92,42 @@ describe("dayDistances", () => {
       null,
     );
     expect(d.key).toBeNull();
+  });
+});
+
+describe("Schotter-Alternative", () => {
+  const days = [{ ...day, id: "20000000-0000-0000-0000-000000000001" }];
+  const main = { ...route, id: days[0].id, unpavedM: 1000 };
+  const other = (unpavedM: number) => ({
+    ...route,
+    id: alternativeId(days[0].id),
+    unpavedM,
+    inputKey: routeKey([a, b], { ...options, unpaved: true }),
+  });
+
+  it("zeigt sie nur bei deutlich mehr Schotter", () => {
+    const show = (unpavedM: number) =>
+      dayDistances(days, [], places, [main, other(unpavedM)], null)[0];
+    expect(show(9000).alternative?.unpavedM).toBe(9000);
+    expect(show(2500).alternative).toBeNull();
+    expect(show(2500).alternativeChecked).toBe(true);
+  });
+
+  it("sucht keine, wenn Schotter schon gewählt ist", () => {
+    const [d] = dayDistances(
+      [{ ...days[0], use_unpaved: true }],
+      [],
+      places,
+      [],
+      null,
+    );
+    expect(d.alternativeKey).toBeNull();
+  });
+
+  it("leitet eine gültige, andere Kennung ab", () => {
+    const id = alternativeId(days[0].id);
+    expect(id).not.toBe(days[0].id);
+    expect(id).toMatch(/^[0-9a-f]{8}-0000-0000-0000-000000000001$/);
   });
 });
 
