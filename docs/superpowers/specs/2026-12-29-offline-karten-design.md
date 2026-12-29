@@ -50,7 +50,7 @@ Beim Hineinzoomen außerhalb des feinen Streifens zeigt die Karte die grobe Kach
 
 Je Reise: die Stationen der Reisetage in ihrer Reihenfolge (Start, Tagesstationen, Ziel, Übernachtung), mit geraden Linien verbunden, auch von einem Tag zum nächsten, dazu gespeicherte Routen der Art „geplant“, etwa aus einer GPX-Datei. Orte ohne Koordinaten und Orte ohne Reisetag zählen nicht. Eine Route ist geplant, sobald eine laufende oder künftige Reise mindestens eine Station mit Koordinaten hat.
 
-**Weite Sprünge** wie Flug oder lange Fähre: Liegen zwei aufeinanderfolgende Stationen ohne gespeicherte Route mehr als 300 km Luftlinie auseinander, werden nur ihre beiden Enden abgedeckt. Die Rückfrage nennt solche Strecken, und man kann jede mit „Strecke mitladen“ dazunehmen.
+**Lange Strecken** werden standardmäßig mitgeladen, auch lange Fahrtage. Liegen zwei aufeinanderfolgende Stationen ohne gespeicherte Route mehr als 300 km Luftlinie auseinander, nennt die Rückfrage die Strecke mit ihrer Größe, und man kann sie abwählen, etwa bei einem Flug. Dann werden nur ihre beiden Enden abgedeckt. Die Wahl merkt sich die Karte.
 
 Die App berechnet noch keine Straßenrouten. Eine Straße, die weit von der geraden Linie abbiegt, kann deshalb aus dem feinen Streifen herausfallen. Eine GPX-Datei oder eine Zwischenstation behebt das.
 
@@ -94,7 +94,7 @@ Diese Punkte standen nicht in den Anforderungen und lassen sich ändern:
 - feiner Streifen 10 km, Stufen wie in der Tabelle
 - Rückfrage ab 14 Tagen vor Reisebeginn
 - neue Umgebungskarte ab 100 km Entfernung
-- ab 300 km zwischen zwei Stationen gilt ein Sprung, der nicht mitgeladen wird
+- ab 300 km zwischen zwei Stationen lässt sich die Strecke abwählen
 - „Region“ ist ein selbst gewählter Kartenausschnitt in grober Stufe
 - Karten bleiben beim Abmelden auf dem Gerät, die übrigen lokalen Daten werden wie bisher gelöscht; die Namen der Karten werden dabei entfernt
 
