@@ -1,6 +1,6 @@
 # API-Design
 
-Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius` und `places_in_bounds`. Route Handler gibt es noch keine.
+Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius`, `places_in_bounds`, `apply_sync_operations` und `pull_changes`. Route Handler gibt es noch keine.
 
 ## Drei Wege zum Server
 
