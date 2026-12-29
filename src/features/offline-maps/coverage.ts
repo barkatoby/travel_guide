@@ -1,8 +1,8 @@
 import { tripLegs, type Leg } from "@/domain/offline-maps";
 import { localToday } from "@/domain/trips";
-import { getItinerary } from "@/services/data/itinerary";
 import { listPlaces } from "@/services/data/places";
-import { listRoutes } from "@/services/data/routes";
+import { ROUTE_SOURCE } from "@/domain/routing";
+import { getTripDistances } from "@/services/data/trip-distances";
 import { listTrips } from "@/services/data/trips";
 
 export interface TripCoverage {
@@ -25,17 +25,16 @@ function hash(text: string) {
 
 /** Laufende und künftige Reisen mit mindestens einer verorteten Station. */
 export async function loadCoverage(userId: string): Promise<TripCoverage[]> {
-  const [trips, places, routes] = await Promise.all([
+  const [trips, places] = await Promise.all([
     listTrips(userId),
     listPlaces(userId),
-    listRoutes(),
   ]);
   const byId = new Map(places.map((p) => [p.id, p]));
   const today = localToday();
   const result: TripCoverage[] = [];
   for (const trip of trips) {
     if (trip.status === "archived") continue;
-    const plan = await getItinerary(trip.id);
+    const { plan, routes, distances } = await getTripDistances(userId, trip.id);
     // Ohne Datum bleiben beide leer: Dann fragt die App nicht von sich aus.
     const firstDay = plan.days[0]?.date ?? trip.start_date ?? "";
     const lastDay = plan.days.at(-1)?.date ?? trip.end_date ?? firstDay;
@@ -64,8 +63,9 @@ export async function loadCoverage(userId: string): Promise<TripCoverage[]> {
     const legs = tripLegs(
       stations,
       routes
-        .filter((r) => r.tripId === trip.id && r.kind === "planned")
+        .filter((r) => r.kind === "planned" && r.source !== ROUTE_SOURCE)
         .map((r) => r.path),
+      distances.filter((d) => d.road).map((d) => d.path),
     );
     if (legs.length === 0) continue;
     result.push({

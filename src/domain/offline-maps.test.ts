@@ -97,6 +97,12 @@ describe("geplante Route", () => {
     expect(legs[0].jump).toBe(false);
   });
 
+  it("ersetzt die Gerade durch die berechnete Straße", () => {
+    const road = [a.coordinates!, { lat: 60, lng: 12 }, b.coordinates!];
+    const legs = tripLegs([a, b], [], [road]);
+    expect(legs.map((l) => l.key)).toEqual(["route:0"]);
+  });
+
   it("deckt eine einzelne Station ab", () => {
     expect(routeTiles(tripLegs([a], [])).size).toBeGreaterThan(0);
   });

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { dayDistances } from "@/domain/routing";
+import type { StoredRoute } from "@/services/data/routes";
 import {
   dayLines,
   visibleLines,
@@ -63,38 +65,77 @@ describe("Orte auf der Karte", () => {
   });
 });
 
+const coordinates = new Map(places.map((p) => [p.id, p.coordinates]));
 const day = {
   id: "d",
-  trip_id: "t",
   date: "2031-01-01",
   start_place_id: "nah",
   end_place_id: "fern",
   overnight_place_id: "fern",
 };
+const lines = (days = [day], routes: StoredRoute[] = []) =>
+  dayLines(
+    dayDistances(
+      days,
+      [{ dayId: "d", placeId: "camp" }],
+      coordinates,
+      routes,
+      null,
+    ),
+    "t",
+  );
+const stored: StoredRoute = {
+  id: "d",
+  tripId: "t",
+  kind: "planned",
+  path: [
+    { lat: 0, lng: 0.1 },
+    { lat: 1, lng: 1 },
+    { lat: 0, lng: 2 },
+  ],
+  distanceM: 9000,
+  durationS: 600,
+  hasFerry: false,
+  source: "valhalla",
+  inputKey: "0.00000,0.10000;0.00000,0.20000;0.00000,2.00000|||",
+};
 
 describe("Linien", () => {
   it("verbindet Start, Stopps und Ziel ohne Doppelpunkt", () => {
-    const lines = dayLines([day], [{ dayId: "d", placeId: "camp" }], places);
-    expect(lines[0].points.map((p) => p.lng)).toEqual([0.1, 0.2, 2]);
+    expect(lines()[0].points.map((p) => p.lng)).toEqual([0.1, 0.2, 2]);
   });
 
   it("zeichnet keine Linie aus einem einzigen Punkt", () => {
+    const lonely = { ...day, end_place_id: null, overnight_place_id: "ohne" };
     expect(
-      dayLines(
-        [{ ...day, end_place_id: null, overnight_place_id: "ohne" }],
-        [],
-        places,
-      ),
+      dayLines(dayDistances([lonely], [], coordinates, [], null), "t"),
     ).toEqual([]);
   });
 
+  it("zeigt die Straße statt der Luftlinie, nie beides", () => {
+    const all = visibleLines(lines([day], [stored]), [stored], "t", [
+      "days",
+      "planned",
+    ]);
+    expect(all).toMatchObject([{ layer: "planned", meters: 9000 }]);
+  });
+
+  it("zeichnet veraltete Routen nicht", () => {
+    const old = { ...stored, inputKey: "alt" };
+    const all = visibleLines(lines([day], [old]), [old], "t", [
+      "days",
+      "planned",
+    ]);
+    expect(all.map((l) => l.layer)).toEqual(["days"]);
+  });
+
   it("zeigt nur eingeschaltete Ebenen der gewählten Reise", () => {
-    const days = dayLines([day], [], places);
+    const days = lines();
     const route = {
-      id: "r",
+      ...stored,
       tripId: "x",
       kind: "actual" as const,
-      path: days[0].points,
+      source: null,
       distanceM: 5,
     };
     expect(visibleLines(days, [route], "", ["actual"])).toMatchObject([

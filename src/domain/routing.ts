@@ -1,4 +1,6 @@
 /** Regeln für berechnete Straßenrouten (ADR 0011). */
+import { formatDistance } from "./geo";
+import { formatDuration } from "./gpx";
 import type { Coordinates } from "./places";
 import { dayLegs, type Leg, type RouteDay } from "./overview";
 import type { TripVehicle } from "./vehicle";
@@ -94,6 +96,28 @@ export function dayDistances(
       path: road ? route!.path : leg.points,
     };
   });
+}
+
+/** Kilometer und Zeit eines Tages, Luftlinie immer als solche benannt. */
+export function daySummary(day: DayDistance): string {
+  if (day.meters <= 0) return "";
+  const km = formatDistance(day.meters);
+  if (!day.road) return `${km} Luftlinie`;
+  return [
+    km,
+    day.durationS !== null && `ca. ${formatDuration(day.durationS)}`,
+    day.hasFerry && "mit Fähre",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Zusatz an Summen, wenn Tage noch Luftlinie sind. */
+export function totalNote(days: DayDistance[]): string {
+  const counted = days.filter((d) => d.meters > 0);
+  const straight = counted.filter((d) => !d.road).length;
+  if (straight === 0) return "";
+  return straight === counted.length ? " (Luftlinie)" : " (teils Luftlinie)";
 }
 
 /** Verlauf in der Kodierung von Valhalla (Polyline mit 6 Nachkommastellen). */

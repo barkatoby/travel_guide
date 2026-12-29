@@ -124,14 +124,27 @@ export interface Leg {
 
 /**
  * Die geplante Route: die Stationen in ihrer Reihenfolge, auch über Tage
- * hinweg, dazu gespeicherte geplante Strecken.
+ * hinweg, dazu gespeicherte geplante Strecken. Wo eine Straßenroute berechnet
+ * ist, entfällt die gerade Verbindung.
  */
-export function tripLegs(stations: Station[], routes: Coordinates[][]): Leg[] {
+export function tripLegs(
+  stations: Station[],
+  routes: Coordinates[][],
+  /** Berechnete Straßenrouten: Was sie abdecken, braucht keine Gerade. */
+  computed: Coordinates[][] = [],
+): Leg[] {
   const located = stations.filter(
     (s, i): s is Station & { coordinates: Coordinates } =>
       !!s.coordinates && s.id !== stations[i - 1]?.id,
   );
-  const saved = routes.filter((path) => path.length > 0);
+  const saved = [...routes, ...computed].filter((path) => path.length > 0);
+  const roads = computed.map((path) => densify(path, 1));
+  const onRoad = (from: Coordinates, to: Coordinates) =>
+    roads.some((road) =>
+      [from, to].every((point) =>
+        road.some((p) => distanceMeters(p, point) <= 2000),
+      ),
+    );
   const near = (path: Coordinates[], point: Coordinates) =>
     densify(path, 10).some((p) => distanceMeters(p, point) <= 25_000);
   const legs: Leg[] = saved.map((path, i) => ({
@@ -147,6 +160,7 @@ export function tripLegs(stations: Station[], routes: Coordinates[][]): Leg[] {
     pairs.push([located[i - 1], located[i]]);
   }
   for (const [from, to] of pairs) {
+    if (onRoad(from.coordinates, to.coordinates)) continue;
     const path = [from.coordinates, to.coordinates];
     const meters = pathLength(path);
     legs.push({

@@ -9,14 +9,17 @@ import { NavigationLinks } from "@/components/navigation-links";
 import { ErrorState, Loading, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { canOnTrip } from "@/domain/trip-permissions";
 import { distanceMeters, formatDistance, type Bounds } from "@/domain/geo";
 import { formatCoordinates, type Coordinates } from "@/domain/places";
 import { useUser } from "@/features/auth/session";
+import { RouteAttribution } from "@/features/itinerary/route-attribution";
+import { useRouteUpdates } from "@/features/itinerary/use-route-updates";
 import { DownloadCard } from "@/features/offline-maps/download-card";
 import { useQuery } from "@/lib/use-query";
-import { getItinerary } from "@/services/data/itinerary";
 import { listCategories, listPlaces } from "@/services/data/places";
 import { listRoutes } from "@/services/data/routes";
+import { getTripDistances } from "@/services/data/trip-distances";
 import { listTrips } from "@/services/data/trips";
 import { MapCanvas } from "./map-canvas";
 import {
@@ -39,7 +42,12 @@ async function loadMapData(userId: string) {
     listTrips(userId),
     listRoutes(),
   ]);
-  const plans = await Promise.all(trips.map((t) => getItinerary(t.id)));
+  const plans = await Promise.all(
+    trips.map(async (t) => ({
+      tripId: t.id,
+      distances: (await getTripDistances(userId, t.id)).distances,
+    })),
+  );
   const keys = new Map(categories.map((c) => [c.id, c.key]));
   const mapped = places.map((p) => ({
     ...p,
@@ -50,11 +58,8 @@ async function loadMapData(userId: string) {
     categories,
     trips,
     routes,
-    days: dayLines(
-      plans.flatMap((p) => p.days),
-      plans.flatMap((p) => p.places),
-      mapped,
-    ),
+    plans,
+    days: plans.flatMap((p) => dayLines(p.distances, p.tripId)),
   };
 }
 
@@ -100,6 +105,13 @@ export function MapScreen() {
         ? visibleLines(data.data.days, data.data.routes, tripId, layers)
         : [],
     [data.data, tripId, layers],
+  );
+
+  const selectedTrip = data.data?.trips.find((t) => t.id === tripId);
+  useRouteUpdates(
+    tripId,
+    data.data?.plans.find((p) => p.tripId === tripId)?.distances,
+    !!selectedTrip && canOnTrip(selectedTrip.role, "trip:edit-content"),
   );
 
   if (data.error && !data.data) {
@@ -262,10 +274,12 @@ export function MapScreen() {
           )}
           {lines.length > 0 && (
             <p className="text-sm text-muted-foreground">
-              Angezeigte Linien zusammen: {formatDistance(total)}. Tagesetappen
-              sind Luftlinien, die Fahrstrecke ist länger.
+              Angezeigte Linien zusammen: {formatDistance(total)}.
+              {lines.some((l) => l.layer === "days") &&
+                " Etappen ohne Route sind Luftlinien, die Fahrstrecke ist länger."}
             </p>
           )}
+          {lines.some((l) => l.layer === "planned") && <RouteAttribution />}
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           {selected && (

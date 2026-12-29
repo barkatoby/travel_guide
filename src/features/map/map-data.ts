@@ -1,5 +1,6 @@
 import { distanceMeters, pathLength } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
+import { ROUTE_SOURCE, type DayDistance } from "@/domain/routing";
 import type { RouteKind, StoredRoute } from "@/services/data/routes";
 
 /** Reine Aufbereitung für die Karte, ohne Kartenbibliothek. */
@@ -75,54 +76,32 @@ export interface DayPoints {
   dayId: string;
   tripId: string;
   points: Coordinates[];
-}
-
-interface DayRow {
-  id: string;
-  trip_id: string;
-  date: string;
-  start_place_id: string | null;
-  end_place_id: string | null;
-  overnight_place_id: string | null;
-}
-
-interface StopRow {
-  dayId: string | null;
-  placeId: string;
+  /** Kilometer der Straßenroute; ohne sie sind die Punkte Luftlinie. */
+  roadMeters?: number;
 }
 
 /**
- * Verbindet je Tag Start, Zwischenstopps, Ziel und Übernachtung in dieser
- * Reihenfolge. Das sind Luftlinien, keine Straßenrouten.
+ * Je Tag die Straßenroute, wo eine passende berechnet ist, sonst die gerade
+ * Verbindung der Stationen. Nie beides.
  */
 export function dayLines(
-  days: DayRow[],
-  stops: StopRow[],
-  places: MapPlace[],
+  distances: DayDistance[],
+  tripId: string,
 ): DayPoints[] {
-  const located = new Map(places.map((p) => [p.id, p.coordinates]));
-  return days
-    .map((day) => {
-      const ids = [
-        day.start_place_id,
-        ...stops.filter((s) => s.dayId === day.id).map((s) => s.placeId),
-        day.end_place_id,
-        day.overnight_place_id,
-      ];
-      const points = ids
-        // Dasselbe Ziel als Übernachtung ergibt keinen zweiten Abschnitt.
-        .filter((id, i) => id && id !== ids[i - 1])
-        .map((id) => located.get(id!))
-        .filter((p): p is Coordinates => !!p);
-      return { dayId: day.id, tripId: day.trip_id, points };
-    })
+  return distances
+    .map((d) => ({
+      dayId: d.dayId,
+      tripId,
+      points: d.road ? d.path : d.waypoints,
+      ...(d.road && { roadMeters: d.meters }),
+    }))
     .filter((day) => day.points.length > 1);
 }
 
 export type LineLayer = "days" | RouteKind;
 
 export const LINE_LABELS: Record<LineLayer, string> = {
-  days: "Tagesetappen (Luftlinie)",
+  days: "Tagesetappen ohne Route (Luftlinie)",
   planned: "Geplante Routen",
   alternative: "Alternativrouten",
   actual: "Tatsächliche Routen",
@@ -142,17 +121,21 @@ export function visibleLines(
 ): Line[] {
   const lines: (Line & { tripId: string })[] = [
     ...days.map((d) => ({
-      layer: "days" as const,
+      layer:
+        d.roadMeters === undefined ? ("days" as const) : ("planned" as const),
       tripId: d.tripId,
       path: d.points,
-      meters: pathLength(d.points),
+      meters: d.roadMeters ?? pathLength(d.points),
     })),
-    ...routes.map((r) => ({
-      layer: r.kind,
-      tripId: r.tripId,
-      path: r.path,
-      meters: r.distanceM ?? pathLength(r.path),
-    })),
+    // Berechnete Tagesrouten stecken schon in den Tagen; veraltete bleiben weg.
+    ...routes
+      .filter((r) => !(r.source === ROUTE_SOURCE && r.kind === "planned"))
+      .map((r) => ({
+        layer: r.kind,
+        tripId: r.tripId,
+        path: r.path,
+        meters: r.distanceM ?? pathLength(r.path),
+      })),
   ];
   return lines.filter(
     (line) =>
