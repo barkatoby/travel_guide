@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isStorable } from "./text";
 
 /** Dateiformat der Recherche (Entwurf „Orte finden“, Version 1). */
 export const RESEARCH_FORMAT = "travel-guide-research";
@@ -17,14 +18,20 @@ export const RESEARCH_CATEGORIES = [
 const MAX_BYTES = 1_000_000;
 const MAX_PLACES = 200;
 
+const text = (schema: z.ZodString) => schema.refine(isStorable);
+
+/** Postgres kennt kein Jahr 0; weit entfernte Jahre sind Tippfehler. */
+const date = z.iso.date().refine((d) => d >= "1900" && d < "2200");
+
 const url = z
   .string()
+  .refine(isStorable)
   .max(2000)
   .regex(/^https?:\/\/\S+$/, "Adresse mit http:// oder https://.");
 
 const entrySchema = z.object({
   id: z.string().nullable(),
-  name: z.string().trim().min(1).max(300),
+  name: text(z.string().trim().min(1).max(300)),
   category: z.enum(RESEARCH_CATEGORIES),
   location: z
     .object({
@@ -37,15 +44,15 @@ const entrySchema = z.object({
     .string()
     .regex(/^[A-Z]{2}$/)
     .nullable(),
-  summary: z.string().trim().min(1).max(1500),
-  researched_at: z.iso.date(),
+  summary: text(z.string().trim().min(1).max(1500)),
+  researched_at: date,
   confidence: z.enum(["high", "medium", "low"]).optional(),
   sources: z
     .array(
       z.object({
         url,
-        publisher: z.string().max(200),
-        retrieved_at: z.iso.date(),
+        publisher: text(z.string().max(200)),
+        retrieved_at: date,
         official: z.boolean(),
       }),
     )

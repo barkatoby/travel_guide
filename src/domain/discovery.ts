@@ -74,3 +74,18 @@ export function findSame<T extends Known>(
     null
   );
 }
+
+/** In der Suche zählt ein Ort ohne Lage nicht allein wegen seines Namens. */
+export function isAlreadySaved(
+  hit: { name: string; coordinates: Coordinates; sourceUrl: string | null },
+  known: Known[],
+): boolean {
+  const sourceUrls = hit.sourceUrl ? [hit.sourceUrl] : [];
+  return (
+    known.some((k) => k.sourceUrls?.some((u) => sourceUrls.includes(u))) ||
+    findSame(
+      { name: hit.name, coordinates: hit.coordinates },
+      known.filter((k) => k.coordinates),
+    ) !== null
+  );
+}

@@ -156,6 +156,10 @@ test("Recherche importieren, offline lesen und entfernen", async ({
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Für Recherche exportieren" }).click();
+  await expect(
+    page.getByRole("checkbox", { name: "Moorwiese", exact: true }),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "Datei laden" }).click();
   expect((await download).suggestedFilename()).toBe("recherche-anfrage.json");
 
   await page.getByRole("link", { name: /Moorwiese/ }).click();

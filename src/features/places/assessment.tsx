@@ -22,7 +22,8 @@ export function Assessment({
   editable: boolean;
   onRemoved: () => void;
 }) {
-  if (!place.research_summary) return null;
+  // Nie ohne Quelle (Entwurf „Orte finden“).
+  if (!place.research_summary || sources.length === 0) return null;
   return (
     <section
       aria-labelledby="assessment-title"

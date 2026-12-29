@@ -51,6 +51,16 @@ export function ResearchTransfer({
   const [left, setLeft] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // null: keine Auswahl offen. Vorgemerkte Orte sind angehakt.
+  const [selected, setSelected] = useState<string[] | null>(null);
+  const saved = () =>
+    places
+      .filter((p) =>
+        p.trips.some(
+          (t) => t.tripId === tripId && t.planningStatus === "saved",
+        ),
+      )
+      .map((p) => p.id);
   const chosen = preview?.items.filter((i) => !left.includes(i.key)) ?? [];
 
   async function read(file: File) {
@@ -58,6 +68,10 @@ export function ResearchTransfer({
     setPreview(null);
     setLeft([]);
     try {
+      // Vor dem Lesen, damit eine falsch gewählte große Datei nicht hängt.
+      if (file.size > 1_000_000) {
+        throw new Error("Die Datei ist größer als 1 MB.");
+      }
       const { entries, invalid } = parseResearchFile(await file.text());
       const all = await listPlaces(user.id);
       const sources = (
@@ -95,12 +109,8 @@ export function ResearchTransfer({
         <Button
           variant="outline"
           disabled={places.length === 0}
-          onClick={() =>
-            download(
-              "recherche-anfrage.json",
-              exportRequest(places, categories),
-            )
-          }
+          aria-expanded={selected !== null}
+          onClick={() => setSelected(selected ? null : saved())}
         >
           Für Recherche exportieren
         </Button>
@@ -119,6 +129,44 @@ export function ResearchTransfer({
           </Field>
         )}
       </div>
+      {selected && (
+        <fieldset className="flex flex-col gap-2 rounded-xl border bg-card p-3">
+          <legend className="text-sm font-medium">
+            Diese Orte kommen mit Name und Lage in die Datei
+          </legend>
+          {places.map((place) => (
+            <Checkbox
+              key={place.id}
+              label={place.name}
+              checked={selected.includes(place.id)}
+              onChange={(e) =>
+                setSelected(
+                  e.target.checked
+                    ? [...selected, place.id]
+                    : selected.filter((id) => id !== place.id),
+                )
+              }
+            />
+          ))}
+          <div>
+            <Button
+              disabled={selected.length === 0}
+              onClick={() => {
+                download(
+                  "recherche-anfrage.json",
+                  exportRequest(
+                    places.filter((p) => selected.includes(p.id)),
+                    categories,
+                  ),
+                );
+                setSelected(null);
+              }}
+            >
+              Datei laden
+            </Button>
+          </div>
+        </fieldset>
+      )}
       {error && (
         <p role="alert" className="text-destructive">
           {error}

@@ -75,6 +75,16 @@ describe("Orte in der Nähe", () => {
     });
   });
 
+  it("gibt keine Zeichen weiter, die den Abgleich blockieren", async () => {
+    const { hits } = await searchNearby(
+      query,
+      "k",
+      answer([feature({ name: `${"x".repeat(299)}😀\u0000` })]),
+    );
+    expect(hits[0].name.isWellFormed()).toBe(true);
+    expect(hits[0].name).not.toContain("\u0000");
+  });
+
   it("behält bei Wasserfällen nur Wasserfälle", async () => {
     const { hits } = await searchNearby(
       { ...query, kind: "waterfall" },

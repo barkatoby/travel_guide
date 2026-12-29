@@ -5,7 +5,7 @@ import { Field, Select } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  findSame,
+  isAlreadySaved,
   RADII_KM,
   SEARCH_KINDS,
   type NearbyHit,
@@ -238,14 +238,7 @@ export function NearbySearch({
                             categoryKey={SEARCH_KINDS[result.kind].categoryKey}
                           />
                         </div>
-                        {findSame(
-                          {
-                            name: hit.name,
-                            coordinates: hit.coordinates,
-                            sourceUrls: hit.sourceUrl ? [hit.sourceUrl] : [],
-                          },
-                          known.data ?? [],
-                        ) ? (
+                        {isAlreadySaved(hit, known.data ?? []) ? (
                           <span className="text-sm">Schon vorgemerkt</span>
                         ) : (
                           <Button

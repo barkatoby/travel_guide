@@ -82,9 +82,13 @@ export function planImport(
   const added: {
     name: string;
     coordinates: ReturnType<typeof coordinatesOf>;
+    location: ResearchEntry["location"];
     key: string;
   }[] = [];
   const skipped: Rejected[] = [];
+
+  const replaced = (name: string) =>
+    skipped.push({ name, reason: "Doppelt in der Datei, der spätere gilt." });
 
   for (const entry of entries) {
     const candidate = {
@@ -95,6 +99,7 @@ export function planImport(
       ? inTrip.find((p) => p.id === entry.id)
       : findSame(candidate, inTrip);
     if (existing) {
+      if (items.has(existing.id)) replaced(entry.name);
       items.set(existing.id, {
         key: existing.id,
         name: existing.name,
@@ -109,15 +114,25 @@ export function planImport(
       skipped.push({ name: entry.name, reason: "Kein Ort dieser Reise." });
       continue;
     }
-    let key = findSame(candidate, added)?.key;
-    if (!key) {
-      key = `new-${added.length}`;
-      added.push({ ...candidate, key });
+    let same = findSame(candidate, added);
+    if (same) {
+      replaced(entry.name);
+      // Die bekannte Lage bleibt, wenn der spätere Eintrag keine hat.
+      same.location = entry.location ?? same.location;
+      same.coordinates = candidate.coordinates ?? same.coordinates;
+    } else {
+      same = {
+        ...candidate,
+        location: entry.location,
+        key: `new-${added.length}`,
+      };
+      added.push(same);
     }
-    const location: NewSource[] = entry.location
+    const { key, coordinates } = same;
+    const location: NewSource[] = same.location
       ? [
           {
-            url: entry.location.source_url,
+            url: same.location.source_url,
             publisher: "",
             retrievedAt: entry.researched_at,
             official: false,
@@ -136,7 +151,7 @@ export function planImport(
           name: entry.name,
           categoryId:
             categories.find((c) => c.key === entry.category)?.id ?? null,
-          coordinates: candidate.coordinates,
+          coordinates,
           address: "",
           countryCode: entry.country_code,
           website: "",

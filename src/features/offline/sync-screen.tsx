@@ -17,6 +17,7 @@ import {
   syncNow,
 } from "@/services/sync/session";
 import { useOnline, useSyncStatus } from "./use-sync-status";
+import { FIELD_LABELS } from "./field-labels";
 
 const TABLE_LABELS: Partial<Record<Operation["table"], string>> = {
   trips: "Reise",
@@ -26,21 +27,6 @@ const TABLE_LABELS: Partial<Record<Operation["table"], string>> = {
   place_user_data: "Persönliche Angaben",
   sources: "Quelle",
   profiles: "Profil",
-};
-
-const FIELD_LABELS: Record<string, string> = {
-  name: "Name",
-  title: "Überschrift",
-  notes: "Notizen",
-  note: "Private Notiz",
-  description: "Beschreibung",
-  location: "Koordinaten",
-  address: "Adresse",
-  date: "Datum",
-  position: "Reihenfolge",
-  trip_day_id: "Reisetag",
-  planning_status: "Planung",
-  deleted_at: "Gelöscht am",
 };
 
 const show = (value: unknown) =>

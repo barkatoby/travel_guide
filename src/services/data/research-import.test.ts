@@ -110,6 +110,24 @@ describe("Import planen", () => {
     expect(items[0].summary).toBe("Laut.");
   });
 
+  it("hält gleichnamige Orte an verschiedenen Stellen auseinander", () => {
+    const at = (lat: number) => ({ ...entry.location!, lat });
+    const { items, skipped } = plan([
+      { ...entry, location: null },
+      { ...entry, location: at(10) },
+      { ...entry, location: at(60) },
+    ]);
+    expect(items).toHaveLength(2);
+    expect(skipped).toEqual([
+      { name: "Platz", reason: "Doppelt in der Datei, der spätere gilt." },
+    ]);
+  });
+
+  it("behält die Lage, wenn der spätere Eintrag keine hat", () => {
+    const [item] = plan([entry, { ...entry, location: null }]).items;
+    expect(item.changes[0].fields.location).toBe("SRID=4326;POINT(10 50)");
+  });
+
   it("erkennt einen vorhandenen Ort ohne ID an Name und Nähe", () => {
     expect(plan([entry], [place()]).items[0].kind).toBe("update");
   });

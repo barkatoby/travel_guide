@@ -5,6 +5,7 @@ import {
   type SearchKind,
 } from "@/domain/discovery";
 import { distanceMeters } from "@/domain/geo";
+import { storable } from "@/domain/text";
 import type { Coordinates } from "@/domain/places";
 import { rateLimited, unavailable } from "../routing/errors";
 
@@ -51,12 +52,13 @@ function toHit({ properties: p }: Feature, center: Coordinates): NearbyHit {
   const website = p.website ?? "";
   const country = (p.country_code ?? "").toUpperCase();
   return {
-    name: (p.name ?? "").trim().slice(0, 300),
+    name: storable((p.name ?? "").trim(), 300),
     coordinates,
-    address: (p.formatted ?? "").slice(0, 500),
+    address: storable(p.formatted ?? "", 500),
     countryCode: /^[A-Z]{2}$/.test(country) ? country : null,
-    website: /^https?:\/\/\S+$/.test(website) ? website.slice(0, 500) : "",
-    openingHours: (p.opening_hours ?? raw.opening_hours)?.slice(0, 500) ?? null,
+    website: /^https?:\/\/\S+$/.test(website) ? storable(website, 500) : "",
+    openingHours:
+      storable(p.opening_hours ?? raw.opening_hours ?? "", 500) || null,
     sourceUrl:
       type && raw.osm_id
         ? `https://www.openstreetmap.org/${type}/${raw.osm_id}`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSame, SEARCH_KINDS } from "./discovery";
+import { findSame, isAlreadySaved, SEARCH_KINDS } from "./discovery";
 
 const at = (lat: number, lng: number) => ({ lat, lng });
 const see = { name: "See", coordinates: at(50, 10) };
@@ -42,5 +42,26 @@ describe("Suchbare Arten", () => {
     });
     expect(SEARCH_KINDS.waterfall.categories).toBe("waterway.whitewater");
     expect(SEARCH_KINDS.hut.categoryKey).toBe("accommodation");
+  });
+});
+
+describe("Treffer schon vorgemerkt", () => {
+  const hit = { name: "Strand", coordinates: at(50, 10), sourceUrl: "u" };
+
+  it("zählt einen Ort ohne Lage nicht nur wegen des Namens", () => {
+    expect(isAlreadySaved(hit, [{ name: "Strand", coordinates: null }])).toBe(
+      false,
+    );
+  });
+
+  it("erkennt Quelle oder Name in der Nähe", () => {
+    expect(
+      isAlreadySaved(hit, [
+        { name: "anders", coordinates: null, sourceUrls: ["u"] },
+      ]),
+    ).toBe(true);
+    expect(
+      isAlreadySaved(hit, [{ name: "Strand", coordinates: at(50, 10) }]),
+    ).toBe(true);
   });
 });
