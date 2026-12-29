@@ -140,14 +140,15 @@ Die Tests in `supabase/tests/` prüfen diese Regeln.
 ## Noch nicht umgesetzt
 
 - Die Speicher-Buckets für Fotos und Dateien entstehen mit der ersten Funktion, die Dateien hochlädt (Auftrag 6).
-- `apply_sync_operations` und `pull_changes` entstehen mit Auftrag 4, `duplicate_trip` mit den Reiseansichten.
+- `duplicate_trip` entsteht mit den Reiseansichten.
+- Die App liest und schreibt über `pull_changes` und `apply_sync_operations`. Ohne die Migration `20261229100000_sync.sql` lädt sie keine Daten.
 - Den Tokenverbrauch in `ai_research_jobs` kann der Benutzer derzeit selbst ändern. Ein Limit in Auftrag 5 darf sich nicht allein darauf stützen.
 
 ## Synchronisation
 
-**Senden:** Der Client schickt Vorgänge mit eigener ID, Basisversion und geänderten Feldern an eine Datenbankfunktion. Ein bereits bekannter Vorgang wird nicht erneut ausgeführt. Stimmt die Basisversion nicht mit der Version auf dem Server überein, meldet die Funktion einen Konflikt und ändert nichts.
+**Senden:** Der Client schickt Vorgänge mit eigener ID, Basisversion und geänderten Feldern an `apply_sync_operations`. Jeder Vorgang meldet `applied`, `conflict` (mit dem Stand des Servers), `not_found` oder `rejected`. Reisen entstehen weiterhin nur über `create_trip`, also nicht offline. Ein bereits bekannter Vorgang wird nicht erneut ausgeführt. Stimmt die Basisversion nicht mit der Version auf dem Server überein, meldet die Funktion einen Konflikt und ändert nichts.
 
-**Abrufen:** Der Client merkt sich die älteste beim letzten Abruf noch laufende Transaktion (`pg_snapshot_xmin`) und holt alles ab dieser `change_xid`. Ein Vergleich über `updated_at` würde Änderungen übersehen, deren Transaktion später endet. Doppelt gelieferte Zeilen sind unschädlich.
+**Abrufen** über `pull_changes`: Der Client merkt sich die älteste beim letzten Abruf noch laufende Transaktion (`pg_snapshot_xmin`) und holt alles ab dieser `change_xid`. Ein Vergleich über `updated_at` würde Änderungen übersehen, deren Transaktion später endet. Doppelt gelieferte Zeilen sind unschädlich.
 
 Zwei Fälle deckt der schrittweise Abruf nicht ab:
 

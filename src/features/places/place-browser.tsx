@@ -92,8 +92,7 @@ export function PlaceBrowser({
             schema={placeSchema}
             submitLabel="Ort speichern"
             onSubmit={async (input) => {
-              const id = await createPlace(input);
-              if (tripId) await addPlaceToTrip(tripId, id);
+              await createPlace(user.id, input, tripId);
               places.reload();
             }}
           >

@@ -1,6 +1,6 @@
 import type { Coordinates } from "@/domain/places";
-import { supabase } from "../supabase/client";
-import { unwrap } from "./errors";
+import type { Row } from "../local-db/db";
+import { localDb } from "../sync/session";
 
 export type RouteKind = "planned" | "alternative" | "actual";
 
@@ -21,17 +21,17 @@ function lineToPath(value: unknown): Coordinates[] {
 
 /** Gespeicherte Strecken aller sichtbaren Reisen. */
 export async function listRoutes(): Promise<StoredRoute[]> {
-  const rows = unwrap(
-    await supabase()
-      .from("routes")
-      .select("id, trip_id, kind, path, distance_m")
-      .is("deleted_at", null),
-  );
-  return rows.map((row) => ({
-    id: row.id,
-    tripId: row.trip_id,
-    kind: row.kind,
-    path: lineToPath(row.path),
-    distanceM: row.distance_m,
-  }));
+  const db = await localDb();
+  const rows = (await db
+    .rows("routes")
+    .toArray()) as unknown as Row<"routes">[];
+  return rows
+    .filter((row) => !row.deleted_at)
+    .map((row) => ({
+      id: row.id,
+      tripId: row.trip_id,
+      kind: row.kind,
+      path: lineToPath(row.path),
+      distanceM: row.distance_m,
+    }));
 }

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useSyncExternalStore } from "react";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,21 +58,13 @@ function CurrentNav() {
   return <NavList current={activeHref(usePathname())} />;
 }
 
-function subscribe(listener: () => void) {
-  window.addEventListener("online", listener);
-  window.addEventListener("offline", listener);
-  return () => {
-    window.removeEventListener("online", listener);
-    window.removeEventListener("offline", listener);
-  };
-}
-
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const online = useSyncExternalStore(
-    subscribe,
-    () => navigator.onLine,
-    () => true,
-  );
+export function AppShell({
+  banner,
+  children,
+}: {
+  banner?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
       <a
@@ -96,14 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         id="inhalt"
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col gap-6 px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12"
       >
-        {!online && (
-          <p
-            role="status"
-            className="rounded-lg border-l-4 border-signal bg-card p-3 text-sm"
-          >
-            Keine Verbindung. Ansehen und Speichern geht erst wieder online.
-          </p>
-        )}
+        {banner}
         {children}
       </main>
     </div>

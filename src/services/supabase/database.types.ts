@@ -1740,6 +1740,7 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string };
+      apply_sync_operations: { Args: { p_operations: Json }; Returns: Json };
       create_invitation: {
         Args: {
           p_email?: string;
@@ -1863,6 +1864,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      pull_changes: { Args: { p_since?: string }; Returns: Json };
     };
     Enums: {
       booking_status: "planned" | "requested" | "confirmed" | "cancelled";

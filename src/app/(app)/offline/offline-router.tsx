@@ -1,0 +1,63 @@
+"use client";
+
+import { Suspense, useSyncExternalStore } from "react";
+import { Loading, PageHeader } from "@/components/states";
+import { Dashboard } from "@/features/dashboard/dashboard";
+import { MapScreen } from "@/features/map/map-screen";
+import { SyncScreen } from "@/features/offline/sync-screen";
+import { PlaceBrowser } from "@/features/places/place-browser";
+import { PlaceDetail } from "@/features/places/place-detail";
+import { Settings } from "@/features/settings/settings";
+import { CurrentPlan } from "@/features/trips/current-plan";
+import { TripList } from "@/features/trips/trip-list";
+import { TripOverview } from "@/features/trips/trip-overview";
+import { TripPlaces } from "@/features/trips/trip-places";
+import { TripPlan } from "@/features/trips/trip-plan";
+
+const noSubscription = () => () => {};
+
+/**
+ * Ohne Verbindung liefert der Service Worker für jede Adresse diese eine Seite.
+ * Sie zeigt anhand der Adresse die passende Ansicht aus den lokalen Daten.
+ */
+export function OfflineRouter() {
+  const path = useSyncExternalStore(
+    noSubscription,
+    () => location.pathname,
+    () => null,
+  );
+  if (path === null) return <Loading />;
+  return <Suspense fallback={<Loading />}>{view(path)}</Suspense>;
+}
+
+function view(path: string) {
+  const [section, id, sub] = path.split("/").filter(Boolean);
+  switch (section) {
+    case undefined:
+    case "offline":
+      return <Dashboard />;
+    case "reisen":
+      if (!id) return <TripList />;
+      if (sub === "planung") return <TripPlan tripId={id} />;
+      if (sub === "orte") return <TripPlaces tripId={id} />;
+      return <TripOverview tripId={id} />;
+    case "orte":
+      if (id) return <PlaceDetail placeId={id} />;
+      return (
+        <>
+          <PageHeader title="Orte" />
+          <PlaceBrowser />
+        </>
+      );
+    case "karte":
+      return <MapScreen />;
+    case "planung":
+      return <CurrentPlan />;
+    case "abgleich":
+      return <SyncScreen />;
+    case "einstellungen":
+      return <Settings />;
+    default:
+      return <Dashboard />;
+  }
+}

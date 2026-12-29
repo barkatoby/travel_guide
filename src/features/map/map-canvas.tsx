@@ -5,7 +5,7 @@ import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { boundsOf } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
-import { mapProvider } from "@/services/maps/provider";
+import { loadStyle, mapProvider } from "@/services/maps/provider";
 import {
   CATEGORY_COLORS,
   FALLBACK_COLOR,
@@ -56,20 +56,19 @@ export function MapCanvas(props: Props) {
     (async () => {
       const maplibre = await import("maplibre-gl");
       if (cancelled || !container.current) return;
+      const { style, blank } = await loadStyle();
+      if (cancelled || !container.current) return;
+      setFailed(blank);
       maplibre.setWorkerUrl(mapProvider.workerUrl);
       instance = new maplibre.Map({
         container: container.current,
-        style: mapProvider.styleUrl,
+        style,
         center: [10, 30],
         zoom: 1,
         attributionControl: { compact: false },
       });
       instance.addControl(new maplibre.NavigationControl(), "top-right");
       instance.addControl(new maplibre.ScaleControl(), "bottom-left");
-      instance.on("error", () => {
-        // Einzelne fehlende Kacheln sind kein Ausfall, ein fehlender Stil schon.
-        if (!instance?.isStyleLoaded()) setFailed(true);
-      });
       instance.on("load", () => {
         if (cancelled || !instance) return;
         addLayers(instance);
