@@ -56,6 +56,12 @@ Next.js speichert mit `cacheComponents` nur, was ausdrücklich mit `use cache` m
 - Beim Abmelden werden lokale Reisedaten gelöscht. Vorher warnt die App, falls noch Änderungen auf die Übertragung warten.
 - Lokale Daten sind nur durch die Gerätesperre geschützt. Das gehört in die Hinweise für Benutzer.
 
+## Sitzung und Oberfläche
+
+Die Anmeldung läuft im Browser mit `supabase-js`; die Sitzung liegt im lokalen Speicher des Geräts. Seiten werden ohne Nutzerdaten vorgerendert, alle Daten lädt der Browser. So bleibt die App-Hülle offline nutzbar (Auftrag 4). Route Handler (ab Auftrag 5) bekommen das Zugriffstoken im `Authorization`-Header und prüfen es mit `getClaims()`. Weil Skripte der Seite das Token lesen können, lädt die App keine fremden Skripte und gibt Eingaben nie als HTML aus.
+
+Die Oberfläche prüft Rollen nur zur Bedienung. Ein Menüpunkt erscheint, sobald sein Bereich funktioniert.
+
 ## Karte
 
 Ein Adapter in `src/services/maps` liefert Stil, Quellen und Lizenzhinweise. Die Karte selbst kennt den Anbieter nicht. Online und offline wird dasselbe Format (PMTiles) verwendet ([ADR 0005](adr/0005-offline-karten.md)).

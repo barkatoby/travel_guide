@@ -8,7 +8,11 @@
 
 Für die Datenbank braucht es Docker, die Befehle stehen in [supabase/README.md](../supabase/README.md).
 
-Umgebungsvariablen kommen mit Auftrag 2, weil erst dann die App mit Supabase spricht. Dann entsteht `.env.example` mit den Namen der Variablen. Echte Werte stehen nur in `.env.local`, das Git ignoriert.
+Die App braucht zwei Variablen, ihre Namen stehen in `.env.example`. Die Werte gehören nach `.env.local`, das Git ignoriert. Für die lokale Datenbank: `npx supabase start`, dann `npx supabase status`. Ohne die Variablen zeigt die App nur einen Hinweis.
+
+Lädt Docker die Supabase-Images nicht aus der Standard-Registry, hilft `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`.
+
+Bei einem gehosteten Supabase-Projekt muss unter Authentication → URL Configuration die Adresse der App eingetragen sein, sonst führen die Links aus den E-Mails ins Leere. Für `/neues-passwort` braucht es zusätzlich einen Eintrag bei den Redirect URLs.
 
 ## Wohin gehört neuer Code?
 
@@ -28,7 +32,7 @@ Seiten in `src/app/` bleiben dünn: Sie laden ein Feature und geben Parameter we
 - **Unit-Tests** liegen neben dem Code als `*.test.ts` und laufen mit `npm test`.
 - **Integrationstests** liegen in `tests/integration/` und laufen im selben Befehl.
 - **Datenbanktests** für RLS liegen in `supabase/tests/` und laufen mit `npm run db:test`.
-- **End-to-End-Tests** kommen mit Auftrag 2 nach `tests/e2e/`.
+- **End-to-End-Tests** liegen in `tests/e2e/` und laufen mit `npm run test:e2e` gegen die vollständige lokale Umgebung (`npx supabase start`). Sie legen erfundene Konten an und verweigern jede andere Datenbank. Sie prüfen Desktop- und iPhone-Maße in Chromium; Safari auf einem echten Gerät ersetzt das nicht.
 
 Zu jeder Rechteprüfung gehört auch der verbotene Fall: Ein Test, der nur den erlaubten Zugriff zeigt, reicht nicht.
 

@@ -2,7 +2,7 @@
 
 Private, offlinefähige Web-App zum Planen, Organisieren und Dokumentieren von Reisen, mit KI-gestützter Recherche. Mehrere Personen können gemeinsam an einer Reise arbeiten.
 
-**Stand:** Die Projektgrundlage aus [Auftrag 0](docs/auftraege/Auftrag_0.md) steht. Anmeldung, Datenbank, Karte, Offline-Betrieb und KI-Assistent sind geplant, aber noch nicht umgesetzt. Der Fortschritt steht in der [Roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Stand:** Datenbank mit Rechten, Anmeldung, Reisen mit Rollen und Einladungen, Orte und Tagesplanung sind umgesetzt. Karte, Offline-Betrieb, KI-Assistent und die erweiterten Reisefunktionen folgen. Der Fortschritt steht in der [Roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Installation und Start
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Die App läuft danach unter <http://localhost:3000>. Zugangsdaten sind für den jetzigen Stand nicht nötig.
+Die App läuft danach unter <http://localhost:3000>. Sie braucht eine Supabase-Datenbank: Die Variablen aus `.env.example` kommen nach `.env.local`, Näheres im [Entwicklungsleitfaden](docs/ENTWICKLUNG.md).
 
 ## Befehle
 
@@ -23,6 +23,7 @@ Die App läuft danach unter <http://localhost:3000>. Zugangsdaten sind für den 
 | `npm run build`     | Produktions-Build                                  |
 | `npm start`         | Gebauten Stand starten                             |
 | `npm test`          | Unit- und Integrationstests (Vitest)               |
+| `npm run test:e2e`  | Abläufe im Browser gegen die lokale Datenbank      |
 | `npm run lint`      | ESLint, einschließlich der Schichtregeln           |
 | `npm run typecheck` | TypeScript-Prüfung                                 |
 | `npm run format`    | Dateien mit Prettier formatieren                   |
