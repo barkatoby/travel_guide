@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { EmptyState, ErrorState, Loading } from "@/components/states";
@@ -182,9 +182,17 @@ function DayCard({
     : null;
   const ids = stops.map((s) => s.linkId);
   const label = `Tag ${number}`;
+  const anchor = `tag-${number}`;
+  // Die Tage laden nach, deshalb springt der Browser nicht selbst zum Anker.
+  useEffect(() => {
+    if (location.hash === `#${anchor}`) {
+      document.getElementById(anchor)?.scrollIntoView();
+    }
+  }, [anchor]);
 
   return (
     <li
+      id={anchor}
       className={`rounded-xl border bg-card p-4 ${isToday ? "border-l-4 border-l-signal" : ""}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

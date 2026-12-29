@@ -22,6 +22,8 @@ interface Props {
   fitKey: string;
   onSelect: (id: string) => void;
   onCenter: (center: Coordinates) => void;
+  /** Höhe, wo die Karte nicht die ganze Ansicht trägt. */
+  heightClass?: string;
 }
 
 const point = (c: Coordinates, properties: GeoJSON.GeoJsonProperties = {}) =>
@@ -196,7 +198,7 @@ export function MapCanvas(props: Props) {
         data-ready={ready}
         data-places={places.length}
         data-lines={lines.length}
-        className="h-[55dvh] min-h-80 overflow-hidden rounded-xl border bg-muted lg:h-[75dvh]"
+        className={`overflow-hidden rounded-xl border bg-muted ${props.heightClass ?? "h-[55dvh] min-h-80 lg:h-[75dvh]"}`}
       />
       {failed && (
         <p

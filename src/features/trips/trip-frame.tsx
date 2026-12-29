@@ -16,6 +16,8 @@ const TABS = [
   { key: "journal", path: "/journal", label: "Journal" },
   { key: "activities", path: "/aktivitaeten", label: "Aktivitäten" },
   { key: "bookings", path: "/buchungen", label: "Buchungen" },
+  { key: "packing", path: "/packliste", label: "Packliste" },
+  { key: "todo", path: "/offen", label: "Offen" },
 ] as const;
 
 /** Kopf und Reiter einer Reise; lädt sie samt eigener Rolle. */
@@ -58,14 +60,14 @@ export function TripFrame({
         </p>
         <nav
           aria-label="Bereiche der Reise"
-          className="mt-4 flex flex-wrap gap-x-5 md:gap-x-6"
+          className="mt-4 flex gap-2 overflow-x-auto pb-3 md:flex-wrap"
         >
           {TABS.map((item) => (
             <Link
               key={item.key}
               href={`/reisen/${tripId}${item.path}`}
               aria-current={item.key === tab ? "page" : undefined}
-              className="border-b-2 border-transparent py-2 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+              className="flex min-h-11 shrink-0 items-center rounded-full border bg-card px-4 text-sm whitespace-nowrap aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
             >
               {item.label}
             </Link>
