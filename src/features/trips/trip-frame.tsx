@@ -1,0 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { EmptyState, ErrorState, Loading } from "@/components/states";
+import { useUser } from "@/features/auth/session";
+import { formatRange } from "@/lib/format";
+import { useQuery } from "@/lib/use-query";
+import { getTrip, type TripWithRole } from "@/services/data/trips";
+import { ROLE_LABELS } from "./roles";
+
+const TABS = [
+  { key: "overview", path: "", label: "Überblick" },
+  { key: "plan", path: "/planung", label: "Tagesplan" },
+  { key: "places", path: "/orte", label: "Orte" },
+] as const;
+
+/** Kopf und Reiter einer Reise; lädt sie samt eigener Rolle. */
+export function TripFrame({
+  tripId,
+  tab,
+  children,
+}: {
+  tripId: string;
+  tab: (typeof TABS)[number]["key"];
+  children: (trip: TripWithRole, reload: () => void) => React.ReactNode;
+}) {
+  const user = useUser();
+  const trip = useQuery(`trip:${tripId}`, () => getTrip(tripId, user.id));
+
+  if (trip.error) {
+    return <ErrorState error={trip.error} onRetry={trip.reload} />;
+  }
+  if (trip.data === undefined) return <Loading />;
+  if (trip.data === null) {
+    return (
+      <EmptyState title="Reise nicht gefunden">
+        <p>Sie wurde gelöscht, oder du bist kein Mitglied.</p>
+        <Link href="/reisen" className="underline">
+          Zu meinen Reisen
+        </Link>
+      </EmptyState>
+    );
+  }
+
+  const { data } = trip;
+  return (
+    <>
+      <header className="border-b">
+        <h1 className="break-words">{data.name}</h1>
+        <p className="mt-1 text-muted-foreground">
+          {formatRange(data.start_date, data.end_date)}. Deine Rolle:{" "}
+          {ROLE_LABELS[data.role]}
+          {data.role === "viewer" && " (nur ansehen)"}
+        </p>
+        <nav aria-label="Bereiche der Reise" className="mt-4 flex gap-6">
+          {TABS.map((item) => (
+            <Link
+              key={item.key}
+              href={`/reisen/${tripId}${item.path}`}
+              aria-current={item.key === tab ? "page" : undefined}
+              className="border-b-2 border-transparent py-2 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      {children(data, trip.reload)}
+    </>
+  );
+}

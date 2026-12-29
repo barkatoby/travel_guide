@@ -1,0 +1,180 @@
+import { z } from "zod";
+import { parseCoordinates } from "./places";
+
+/** Prüfung der Formulareingaben. Die Datenbank prüft zusätzlich selbst. */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Höchstens ${max} Zeichen.`)
+    .transform((value) => value || null);
+
+const requiredText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, "Bitte ausfüllen.")
+    .max(max, `Höchstens ${max} Zeichen.`);
+
+const optionalDate = z
+  .union([z.literal(""), z.iso.date()], "Bitte ein gültiges Datum wählen.")
+  .transform((value) => value || null);
+
+const optionalId = z
+  .union([z.literal(""), z.guid()])
+  .transform((value) => value || null);
+
+const currency = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z]{3}$/, "Währung als drei Buchstaben, etwa EUR.");
+
+const countryCodes = z
+  .string()
+  .toUpperCase()
+  .transform((value) => value.split(/[\s,;]+/).filter(Boolean))
+  .pipe(
+    z.array(
+      z.string().regex(/^[A-Z]{2}$/, "Länder als Kürzel mit zwei Buchstaben."),
+    ),
+  );
+
+export const tripSchema = z
+  .object({
+    name: requiredText(200),
+    description: optionalText(5000),
+    start_date: optionalDate,
+    end_date: optionalDate,
+    travel_type: optionalText(100),
+    budget: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(",", "."))
+      .pipe(
+        z.union(
+          [
+            z.literal("").transform(() => null),
+            z
+              .string()
+              .regex(/^\d{1,12}(\.\d{1,2})?$/)
+              .transform(Number),
+          ],
+          "Betrag ohne Tausenderpunkte, etwa 1500 oder 1500,50.",
+        ),
+      ),
+    currency,
+    country_codes: countryCodes,
+  })
+  .refine((t) => !t.start_date || !t.end_date || t.end_date >= t.start_date, {
+    path: ["end_date"],
+    message: "Das Ende liegt vor dem Beginn.",
+  });
+export type TripInput = z.output<typeof tripSchema>;
+
+export const placeSchema = z.object({
+  name: requiredText(300),
+  description: optionalText(5000),
+  category_id: optionalId,
+  coordinates: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || parseCoordinates(value) !== null,
+      "Breite und Länge in Dezimalgrad, etwa 47.3769, 8.5417.",
+    )
+    .transform((value) => parseCoordinates(value)),
+  address: optionalText(500),
+  country_code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^([A-Z]{2})?$/, "Kürzel mit zwei Buchstaben.")
+    .transform((value) => value || null),
+  website: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^(https?:\/\/\S+)?$/, "Adresse mit http:// oder https://."),
+  phone: z.string().trim().max(50),
+  price_info: optionalText(500),
+  opening_hours: optionalText(500),
+  season: optionalText(500),
+  verification_status: z.enum(["unverified", "researched", "verified"]),
+});
+export type PlaceInput = z.output<typeof placeSchema>;
+
+export const sourceSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .regex(/^https?:\/\/\S+$/, "Adresse mit http:// oder https://."),
+  publisher: optionalText(200),
+  retrieved_at: z.iso.date("Bitte das Abrufdatum wählen."),
+  is_official: z
+    .string()
+    .optional()
+    .transform((value) => value === "on"),
+});
+export type SourceInput = z.output<typeof sourceSchema>;
+
+export const personalSchema = z.object({
+  note: optionalText(5000),
+  is_favorite: z
+    .string()
+    .optional()
+    .transform((value) => value === "on"),
+  rating: z
+    .enum(["", "1", "2", "3", "4", "5"])
+    .transform((v) => Number(v) || null),
+});
+export type PersonalInput = z.output<typeof personalSchema>;
+
+export const daySchema = z.object({
+  title: optionalText(200),
+  start_place_id: optionalId,
+  end_place_id: optionalId,
+  overnight_place_id: optionalId,
+  notes: optionalText(5000),
+});
+export type DayInput = z.output<typeof daySchema>;
+
+export const newDaySchema = z.object({
+  date: z.iso.date("Bitte ein Datum wählen."),
+});
+
+export const inviteSchema = z.object({
+  role: z.enum(["editor", "viewer"]),
+  email: z
+    .union([z.literal(""), z.email("Keine gültige E-Mail-Adresse.")])
+    .transform((value) => value || null),
+  days: z.enum(["1", "7", "30"]).transform(Number),
+});
+export type InviteInput = z.output<typeof inviteSchema>;
+
+export const credentialsSchema = z.object({
+  email: z.email("Keine gültige E-Mail-Adresse."),
+  password: z.string().min(8, "Mindestens 8 Zeichen.").max(72),
+  display_name: z.string().trim().max(100).optional(),
+});
+
+export const profileSchema = z.object({
+  display_name: requiredText(100),
+  default_currency: currency,
+});
+export type ProfileInput = z.output<typeof profileSchema>;
+
+export type FieldErrors = Record<string, string>;
+
+export function parseForm<S extends z.ZodType>(
+  schema: S,
+  values: Record<string, unknown>,
+): { data: z.output<S>; errors: null } | { data: null; errors: FieldErrors } {
+  const result = schema.safeParse(values);
+  if (result.success) return { data: result.data, errors: null };
+  const errors: FieldErrors = {};
+  for (const issue of result.error.issues) {
+    errors[String(issue.path[0] ?? "form")] ??= issue.message;
+  }
+  return { data: null, errors };
+}

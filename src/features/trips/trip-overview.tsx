@@ -1,0 +1,75 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { ConfirmButton, FormDialog } from "@/components/form-dialog";
+import { tripSchema } from "@/domain/forms";
+import { canOnTrip } from "@/domain/trip-permissions";
+import { formatMoney } from "@/lib/format";
+import { deleteTrip, updateTrip } from "@/services/data/trips";
+import { TripMembers } from "./trip-members";
+import { TripFields } from "./trip-fields";
+import { TripFrame } from "./trip-frame";
+
+export function TripOverview({ tripId }: { tripId: string }) {
+  const router = useRouter();
+  return (
+    <TripFrame tripId={tripId} tab="overview">
+      {(trip, reload) => (
+        <>
+          <section className="flex flex-col gap-3">
+            {trip.description && (
+              <p className="max-w-prose whitespace-pre-line">
+                {trip.description}
+              </p>
+            )}
+            <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
+              <dt className="text-muted-foreground">Reiseart</dt>
+              <dd>{trip.travel_type ?? "Nicht angegeben"}</dd>
+              <dt className="text-muted-foreground">Länder</dt>
+              <dd>{trip.country_codes.join(", ") || "Nicht angegeben"}</dd>
+              <dt className="text-muted-foreground">Budget</dt>
+              <dd>
+                {trip.budget === null
+                  ? "Nicht angegeben"
+                  : formatMoney(trip.budget, trip.currency)}
+              </dd>
+            </dl>
+            {canOnTrip(trip.role, "trip:edit-content") && (
+              <div>
+                <FormDialog
+                  title="Reise bearbeiten"
+                  trigger="Reise bearbeiten"
+                  triggerProps={{ variant: "outline" }}
+                  schema={tripSchema}
+                  submitLabel="Änderungen speichern"
+                  onSubmit={async (input) => {
+                    await updateTrip(trip, input);
+                    reload();
+                  }}
+                >
+                  {(errors) => <TripFields trip={trip} errors={errors} />}
+                </FormDialog>
+              </div>
+            )}
+          </section>
+          <TripMembers tripId={tripId} role={trip.role} />
+          {canOnTrip(trip.role, "trip:delete") && (
+            <section>
+              <ConfirmButton
+                trigger="Reise löschen"
+                triggerProps={{ variant: "destructive" }}
+                title={`„${trip.name}“ löschen?`}
+                description="Die Reise verschwindet für alle Mitglieder. Die App bietet keine Wiederherstellung an."
+                confirmLabel="Endgültig löschen"
+                onConfirm={async () => {
+                  await deleteTrip(trip.id);
+                  router.push("/reisen");
+                }}
+              />
+            </section>
+          )}
+        </>
+      )}
+    </TripFrame>
+  );
+}

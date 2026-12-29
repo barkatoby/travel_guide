@@ -2,58 +2,37 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
- * Farb-Tokens im shadcn/ui-Schema (neutral). Die endgültige Gestaltung ist
- * Teil von Auftrag 2 und ändert nur die Werte, nicht die Namen.
+ * Gestaltung: ruhiges Feldbuch. Kühles Papier, Tinte in Fjordblau, Tannengrün
+ * für Handlungen. Das Ocker der Wegweiser markiert nur, was heute ist.
+ * Prägendes Element ist die Wegelinie der Tagesplanung (.spine).
  */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --radius: 0.5rem;
+  --background: #f4f6f5;
+  --foreground: #172b31;
+  --card: #ffffff;
+  --card-foreground: #172b31;
+  --popover: #ffffff;
+  --popover-foreground: #172b31;
+  --primary: #1d5a5e;
+  --primary-foreground: #ffffff;
+  --secondary: #e4ecea;
+  --secondary-foreground: #172b31;
+  --muted: #e9eeed;
+  --muted-foreground: #53676c;
+  --accent: #e4ecea;
+  --accent-foreground: #172b31;
+  --signal: #e2a62b;
+  --destructive: #a5342a;
+  --border: #d5dedc;
+  --input: #bccac8;
+  --ring: #1d5a5e;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-instrument);
+  --font-display: var(--font-newsreader);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -68,6 +47,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-signal: var(--signal);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -84,5 +64,67 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  h1 {
+    @apply text-3xl leading-tight font-medium md:text-4xl;
+  }
+  h2 {
+    @apply text-2xl leading-snug font-medium;
+  }
+  h3 {
+    @apply text-lg leading-snug font-medium;
+  }
+  a {
+    @apply underline-offset-4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Wegelinie: eine durchgehende Linie mit Stationen. */
+  .spine > li {
+    position: relative;
+    padding-left: 2rem;
+    padding-bottom: 0.75rem;
+  }
+  .spine > li::before {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--input);
+  }
+  .spine > li:first-child::before {
+    top: 0.75rem;
+  }
+  .spine > li:last-child::before {
+    bottom: auto;
+    height: 0.75rem;
+  }
+  .spine > li::after {
+    content: "";
+    position: absolute;
+    left: 0.1875rem;
+    top: 0.375rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    border: 2px solid var(--primary);
+    background: var(--card);
+  }
+  .spine > li[data-end="true"]::after {
+    background: var(--primary);
   }
 }

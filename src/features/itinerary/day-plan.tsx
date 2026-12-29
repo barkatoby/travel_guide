@@ -1,0 +1,352 @@
+"use client";
+
+import { ArrowDown, ArrowUp, X } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Field, Select } from "@/components/field";
+import { ConfirmButton, FormDialog } from "@/components/form-dialog";
+import { EmptyState, ErrorState, Loading } from "@/components/states";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { daySchema, newDaySchema } from "@/domain/forms";
+import {
+  addDays as shiftDate,
+  datesBetween,
+  localToday,
+  moveItem,
+} from "@/domain/trips";
+import { formatDay } from "@/lib/format";
+import { useQuery } from "@/lib/use-query";
+import {
+  addDays,
+  deleteDay,
+  getItinerary,
+  setDayStops,
+  updateDay,
+  type TripDay,
+} from "@/services/data/itinerary";
+
+type Itinerary = Awaited<ReturnType<typeof getItinerary>>;
+type Stop = Itinerary["places"][number];
+type Run = (action: () => Promise<void>) => Promise<void>;
+
+export function DayPlan({
+  tripId,
+  start,
+  end,
+  canEdit,
+}: {
+  tripId: string;
+  start: string | null;
+  end: string | null;
+  canEdit: boolean;
+}) {
+  const plan = useQuery(`itinerary:${tripId}`, () => getItinerary(tripId));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (plan.error && !plan.data) {
+    return <ErrorState error={plan.error} onRetry={plan.reload} />;
+  }
+  if (!plan.data) return <Loading />;
+  const { days, places } = plan.data;
+
+  const run: Run = async (action) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    plan.reload();
+    setBusy(false);
+  };
+
+  const existing = new Set(days.map((d) => d.date));
+  const missing =
+    start && end
+      ? datesBetween(start, end).filter((d) => !existing.has(d))
+      : [];
+  const nextDate = days.length
+    ? shiftDate(days[days.length - 1].date, 1)
+    : (start ?? localToday());
+  const today = localToday();
+
+  return (
+    <div className="flex flex-col gap-4">
+      {canEdit && (
+        <div className="flex flex-wrap gap-2">
+          {missing.length > 0 && (
+            <Button
+              disabled={busy}
+              onClick={() => run(() => addDays(tripId, missing))}
+            >
+              {missing.length === 1
+                ? "1 Reisetag anlegen"
+                : `${missing.length} Reisetage anlegen`}
+            </Button>
+          )}
+          <FormDialog
+            title="Reisetag hinzufügen"
+            trigger="Tag hinzufügen"
+            triggerProps={{ variant: "outline" }}
+            schema={newDaySchema}
+            submitLabel="Tag speichern"
+            onSubmit={async ({ date }) => {
+              await addDays(tripId, [date]);
+              plan.reload();
+            }}
+          >
+            {(errors) => (
+              <Field label="Datum" error={errors.date}>
+                <Input type="date" name="date" defaultValue={nextDate} />
+              </Field>
+            )}
+          </FormDialog>
+        </div>
+      )}
+      {(error || plan.error) && (
+        <p role="alert" className="text-destructive">
+          {error ?? plan.error?.message}
+        </p>
+      )}
+      {days.length === 0 && (
+        <EmptyState title="Noch keine Reisetage">
+          <p>
+            {canEdit
+              ? "Lege Tage einzeln an, oder trage in der Reise Beginn und Ende ein und lege alle auf einmal an."
+              : "Für diese Reise ist noch nichts geplant."}
+          </p>
+        </EmptyState>
+      )}
+      <ol className="flex flex-col gap-4">
+        {days.map((day, index) => (
+          <DayCard
+            key={day.id}
+            number={index + 1}
+            day={day}
+            places={places}
+            canEdit={canEdit}
+            isToday={day.date === today}
+            outsideTrip={
+              (!!start && day.date < start) || (!!end && day.date > end)
+            }
+            busy={busy}
+            run={run}
+            reload={plan.reload}
+          />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function DayCard({
+  number,
+  day,
+  places,
+  canEdit,
+  isToday,
+  outsideTrip,
+  busy,
+  run,
+  reload,
+}: {
+  number: number;
+  day: TripDay;
+  places: Stop[];
+  canEdit: boolean;
+  isToday: boolean;
+  outsideTrip: boolean;
+  busy: boolean;
+  run: Run;
+  reload: () => void;
+}) {
+  const stops = places.filter((p) => p.dayId === day.id);
+  const open = places.filter((p) => !p.dayId && p.status !== "discarded");
+  const byPlace = new Map(places.map((p) => [p.placeId, p]));
+  const start = day.start_place_id ? byPlace.get(day.start_place_id) : null;
+  const end = day.end_place_id ? byPlace.get(day.end_place_id) : null;
+  const night = day.overnight_place_id
+    ? byPlace.get(day.overnight_place_id)
+    : null;
+  const ids = stops.map((s) => s.linkId);
+  const label = `Tag ${number}`;
+
+  return (
+    <li
+      className={`rounded-xl border bg-card p-4 ${isToday ? "border-l-4 border-l-signal" : ""}`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-xl">
+            {label}
+            {day.title && `: ${day.title}`}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {formatDay(day.date)}
+            {isToday && ", heute"}
+            {outsideTrip && ", außerhalb des Reisezeitraums"}
+          </p>
+        </div>
+        {canEdit && (
+          <FormDialog
+            title={`${label} bearbeiten`}
+            trigger="Bearbeiten"
+            triggerLabel={`${label} bearbeiten`}
+            triggerProps={{ variant: "ghost" }}
+            schema={daySchema}
+            submitLabel="Tag speichern"
+            onSubmit={async (input) => {
+              await updateDay(day, input);
+              reload();
+            }}
+          >
+            {(errors) => (
+              <>
+                <Field label="Überschrift" error={errors.title}>
+                  <Input name="title" defaultValue={day.title ?? ""} />
+                </Field>
+                {(
+                  [
+                    ["start_place_id", "Start"],
+                    ["end_place_id", "Ziel"],
+                    ["overnight_place_id", "Übernachtung"],
+                  ] as const
+                ).map(([name, text]) => (
+                  <Field key={name} label={text}>
+                    <Select name={name} defaultValue={day[name] ?? ""}>
+                      <option value="">Offen</option>
+                      {places.map((p) => (
+                        <option key={p.placeId} value={p.placeId}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                ))}
+                <Field label="Notizen für alle" error={errors.notes}>
+                  <Textarea name="notes" defaultValue={day.notes ?? ""} />
+                </Field>
+              </>
+            )}
+          </FormDialog>
+        )}
+      </div>
+
+      <ol aria-label={`Ablauf ${label}`} className="spine mt-4">
+        <Station label="Start" place={start} />
+        {stops.map((stop, index) => (
+          <li key={stop.linkId}>
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <Link href={`/orte/${stop.placeId}`} className="hover:underline">
+                {stop.name}
+              </Link>
+              {canEdit && (
+                <span className="flex">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`${stop.name} früher`}
+                    disabled={busy || index === 0}
+                    onClick={() =>
+                      run(() => setDayStops(day.id, moveItem(ids, index, -1)))
+                    }
+                  >
+                    <ArrowUp aria-hidden />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`${stop.name} später`}
+                    disabled={busy || index === stops.length - 1}
+                    onClick={() =>
+                      run(() => setDayStops(day.id, moveItem(ids, index, 1)))
+                    }
+                  >
+                    <ArrowDown aria-hidden />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`${stop.name} von ${label} nehmen`}
+                    disabled={busy}
+                    onClick={() => run(() => setDayStops(null, [stop.linkId]))}
+                  >
+                    <X aria-hidden />
+                  </Button>
+                </span>
+              )}
+            </div>
+          </li>
+        ))}
+        <Station label="Ziel" place={end} />
+        <Station label="Übernachtung" place={night} />
+      </ol>
+
+      {canEdit && open.length > 0 && (
+        <Select
+          aria-label={`Zwischenstopp zu ${label} hinzufügen`}
+          className="max-w-72"
+          value=""
+          disabled={busy}
+          onChange={(event) => {
+            const id = event.target.value;
+            run(() => setDayStops(day.id, [...ids, id]));
+          }}
+        >
+          <option value="">Zwischenstopp hinzufügen …</option>
+          {open.map((p) => (
+            <option key={p.linkId} value={p.linkId}>
+              {p.name}
+            </option>
+          ))}
+        </Select>
+      )}
+      {day.notes && (
+        <p className="mt-3 max-w-prose text-sm whitespace-pre-line">
+          {day.notes}
+        </p>
+      )}
+      {canEdit && (
+        <div className="mt-2 flex justify-end">
+          <ConfirmButton
+            trigger="Tag löschen"
+            triggerLabel={`${label} löschen`}
+            triggerProps={{ variant: "ghost" }}
+            title={`${label} löschen?`}
+            description="Die Orte bleiben in der Reise und lassen sich anderen Tagen zuordnen."
+            confirmLabel="Tag löschen"
+            onConfirm={async () => {
+              await deleteDay(day.id);
+              reload();
+            }}
+          />
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Station({
+  label,
+  place,
+}: {
+  label: string;
+  place: Stop | null | undefined;
+}) {
+  return (
+    <li data-end={!!place}>
+      <span className="text-muted-foreground">{label}: </span>
+      {place ? (
+        <Link href={`/orte/${place.placeId}`} className="hover:underline">
+          {place.name}
+        </Link>
+      ) : (
+        <span className="text-muted-foreground">offen</span>
+      )}
+    </li>
+  );
+}

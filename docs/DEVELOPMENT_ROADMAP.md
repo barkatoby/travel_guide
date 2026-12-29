@@ -4,7 +4,7 @@
 | ------- | ---------------------------------------------------- | --------- | -------------------------------------------------------------------------------- |
 | 0       | [Projektgrundlage](auftraege/Auftrag_0.md)           | umgesetzt | Struktur, Dokumente und Skills vorhanden sind und `npm run check` besteht        |
 | 1       | [Datenbank und Rechte](auftraege/Auftrag_1.md)       | umgesetzt | Migrationen laufen und RLS-Tests für jede Rolle und für Fremde bestehen          |
-| 2       | [Frontend](auftraege/Auftrag_2.md)                   | offen     | Reisen, Orte und Tagesplan mit echten Daten auf Handy und Desktop bedienbar sind |
+| 2       | [Frontend](auftraege/Auftrag_2.md)                   | teilweise | Reisen, Orte und Tagesplan mit echten Daten auf Handy und Desktop bedienbar sind |
 | 3       | [Karte](auftraege/Auftrag_3.md)                      | offen     | Orte und Routen auf der Karte erscheinen und filterbar sind                      |
 | 4       | [Offline](auftraege/Auftrag_4.md)                    | offen     | App, Daten und Karte nach Neustart im Flugmodus funktionieren                    |
 | 5       | [KI-Assistent](auftraege/Auftrag_5.md)               | offen     | Recherche mit Quellen läuft und keine Änderung ohne Bestätigung möglich ist      |
@@ -12,6 +12,8 @@
 | 7       | [Abnahme](auftraege/Auftrag_7.md)                    | offen     | alle P0- und P1-Kriterien getestet sind                                          |
 
 Auftrag 2 nennt Aktivitäten, Camping, Budget und Reisejournal bereits in der Navigation, ihre Funktionen kommen erst mit Auftrag 6. Vorschlag: Ein Menüpunkt erscheint, sobald sein Bereich funktioniert.
+
+Auftrag 2: Anmeldung, Übersicht, Reisen mit Rollen und Einladungen, Orte mit Filtern und Quellen sowie Tagesplanung sind umgesetzt und in Desktop- und iPhone-Maßen getestet. Aus Lastenheft 3.2 und 3.5 fehlen noch: Reise duplizieren, Titelbild, Regionen, Tage verschieben, Etappen teilen und zusammenführen und Ziehen mit der Maus (sortiert wird mit Pfeiltasten). Alternativrouten und geplante gegen tatsächliche Etappen kommen mit den Routen in Auftrag 3. Auf echtem iPhone-Safari ist noch nichts geprüft.
 
 Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
 
