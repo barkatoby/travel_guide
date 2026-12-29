@@ -27,21 +27,28 @@ Länsstyrelsen (je Schutzgebiet), sverigesnationalparker.se, naturkartan.se. Feu
 
 Die Länsstyrelse erlässt Regeln je Naturreservat und Nationalpark sowie Feuerverbote, Gemeinden erlassen örtliche Ordnungs- und Verkehrsvorschriften. Beispiel: Im [Nationalpark Tiveden](https://www.lansstyrelsen.se/orebro/besoksmal/naturreservat/tivedens-nationalpark.html) dürfen Wohnmobile von 0 bis 6 Uhr nicht auf den Parkplätzen stehen.
 
-## Strafen (SEK)
+## Strafen (in Euro)
+
+Umgerechnet mit dem [EZB-Kurs](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) vom 28.12.2026: 1 € = 11,2335 SEK. Bei jedem Auftrag neu umrechnen.
 
 Feste Bußgelder stehen im [Ordningsbotskatalog der Staatsanwaltschaft](https://www.aklagare.se/om-oss/dokument/ordningsbotskatalog/) (Anhänge 1A Verkehr, 4B Umwelt, 4C Ordnung), Stand der Abfrage 29.12.2026:
 
-| Verstoß                                      | SEK             |
-| -------------------------------------------- | --------------- |
-| Zu schnell, je nach Tempo und Überschreitung | 1.500 bis 4.000 |
-| Handy in der Hand am Steuer                  | 1.500           |
-| Ohne Gurt (Fahrer)                           | 1.500           |
-| Trotz örtlichem Fahrverbot gefahren          | 1.000           |
-| Privatweg trotz deutlichem Verbot befahren   | 500             |
-| Müll wegwerfen, leichter Fall                | 800             |
-| Verstoß gegen Hunderegel der Gemeinde        | 1.000           |
+| Verstoß                                      | Euro (ca.)    | SEK             |
+| -------------------------------------------- | ------------- | --------------- |
+| Zu schnell, je nach Tempo und Überschreitung | 134 bis 356 € | 1.500 bis 4.000 |
+| Handy in der Hand am Steuer                  | 134 €         | 1.500           |
+| Ohne Gurt (Fahrer)                           | 134 €         | 1.500           |
+| Trotz örtlichem Fahrverbot gefahren          | 89 €          | 1.000           |
+| Privatweg trotz deutlichem Verbot befahren   | 45 €          | 500             |
+| Müll wegwerfen, leichter Fall                | 71 €          | 800             |
+| Verstoß gegen Hunderegel der Gemeinde        | 89 €          | 1.000           |
 
 Bruch eines Feuerverbots: Geldstrafe ([Länsstyrelsen](https://www.lansstyrelsen.se/stockholm/natur-och-landsbygd/om-eldningsforbud.html)), Höhe nicht belegt. Verbotenes Geländefahren und Verstöße gegen Reservatsregeln: Höhe nicht belegt. Falschparken ahnden Gemeinden mit eigenen Gebühren.
+
+## Jahreszeit
+
+- Fjäll: Sommersaison etwa ab Mittsommer (in Jämtland etwas später) bis Mitte oder Ende September, am vollsten etwa 20. Juli bis 10. August. Die meisten STF-Hütten sind zwischen Sommer- und Wintersaison geschlossen ([Svenska Turistföreningen](https://www.svenskaturistforeningen.se/om-stf/stf-medlemsservice/faq/vilka-arstider-kan-jag-vandra-eller-skida-i-fjallen/)).
+- Schotter- und Privatwege im Frühjahr (Tauwetter) und Winter je Weg auf Sperren prüfen.
 
 ## Gepflogenheiten
 

@@ -27,19 +27,26 @@ Fahren abseits von Straßen ist nach dem Motorferdselloven grundsätzlich verbot
 
 Gemeinden und Statsforvalter erlassen eigene Verbote, zum Beispiel die [Friluftsforskrift für die Lofoten](https://lovdata.no/dokument/LF/forskrift/2021-06-22-2418) oder ein Übernachtungsverbot für Wohnmobile auf einem [Parkplatz in Dovre](https://lovdata.no/dokument/LF/forskrift/2020-06-15-1439). lovdata.no verweigert den automatischen Abruf: auf Seiten der Gemeinde oder des Parks prüfen und den Link zum Selbstlesen nennen.
 
-## Strafen (NOK)
+## Strafen (in Euro)
+
+Umgerechnet mit dem [EZB-Kurs](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) vom 28.12.2026: 1 € = 10,6288 NOK. Bei jedem Auftrag neu umrechnen.
 
 Verstöße gegen Jedermannsrecht, Feuerverbot und Motorferdselloven können mit Geldbuße geahndet werden. Feste Sätze dafür sind hier nicht belegt: "Höhe nicht belegt" schreiben. Für das neue Motorferdselloven sieht die [Ausschussempfehlung](https://www.stortinget.no/no/Saker-og-publikasjoner/Publikasjoner/Innstillinger/Stortinget/2025-2026/inns-202526-436l/?all=true) Geldbuße oder Haft vor.
 
 Verkehr, vereinfachtes Bußgeld, Werte aus dem [Anhörungsentwurf für 2026](https://www.regjeringen.no/contentassets/b8354504a8c6490bb4450ec860ae7298/forslag-til-endring-i-forskrift-om-forenklet-forelegg-i-vegtrafikksaker-oppjustering-av-botesatser-2026.pdf), ob so beschlossen ist nicht geprüft:
 
-| Verstoß                                      | NOK              |
-| -------------------------------------------- | ---------------- |
-| Zu schnell, je nach Tempo und Überschreitung | 1.250 bis 16.700 |
-| Verbotsschild "Einfahrt verboten"            | 8.650            |
-| Halten an gelber oder weißer Sperrlinie      | 6.550            |
+| Verstoß                                      | Euro (ca.)      | NOK              |
+| -------------------------------------------- | --------------- | ---------------- |
+| Zu schnell, je nach Tempo und Überschreitung | 118 bis 1.571 € | 1.250 bis 16.700 |
+| Verbotsschild "Einfahrt verboten"            | 814 €           | 8.650            |
+| Halten an gelber oder weißer Sperrlinie      | 616 €           | 6.550            |
 
 Für 2027 liegt ein [neuer Entwurf](https://www.regjeringen.no/no/dokumenter/horing-forslag-til-endring-i-forskrift-om-forenklet-forelegg-i-vegtrafikk-saker-oppjustering-av-botesatser-lavere-botesatser-for-mindrearige-mv/id3195829/) vor (Anhörung bis 15.01.2027, etwa 2,2 % mehr).
+
+## Jahreszeit
+
+- Hochgebirge: Wandersaison etwa Ende Juni bis Mitte September. Von Mai bis Juni wird wegen Schneeschmelze und hoher Flüsse dringend abgeraten. Bewirtschaftete Hütten öffnen Ende Juni oder Anfang Juli, viele Hütten sind zur Kalbungszeit der Rentiere im Frühjahr geschlossen. Tiefere Lagen länger ([DNT](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/Summer_trekking_season/)).
+- Passstraßen können im Winter gesperrt sein oder nur im Konvoi befahrbar. Aktuellen Stand bei [Statens vegvesen](https://www.vegvesen.no/trafikkinformasjon/vei-og-skilt/drift-og-vedlikehold-av-vei/fjelloverganger/) prüfen.
 
 ## Gepflogenheiten
 
