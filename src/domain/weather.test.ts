@@ -22,8 +22,8 @@ const day = (date: string) => ({
   maxC: 2,
   precipitationMm: 0,
   uvIndex: 1,
-  gustsKmh: 3,
-  windKmh: 2,
+  gustsMs: 3,
+  windMs: 2,
 });
 
 describe("weatherStations", () => {

@@ -30,7 +30,8 @@ export async function getForecast(
   { refresh = false } = {},
 ): Promise<Forecast> {
   const db = await localDb();
-  const key = `weather:${cacheKey}`;
+  // Die Nummer steigt, wenn sich Einheiten oder Felder der Werte ändern.
+  const key = `weather2:${cacheKey}`;
   const places = JSON.stringify(points.map(roundPosition));
   const saved = (await db.meta.get(key))?.value as Stored | undefined;
   const usable = saved?.places === places ? saved : undefined;

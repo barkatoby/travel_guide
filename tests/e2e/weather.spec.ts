@@ -48,7 +48,7 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
   await expect(weather).toContainText("Hafen");
   await expect(weather).toContainText("nicht am Reisetag");
   await expect(weather).toContainText("4 bis 12 °C");
-  await expect(weather).toContainText("Böen 41 km/h");
+  await expect(weather).toContainText("Böen 11 m/s");
   await expect(
     weather.getByRole("link", { name: "Open-Meteo.com" }),
   ).toBeVisible();

@@ -8,8 +8,8 @@ const daily = {
   temperature_2m_max: [11.6],
   precipitation_sum: [2.5],
   uv_index_max: [null],
-  wind_gusts_10m_max: [40],
-  wind_speed_10m_max: [18],
+  wind_gusts_10m_max: [11],
+  wind_speed_10m_max: [5],
 };
 
 describe("Open-Meteo", () => {
@@ -23,6 +23,7 @@ describe("Open-Meteo", () => {
     expect(url.searchParams.get("latitude")).toBe("47.12,-33.5");
     expect(url.searchParams.get("longitude")).toBe("8.99,-70");
     expect(url.searchParams.get("timezone")).toBe("auto");
+    expect(url.searchParams.get("wind_speed_unit")).toBe("ms");
   });
 
   it("liest einen Ort und eine Liste von Orten", () => {

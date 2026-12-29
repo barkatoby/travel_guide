@@ -50,8 +50,8 @@ function forecast(url: string) {
     temperature_2m_max: fill(12),
     precipitation_sum: fill(3.5),
     uv_index_max: fill(2),
-    wind_gusts_10m_max: fill(41),
-    wind_speed_10m_max: fill(17),
+    wind_gusts_10m_max: fill(11),
+    wind_speed_10m_max: fill(5),
   };
   const list = Array.from({ length: count }, () => ({ daily }));
   return count === 1 ? list[0] : list;

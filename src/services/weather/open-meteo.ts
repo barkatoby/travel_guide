@@ -21,8 +21,8 @@ const DAILY = {
   maxC: "temperature_2m_max",
   precipitationMm: "precipitation_sum",
   uvIndex: "uv_index_max",
-  gustsKmh: "wind_gusts_10m_max",
-  windKmh: "wind_speed_10m_max",
+  gustsMs: "wind_gusts_10m_max",
+  windMs: "wind_speed_10m_max",
 } as const;
 
 const values = z.array(z.number().nullable());
@@ -52,6 +52,7 @@ export function forecastUrl(points: Coordinates[]): string {
     longitude: rounded.map((p) => p.lng).join(","),
     daily: Object.values(DAILY).join(","),
     timezone: "auto",
+    wind_speed_unit: "ms",
     forecast_days: String(FORECAST_DAYS),
   });
   return `${ENDPOINT}?${params}`;
@@ -70,8 +71,8 @@ export function parseForecast(body: unknown): DayWeather[][] {
         maxC: daily.temperature_2m_max[i] ?? null,
         precipitationMm: daily.precipitation_sum[i] ?? null,
         uvIndex: daily.uv_index_max[i] ?? null,
-        gustsKmh: daily.wind_gusts_10m_max[i] ?? null,
-        windKmh: daily.wind_speed_10m_max[i] ?? null,
+        gustsMs: daily.wind_gusts_10m_max[i] ?? null,
+        windMs: daily.wind_speed_10m_max[i] ?? null,
       })),
     );
 }

@@ -11,8 +11,8 @@ export interface DayWeather {
   maxC: number | null;
   precipitationMm: number | null;
   uvIndex: number | null;
-  gustsKmh: number | null;
-  windKmh: number | null;
+  gustsMs: number | null;
+  windMs: number | null;
 }
 
 const CONDITIONS: [codes: number[], text: string][] = [

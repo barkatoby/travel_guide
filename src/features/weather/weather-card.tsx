@@ -64,7 +64,7 @@ function Values({ day }: { day: DayWeather }) {
       </p>
       <p className="text-sm text-muted-foreground">
         Niederschlag {rain} mm · UV {round(day.uvIndex)} · Wind{" "}
-        {round(day.windKmh)} km/h · Böen {round(day.gustsKmh)} km/h
+        {round(day.windMs)} m/s · Böen {round(day.gustsMs)} m/s
       </p>
     </>
   );
