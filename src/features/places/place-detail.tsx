@@ -11,6 +11,7 @@ import {
   Loading,
   PageHeader,
 } from "@/components/states";
+import { NavigationLinks } from "@/components/navigation-links";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { personalSchema, placeSchema, sourceSchema } from "@/domain/forms";
@@ -137,22 +138,14 @@ export function PlaceDetail({ placeId }: { placeId: string }) {
           ))}
         </dl>
         {data.coordinates && (
-          <p>
-            <a
-              href={`geo:${data.coordinates.lat},${data.coordinates.lng}`}
-              className="hidden underline [@media(pointer:coarse)]:inline"
-            >
-              In Karten-App öffnen
-            </a>
-            <a
-              href={`https://www.openstreetmap.org/?mlat=${data.coordinates.lat}&mlon=${data.coordinates.lng}#map=15/${data.coordinates.lat}/${data.coordinates.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-0 underline [@media(pointer:coarse)]:ml-4"
-            >
-              Auf OpenStreetMap ansehen
-            </a>
-          </p>
+          <>
+            <p>
+              <Link href={`/karte?ort=${data.id}`} className="underline">
+                Auf der Karte zeigen
+              </Link>
+            </p>
+            <NavigationLinks to={data.coordinates} />
+          </>
         )}
       </section>
       <TripLinks place={data} reload={place.reload} />

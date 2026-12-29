@@ -64,7 +64,7 @@ Die Oberfläche prüft Rollen nur zur Bedienung. Ein Menüpunkt erscheint, sobal
 
 ## Karte
 
-Ein Adapter in `src/services/maps` liefert Stil, Quellen und Lizenzhinweise. Die Karte selbst kennt den Anbieter nicht. Online und offline wird dasselbe Format (PMTiles) verwendet ([ADR 0005](adr/0005-offline-karten.md)).
+Ein Adapter in `src/services/maps` liefert Stil, Quellen und Lizenzhinweise. Die Karte selbst kennt den Anbieter nicht. Online kommt der Stil von OpenFreeMap ([ADR 0007](adr/0007-online-karte.md), [Karten](KARTEN.md)), offline ein PMTiles-Paket ([ADR 0005](adr/0005-offline-karten.md)).
 
 ## KI-Assistent
 

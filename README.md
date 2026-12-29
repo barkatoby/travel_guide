@@ -2,7 +2,7 @@
 
 Private, offlinefähige Web-App zum Planen, Organisieren und Dokumentieren von Reisen, mit KI-gestützter Recherche. Mehrere Personen können gemeinsam an einer Reise arbeiten.
 
-**Stand:** Datenbank mit Rechten, Anmeldung, Reisen mit Rollen und Einladungen, Orte und Tagesplanung sind umgesetzt. Karte, Offline-Betrieb, KI-Assistent und die erweiterten Reisefunktionen folgen. Der Fortschritt steht in der [Roadmap](docs/DEVELOPMENT_ROADMAP.md).
+**Stand:** Datenbank mit Rechten, Anmeldung, Reisen mit Rollen und Einladungen, Orte und Tagesplanung sind umgesetzt. Die Karte zeigt Orte und Tagesetappen. Offline-Betrieb, KI-Assistent und die erweiterten Reisefunktionen folgen. Der Fortschritt steht in der [Roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 ## Installation und Start
 

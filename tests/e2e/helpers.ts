@@ -16,18 +16,49 @@ function localSupabase() {
   if (!url.startsWith("http://127.0.0.1")) {
     throw new Error("Die Tests laufen nur gegen die lokale Datenbank.");
   }
-  return createClient(url, read("SECRET_KEY"), {
-    auth: { persistSession: false },
-  });
+  const client = (key: string) =>
+    createClient(url, key, { auth: { persistSession: false } });
+  return { admin: client(read("SECRET_KEY")), url, client, read };
 }
 
-let admin: ReturnType<typeof localSupabase> | undefined;
+let local: ReturnType<typeof localSupabase> | undefined;
+const supabase = () => (local ??= localSupabase());
+
+/** Datenbankzugriff mit den Rechten eines Testkontos, um Daten vorzubereiten. */
+export async function clientFor(email: string) {
+  const { client, read } = supabase();
+  const session = client(read("PUBLISHABLE_KEY"));
+  const { error } = await session.auth.signInWithPassword({
+    email,
+    password: PASSWORD,
+  });
+  if (error) throw error;
+  return session;
+}
+
+/** Leerer Kartenstil: Die Tests hängen nicht vom Kartenanbieter ab. */
+export async function useBlankMap(page: Page) {
+  await page.route("https://tiles.openfreemap.org/**", (route) =>
+    route.fulfill({
+      json: {
+        version: 8,
+        sources: {},
+        layers: [
+          {
+            id: "background",
+            type: "background",
+            paint: { "background-color": "#dde5e3" },
+          },
+        ],
+      },
+    }),
+  );
+}
 
 /** Legt ein bestätigtes, erfundenes Konto an. */
 export async function createAccount(name: string): Promise<string> {
-  admin ??= localSupabase();
   const email = `${name.toLowerCase()}-${crypto.randomUUID()}@example.com`;
-  const { error } = await admin.auth.admin.createUser({
+  const { error } = await supabase().admin.auth.admin.createUser({
     email,
     password: PASSWORD,
     email_confirm: true,
