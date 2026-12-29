@@ -238,6 +238,6 @@ test("Fremde sehen nichts, Eingaben werden geprüft", async ({ page }) => {
   await page.keyboard.press("Escape");
 
   await page.getByRole("link", { name: "Einstellungen" }).click();
-  await page.getByRole("button", { name: "Abmelden" }).click();
+  await page.getByRole("button", { name: "Abmelden", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
 });

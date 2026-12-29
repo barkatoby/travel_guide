@@ -47,6 +47,29 @@ export const photosOfEntry = async (entryId: string) =>
 export const photosOfPlace = async (placeId: string) =>
   (await photos()).filter((m) => m.place_id === placeId);
 
+/** Wie viele Fotos einer Reise es gibt und welche noch nicht hier liegen. */
+export async function tripPhotos(tripId: string) {
+  const db = await localDb();
+  const all = (await photos()).filter((m) => m.trip_id === tripId);
+  const stored = await db.files.bulkGet(all.map((m) => m.id));
+  return { total: all.length, missing: all.filter((_, i) => !stored[i]?.blob) };
+}
+
+/** Lädt die Fotos einer Reise auf das Gerät (Lastenheft 5.2). */
+export async function keepPhotosOffline(tripId: string) {
+  let failed = 0;
+  for (const photo of (await tripPhotos(tripId)).missing) {
+    if (!(await photoBlob(photo))) failed++;
+  }
+  if (failed) {
+    throw new Error(
+      failed === 1
+        ? "1 Foto ließ sich nicht laden."
+        : `${failed} Fotos ließen sich nicht laden.`,
+    );
+  }
+}
+
 export const photoByPath = async (path: string) =>
   (await photos()).find((m) => m.storage_path === path) ?? null;
 

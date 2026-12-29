@@ -64,7 +64,10 @@ export function Settings() {
       </section>
       <section className="flex max-w-sm flex-col gap-3">
         <h2>Passwort</h2>
-        <NewPasswordForm onDone={() => setSaved("Passwort geändert.")} />
+        <NewPasswordForm
+          email={user.email}
+          onDone={() => setSaved("Passwort geändert.")}
+        />
       </section>
       <VehiclesSection />
       <OfflineMapsSection />
@@ -80,13 +83,25 @@ export function Settings() {
             title="Trotz offener Änderungen abmelden?"
             description={`${open} Änderungen oder Fotos sind noch nicht übertragen. Beim Abmelden werden die Daten auf diesem Gerät gelöscht, diese Änderungen gehen verloren.`}
             confirmLabel="Abmelden und verwerfen"
-            onConfirm={leave}
+            onConfirm={() => leave()}
           />
         ) : (
-          <Button variant="outline" onClick={leave}>
+          <Button variant="outline" onClick={() => leave()}>
             Abmelden
           </Button>
         )}
+        <ConfirmButton
+          trigger="Auf allen Geräten abmelden"
+          triggerProps={{ variant: "ghost" }}
+          title="Alle Sitzungen beenden?"
+          description={`Andere Geräte werden spätestens nach einer Stunde abgemeldet.${
+            open > 0
+              ? ` ${open} noch nicht übertragene Änderungen auf diesem Gerät gehen verloren.`
+              : ""
+          }`}
+          confirmLabel="Überall abmelden"
+          onConfirm={() => leave("global")}
+        />
         <p className="text-sm text-muted-foreground">
           Beim Abmelden werden die Reisedaten von diesem Gerät gelöscht.
         </p>
@@ -95,31 +110,63 @@ export function Settings() {
   );
 }
 
-async function leave() {
+async function leave(scope: "local" | "global" = "local") {
+  // Vor dem Löschen prüfen: Ohne Netz lässt sich nichts anderes abmelden.
+  if (scope === "global" && !navigator.onLine) {
+    throw new Error("Dafür brauchst du eine Verbindung.");
+  }
   await cancelDownload();
   clearDismissals();
   // Die Karten bleiben auf dem Gerät, ihre Namen nicht.
   await offlineStore().clearNames();
   await deleteLocalData();
-  await signOut();
+  await signOut(scope);
 }
 
-export function NewPasswordForm({ onDone }: { onDone: () => void }) {
+/** Mit `email` wird das aktuelle Passwort verlangt. */
+export function NewPasswordForm({
+  email,
+  onDone,
+}: {
+  email?: string;
+  onDone: () => void;
+}) {
   return (
     <Form
       schema={z.object({
+        current: email
+          ? z.string().min(1, "Bitte das aktuelle Passwort eingeben.")
+          : z.string().optional(),
         password: z.string().min(8, "Mindestens 8 Zeichen.").max(72),
       })}
       submitLabel="Passwort speichern"
-      onSubmit={async ({ password }) => {
-        await updatePassword(password);
+      onSubmit={async ({ current, password }) => {
+        await updatePassword(
+          password,
+          email ? { email, password: current! } : undefined,
+        );
         onDone();
       }}
     >
       {(errors) => (
-        <Field label="Neues Passwort" error={errors.password}>
-          <Input name="password" type="password" autoComplete="new-password" />
-        </Field>
+        <>
+          {email && (
+            <Field label="Aktuelles Passwort" error={errors.current}>
+              <Input
+                name="current"
+                type="password"
+                autoComplete="current-password"
+              />
+            </Field>
+          )}
+          <Field label="Neues Passwort" error={errors.password}>
+            <Input
+              name="password"
+              type="password"
+              autoComplete="new-password"
+            />
+          </Field>
+        </>
       )}
     </Form>
   );

@@ -8,6 +8,7 @@ import { datesBetween } from "@/domain/trips";
 import { useUser } from "@/features/auth/session";
 import { useQuery } from "@/lib/use-query";
 import { getItinerary } from "@/services/data/itinerary";
+import { keepPhotosOffline, tripPhotos } from "@/services/data/media";
 import { listPlaces } from "@/services/data/places";
 import { listTrips } from "@/services/data/trips";
 import type { Operation } from "@/services/local-db/db";
@@ -63,6 +64,7 @@ async function diagnosis(userId: string) {
         name: trip.name,
         days: plan.days.length,
         places: own.length,
+        photos: await tripPhotos(trip.id),
         missing: [
           expected > plan.days.length &&
             `${expected - plan.days.length} Reisetage noch nicht angelegt`,
@@ -155,6 +157,24 @@ export function SyncScreen() {
                       {trip.missing.length > 0 &&
                         `. Es fehlen: ${trip.missing.join(", ")}`}
                     </span>
+                    {trip.photos.total > 0 && (
+                      <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                        {trip.photos.total - trip.photos.missing.length} von{" "}
+                        {trip.photos.total} Fotos auf diesem Gerät
+                        {trip.photos.missing.length > 0 && (
+                          <Button
+                            variant="outline"
+                            disabled={!online}
+                            aria-label={`Fotos offline speichern, ${trip.name}`}
+                            onClick={() =>
+                              run(() => keepPhotosOffline(trip.id))
+                            }
+                          >
+                            Fotos offline speichern
+                          </Button>
+                        )}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

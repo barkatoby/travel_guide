@@ -12,6 +12,7 @@ import { loadCoverage, type TripCoverage } from "./coverage";
 import { DownloadCard } from "./download-card";
 import { deleteMap, formatSize } from "./manager";
 import type { Request } from "./requests";
+import { testOffline, type Check } from "./self-test";
 
 async function load(userId: string) {
   const store = offlineStore();
@@ -42,6 +43,7 @@ export function OfflineMapsSection() {
   const user = useUser();
   const data = useQuery(`offline-maps:${user.id}`, () => load(user.id));
   const [request, setRequest] = useState<Request | null>(null);
+  const [checks, setChecks] = useState<Check[] | null>(null);
 
   return (
     <section className="flex max-w-xl flex-col items-start gap-3">
@@ -97,6 +99,26 @@ export function OfflineMapsSection() {
           <p className="text-sm text-muted-foreground">
             Belegt: {formatSize(data.data.total)}
           </p>
+          <Button
+            variant="outline"
+            onClick={async () => setChecks(await testOffline())}
+          >
+            Offline-Funktion prüfen
+          </Button>
+          {checks && (
+            <ul aria-label="Ergebnis der Prüfung" className="w-full text-sm">
+              {checks.map((check) => (
+                <li key={check.label} className="py-1">
+                  {check.ok ? "✓" : "✗"} {check.label}
+                  {!check.ok && (
+                    <span className="block text-muted-foreground">
+                      {check.hint}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           {request ? (
             <DownloadCard
               key={JSON.stringify(request)}
