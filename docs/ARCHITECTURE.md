@@ -43,7 +43,7 @@ ESLint bricht ab, wenn `domain`, `services`, `features`, `components` oder `lib`
 
 ## Datenzugriff
 
-Features lesen und schreiben ausschließlich über Repositories in `src/services/data`. Bis Auftrag 3 sprechen diese direkt mit Supabase. Mit Auftrag 4 lesen sie aus Dexie, und die Synchronisation gleicht mit dem Server ab. Die Features ändern sich dabei nicht. Daraus folgt: Ansichten mit Reisedaten sind Client Components, denn auf dem Server gerenderte Seiten sind ohne Verbindung nicht verfügbar ([ADR 0004](adr/0004-offline-und-synchronisation.md)).
+Features lesen und schreiben ausschließlich über Repositories in `src/services/data`. Sie lesen aus Dexie, und die Synchronisation gleicht mit dem Server ab ([Offline-Betrieb](OFFLINE.md)). Nur Vorgänge, die der Server allein ausführen kann, gehen direkt an Supabase. Daraus folgt: Ansichten mit Reisedaten sind Client Components, denn auf dem Server gerenderte Seiten sind ohne Verbindung nicht verfügbar ([ADR 0004](adr/0004-offline-und-synchronisation.md)).
 
 Next.js speichert mit `cacheComponents` nur, was ausdrücklich mit `use cache` markiert ist. Nutzerbezogene Daten bekommen diese Markierung nicht.
 

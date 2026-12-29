@@ -6,11 +6,32 @@ export interface SessionUser {
   email: string;
 }
 
+const REMEMBERED = "last-user";
+
+/**
+ * Wer zuletzt angemeldet war, solange supabase-js dessen Sitzung noch hält.
+ * So öffnet die App ihre Daten auch offline mit abgelaufenem Token.
+ */
+export function rememberedUser(): SessionUser | null {
+  const stored = Object.keys(localStorage).some((key) =>
+    /^sb-.+-auth-token$/.test(key),
+  );
+  const value = stored ? localStorage.getItem(REMEMBERED) : null;
+  return value ? (JSON.parse(value) as SessionUser) : null;
+}
+
 export function onSessionChange(listener: (user: SessionUser | null) => void) {
-  const { data } = supabase().auth.onAuthStateChange((_event, session) => {
-    listener(
-      session ? { id: session.user.id, email: session.user.email ?? "" } : null,
-    );
+  const { data } = supabase().auth.onAuthStateChange((event, session) => {
+    if (session) {
+      const user = { id: session.user.id, email: session.user.email ?? "" };
+      localStorage.setItem(REMEMBERED, JSON.stringify(user));
+      listener(user);
+    } else if (event === "SIGNED_OUT") {
+      localStorage.removeItem(REMEMBERED);
+      listener(null);
+    } else {
+      listener(rememberedUser());
+    }
   });
   return () => data.subscription.unsubscribe();
 }
@@ -42,7 +63,8 @@ export async function signUp(
 }
 
 export async function signOut() {
-  const { error } = await supabase().auth.signOut();
+  // Nur dieses Gerät abmelden, das geht auch ohne Verbindung.
+  const { error } = await supabase().auth.signOut({ scope: "local" });
   if (error) throw toDataError(error);
 }
 

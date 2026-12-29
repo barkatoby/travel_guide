@@ -6,9 +6,9 @@
 | 1       | [Datenbank und Rechte](auftraege/Auftrag_1.md)       | umgesetzt | Migrationen laufen und RLS-Tests für jede Rolle und für Fremde bestehen          |
 | 2       | [Frontend](auftraege/Auftrag_2.md)                   | teilweise | Reisen, Orte und Tagesplan mit echten Daten auf Handy und Desktop bedienbar sind |
 | 3       | [Karte](auftraege/Auftrag_3.md)                      | teilweise | Orte und Routen auf der Karte erscheinen und filterbar sind                      |
-| 4       | [Offline](auftraege/Auftrag_4.md)                    | offen     | App, Daten und Karte nach Neustart im Flugmodus funktionieren                    |
+| 4       | [Offline](auftraege/Auftrag_4.md)                    | begonnen  | App, Daten und Karte nach Neustart im Flugmodus funktionieren                    |
 | 5       | [KI-Assistent](auftraege/Auftrag_5.md)               | offen     | Recherche mit Quellen läuft und keine Änderung ohne Bestätigung möglich ist      |
-| 6       | [Erweiterte Reisefunktionen](auftraege/Auftrag_6.md) | offen     | jedes Modul Rollen beachtet, getestet ist und offline geht, wo es sinnvoll ist   |
+| 6       | [Erweiterte Reisefunktionen](auftraege/Auftrag_6.md) | begonnen  | jedes Modul Rollen beachtet, getestet ist und offline geht, wo es sinnvoll ist   |
 | 7       | [Abnahme](auftraege/Auftrag_7.md)                    | offen     | alle P0- und P1-Kriterien getestet sind                                          |
 
 Auftrag 2 nennt Aktivitäten, Camping, Budget und Reisejournal bereits in der Navigation, ihre Funktionen kommen erst mit Auftrag 6. Vorschlag: Ein Menüpunkt erscheint, sobald sein Bereich funktioniert.
@@ -16,6 +16,10 @@ Auftrag 2 nennt Aktivitäten, Camping, Budget und Reisejournal bereits in der Na
 Auftrag 2: Anmeldung, Übersicht, Reisen mit Rollen und Einladungen, Orte mit Filtern und Quellen sowie Tagesplanung sind umgesetzt und in Desktop- und iPhone-Maßen getestet. Aus Lastenheft 3.2 und 3.5 fehlen noch: Reise duplizieren, Titelbild, Regionen, Tage verschieben, Etappen teilen und zusammenführen und Ziehen mit der Maus (sortiert wird mit Pfeiltasten). Alternativrouten und geplante gegen tatsächliche Etappen kommen mit den Routen in Auftrag 3. Auf echtem iPhone-Safari ist noch nichts geprüft.
 
 Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort, Umkreissuche, Luftlinien je Reisetag und Navigation in externe Apps ist umgesetzt ([Karten](KARTEN.md)). Es fehlen Straßenrouten und eine Adresssuche, weil dafür Dienste gewählt werden müssen.
+
+Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Es fehlen die Kartenpakete (Speicherort und Datenquelle offen) und ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
+
+Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Es fehlen Fotos (braucht Dateispeicher) und Wetter (Dienst offen). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
 
 Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
 

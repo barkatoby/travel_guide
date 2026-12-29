@@ -27,3 +27,11 @@ export const formatMoney = (amount: number, currency: string) =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency }).format(
     amount,
   );
+
+const dateTime = new Intl.DateTimeFormat("de-DE", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+/** In der Zeitzone des Geräts. */
+export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
+export const formatNumber = (value: number) => value.toLocaleString("de-DE");

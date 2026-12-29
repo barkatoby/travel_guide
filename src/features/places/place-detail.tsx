@@ -38,6 +38,7 @@ import {
   type Place,
 } from "@/services/data/places";
 import { PlaceFields } from "./place-fields";
+import { Stay } from "./stay";
 
 export function PlaceDetail({ placeId }: { placeId: string }) {
   const user = useUser();
@@ -148,6 +149,14 @@ export function PlaceDetail({ placeId }: { placeId: string }) {
           </>
         )}
       </section>
+      <Stay
+        key={`stay-${data.id}`}
+        placeId={data.id}
+        editable={editable}
+        suggested={["Camping", "Unterkunft"].some((word) =>
+          data.categoryLabel?.includes(word),
+        )}
+      />
       <TripLinks place={data} reload={place.reload} />
       <Personal key={data.id} place={data} reload={place.reload} />
       <Sources placeId={data.id} editable={editable} />

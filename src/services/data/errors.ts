@@ -7,6 +7,9 @@ const MESSAGES: Record<string, string> = {
   invitation_invalid:
     "Diese Einladung ist abgelaufen, widerrufen, schon benutzt oder für eine andere E-Mail-Adresse.",
   place_not_in_trip: "Der Ort gehört nicht zu dieser Reise.",
+  "row-level security": "Dafür fehlt dir die Berechtigung.",
+  "permission denied": "Dafür fehlt dir die Berechtigung.",
+  "duplicate key": "Diesen Eintrag gibt es schon.",
   "Invalid login credentials": "E-Mail-Adresse oder Passwort stimmt nicht.",
   "Email not confirmed":
     "Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.",

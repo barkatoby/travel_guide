@@ -28,4 +28,4 @@ Der Kartenanbieter erfährt beim Laden die IP-Adresse des Geräts und den betrac
 
 ## Tests
 
-Die Browsertests ersetzen den Kartenstil durch eine leere Fläche. Sie prüfen die eigenen Ebenen, nicht das Kartenbild des Anbieters.
+Die Browsertests ersetzen den Kartenstil durch eine leere Fläche. Sie prüfen die eigenen Ebenen, nicht das Kartenbild des Anbieters. Das echte Kartenbild wurde am 29.12.2026 einmal von Hand in Chromium geprüft.

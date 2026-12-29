@@ -2,65 +2,78 @@ import type { PersonalInput, PlaceInput, SourceInput } from "@/domain/forms";
 import {
   coordinatesToEwkt,
   pointToCoordinates,
+  type Coordinates,
   type PlanningStatus,
 } from "@/domain/places";
 import type { TripRole } from "@/domain/trip-permissions";
-import { supabase } from "../supabase/client";
-import type { Database } from "../supabase/database.types";
-import { expectChanged, unwrap } from "./errors";
+import type { LocalDb, Row, SyncedTable } from "../local-db/db";
+import { localDb, save } from "../sync/session";
+import type { Change } from "../sync/engine";
 
-type PlaceRow = Database["public"]["Tables"]["places"]["Row"];
-
-const SELECT =
-  "*, place_categories(label), place_user_data(*), trip_places(id, trip_id, planning_status, deleted_at, trips(name, deleted_at))" as const;
-
-async function ownRoles(userId: string) {
-  const rows = unwrap(
-    await supabase()
-      .from("trip_members")
-      .select("trip_id, role")
-      .eq("user_id", userId),
-  );
-  return new Map<string, TripRole>(rows.map((r) => [r.trip_id, r.role]));
+export interface Category {
+  id: string;
+  key: string;
+  label: string;
 }
 
-async function query(userId: string, placeId?: string) {
-  let request = supabase()
-    .from("places")
-    .select(SELECT)
-    .is("deleted_at", null)
-    .order("name");
-  if (placeId) request = request.eq("id", placeId);
-  const [rows, roles] = await Promise.all([
-    request.then(unwrap),
-    ownRoles(userId),
-  ]);
-  return rows.map(({ trip_places, place_user_data, location, ...place }) => {
-    const links = trip_places.filter((link) => !link.deleted_at);
-    const contact = (place.contact ?? {}) as {
-      website?: string;
-      phone?: string;
-    };
-    return {
-      ...(place as unknown as PlaceRow),
-      categoryLabel: place.place_categories?.label ?? null,
-      coordinates: pointToCoordinates(location),
-      website: contact.website ?? "",
-      phone: contact.phone ?? "",
-      // RLS liefert ohnehin nur die eigenen persönlichen Daten.
-      personal: place_user_data.find((d) => d.user_id === userId) ?? null,
-      linkRoles: links.map((link) => roles.get(link.trip_id) ?? null),
-      trips: links
-        .filter((link) => link.trips && !link.trips.deleted_at)
-        .map((link) => ({
-          linkId: link.id,
-          tripId: link.trip_id,
-          name: link.trips!.name,
-          planningStatus: link.planning_status,
-          role: roles.get(link.trip_id) ?? null,
-        })),
-    };
-  });
+async function all<T extends SyncedTable>(db: LocalDb, table: T) {
+  const rows = (await db.rows(table).toArray()) as unknown as Row<T>[];
+  return rows.filter((row) => !(row as { deleted_at?: string }).deleted_at);
+}
+
+export async function listCategories(): Promise<Category[]> {
+  const db = await localDb();
+  return ((await db.meta.get("categories"))?.value as Category[]) ?? [];
+}
+
+async function query(userId: string) {
+  const db = await localDb();
+  const [places, links, trips, members, personal, categories] =
+    await Promise.all([
+      all(db, "places"),
+      all(db, "trip_places"),
+      all(db, "trips"),
+      all(db, "trip_members"),
+      all(db, "place_user_data"),
+      listCategories(),
+    ]);
+  const roles = new Map<string, TripRole>(
+    members.filter((m) => m.user_id === userId).map((m) => [m.trip_id, m.role]),
+  );
+  const tripNames = new Map(trips.map((t) => [t.id, t.name]));
+  const labels = new Map(categories.map((c) => [c.id, c.label]));
+  const own = new Map(
+    personal.filter((d) => d.user_id === userId).map((d) => [d.place_id, d]),
+  );
+  const linksByPlace = Map.groupBy(links, (link) => link.place_id);
+
+  return places
+    .map(({ location, ...place }) => {
+      const placeLinks = linksByPlace.get(place.id) ?? [];
+      const contact = (place.contact ?? {}) as {
+        website?: string;
+        phone?: string;
+      };
+      return {
+        ...place,
+        categoryLabel: labels.get(place.category_id ?? "") ?? null,
+        coordinates: pointToCoordinates(location),
+        website: contact.website ?? "",
+        phone: contact.phone ?? "",
+        personal: own.get(place.id) ?? null,
+        linkRoles: placeLinks.map((link) => roles.get(link.trip_id) ?? null),
+        trips: placeLinks
+          .filter((link) => tripNames.has(link.trip_id))
+          .map((link) => ({
+            linkId: link.id,
+            tripId: link.trip_id,
+            name: tripNames.get(link.trip_id)!,
+            planningStatus: link.planning_status,
+            role: roles.get(link.trip_id) ?? null,
+          })),
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
 export type Place = Awaited<ReturnType<typeof query>>[number];
@@ -71,113 +84,127 @@ export async function getPlace(
   userId: string,
   placeId: string,
 ): Promise<Place | null> {
-  return (await query(userId, placeId))[0] ?? null;
+  return (await query(userId)).find((p) => p.id === placeId) ?? null;
 }
 
-export async function listCategories() {
-  return unwrap(
-    await supabase()
-      .from("place_categories")
-      .select("id, key, label")
-      .order("label"),
-  );
-}
+const geoJson = (c: Coordinates | null) =>
+  c && { type: "Point", coordinates: [c.lng, c.lat] };
 
-function toRow(input: PlaceInput, verifiedAt: string | null) {
+function toChange(
+  id: string,
+  action: "insert" | "update",
+  input: PlaceInput,
+  verifiedAt: string | null,
+): Change {
   const { coordinates, website, phone, ...fields } = input;
-  return {
+  const row = {
     ...fields,
-    location: coordinates ? coordinatesToEwkt(coordinates) : null,
     contact: { website, phone },
     verified_at:
       input.verification_status === "verified"
         ? (verifiedAt ?? new Date().toISOString().slice(0, 10))
         : null,
   };
+  return {
+    table: "places",
+    id,
+    action,
+    fields: {
+      ...row,
+      location: coordinates ? coordinatesToEwkt(coordinates) : null,
+    },
+    local: { ...row, location: geoJson(coordinates) },
+  };
 }
 
-export async function createPlace(input: PlaceInput): Promise<string> {
-  const row = unwrap(
-    await supabase()
-      .from("places")
-      .insert(toRow(input, null))
-      .select("id")
-      .single(),
-  );
-  return row.id;
+function linkChange(tripId: string, placeId: string): Change {
+  const fields = { trip_id: tripId, place_id: placeId };
+  return {
+    table: "trip_places",
+    id: crypto.randomUUID(),
+    action: "insert",
+    fields,
+    local: {
+      ...fields,
+      planning_status: "saved",
+      trip_day_id: null,
+      position: 0,
+    },
+  };
+}
+
+/** Legt den Ort an und ordnet ihn auf Wunsch gleich einer Reise zu. */
+export async function createPlace(
+  userId: string,
+  input: PlaceInput,
+  tripId?: string,
+): Promise<string> {
+  const id = crypto.randomUUID();
+  const change = toChange(id, "insert", input, null);
+  change.local = { ...change.local, created_by: userId };
+  await save(tripId ? [change, linkChange(tripId, id)] : [change]);
+  return id;
 }
 
 export async function updatePlace(place: Place, input: PlaceInput) {
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("places")
-        .update(toRow(input, place.verified_at))
-        .eq("id", place.id)
-        .eq("version", place.version)
-        .select("id"),
-    ),
-  );
+  await save([toChange(place.id, "update", input, place.verified_at)]);
 }
 
+const markDeleted = (table: SyncedTable, id: string): Change => ({
+  table,
+  id,
+  action: "update",
+  fields: { deleted_at: new Date().toISOString() },
+});
+
 export async function deletePlace(placeId: string) {
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("places")
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("id", placeId)
-        .select("id"),
-    ),
-  );
+  await save([markDeleted("places", placeId)]);
 }
 
 export async function addPlaceToTrip(tripId: string, placeId: string) {
-  unwrap(
-    await supabase()
-      .from("trip_places")
-      .insert({ trip_id: tripId, place_id: placeId }),
-  );
+  await save([linkChange(tripId, placeId)]);
 }
 
 export async function setPlanningStatus(
   linkId: string,
   planning_status: PlanningStatus,
 ) {
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("trip_places")
-        .update({ planning_status })
-        .eq("id", linkId)
-        .select("id"),
-    ),
-  );
+  await save([
+    {
+      table: "trip_places",
+      id: linkId,
+      action: "update",
+      fields: { planning_status },
+    },
+  ]);
 }
 
 export async function removePlaceFromTrip(tripId: string, placeId: string) {
+  const db = await localDb();
+  const changes: Change[] = [];
   // Zuerst die Verweise der Reisetage lösen, solange der Ort noch zur Reise gehört.
-  const days = () => supabase().from("trip_days");
-  for (const [column, change] of [
-    ["start_place_id", { start_place_id: null }],
-    ["end_place_id", { end_place_id: null }],
-    ["overnight_place_id", { overnight_place_id: null }],
-  ] as const) {
-    unwrap(
-      await days().update(change).eq("trip_id", tripId).eq(column, placeId),
+  for (const day of await all(db, "trip_days")) {
+    if (day.trip_id !== tripId) continue;
+    const fields = Object.fromEntries(
+      (["start_place_id", "end_place_id", "overnight_place_id"] as const)
+        .filter((column) => day[column] === placeId)
+        .map((column) => [column, null]),
     );
+    if (Object.keys(fields).length) {
+      changes.push({
+        table: "trip_days",
+        id: day.id,
+        action: "update",
+        fields,
+      });
+    }
   }
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("trip_places")
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("trip_id", tripId)
-        .eq("place_id", placeId)
-        .is("deleted_at", null)
-        .select("id"),
-    ),
-  );
+  for (const link of await all(db, "trip_places")) {
+    if (link.trip_id === tripId && link.place_id === placeId) {
+      changes.push(markDeleted("trip_places", link.id));
+    }
+  }
+  await save(changes);
 }
 
 export async function savePersonalData(
@@ -185,43 +212,45 @@ export async function savePersonalData(
   placeId: string,
   input: PersonalInput,
 ) {
-  unwrap(
-    await supabase()
-      .from("place_user_data")
-      .upsert(
-        { user_id: userId, place_id: placeId, ...input },
-        { onConflict: "place_id,user_id" },
-      ),
+  const db = await localDb();
+  const existing = (await all(db, "place_user_data")).find(
+    (d) => d.user_id === userId && d.place_id === placeId,
   );
+  await save([
+    existing
+      ? {
+          table: "place_user_data",
+          id: existing.id,
+          action: "update",
+          fields: { ...input },
+        }
+      : {
+          table: "place_user_data",
+          id: crypto.randomUUID(),
+          action: "insert",
+          fields: { user_id: userId, place_id: placeId, ...input },
+        },
+  ]);
 }
 
 export async function listSources(placeId: string) {
-  return unwrap(
-    await supabase()
-      .from("sources")
-      .select("id, url, publisher, retrieved_at, is_official")
-      .eq("place_id", placeId)
-      .is("deleted_at", null)
-      .order("retrieved_at", { ascending: false }),
-  );
+  const db = await localDb();
+  return (await all(db, "sources"))
+    .filter((s) => s.place_id === placeId)
+    .sort((a, b) => b.retrieved_at.localeCompare(a.retrieved_at));
 }
 
 export async function addSource(placeId: string, input: SourceInput) {
-  unwrap(
-    await supabase()
-      .from("sources")
-      .insert({ place_id: placeId, ...input }),
-  );
+  await save([
+    {
+      table: "sources",
+      id: crypto.randomUUID(),
+      action: "insert",
+      fields: { place_id: placeId, ...input },
+    },
+  ]);
 }
 
 export async function removeSource(sourceId: string) {
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("sources")
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("id", sourceId)
-        .select("id"),
-    ),
-  );
+  await save([markDeleted("sources", sourceId)]);
 }

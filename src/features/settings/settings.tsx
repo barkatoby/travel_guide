@@ -1,22 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 import { Field } from "@/components/field";
-import { Form } from "@/components/form-dialog";
+import { ConfirmButton, Form } from "@/components/form-dialog";
 import { ErrorState, Loading, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { profileSchema } from "@/domain/forms";
 import { useUser } from "@/features/auth/session";
+import { useSyncStatus } from "@/features/offline/use-sync-status";
 import { useQuery } from "@/lib/use-query";
 import { signOut, updatePassword } from "@/services/data/auth";
 import { getProfile, updateProfile } from "@/services/data/profile";
+import { deleteLocalData } from "@/services/sync/session";
 
 export function Settings() {
   const user = useUser();
   const profile = useQuery(`profile:${user.id}`, () => getProfile(user.id));
   const [saved, setSaved] = useState<string | null>(null);
+  const { pending, problems } = useSyncStatus();
 
   return (
     <>
@@ -62,13 +66,36 @@ export function Settings() {
         <h2>Passwort</h2>
         <NewPasswordForm onDone={() => setSaved("Passwort geändert.")} />
       </section>
-      <section>
-        <Button variant="outline" onClick={signOut}>
-          Abmelden
-        </Button>
+      <section className="flex flex-col items-start gap-2">
+        <h2>Gerät</h2>
+        <Link href="/abgleich" className="py-2 underline">
+          Abgleich und Offline-Daten
+        </Link>
+        {pending + problems > 0 ? (
+          <ConfirmButton
+            trigger="Abmelden"
+            triggerProps={{ variant: "outline" }}
+            title="Trotz offener Änderungen abmelden?"
+            description={`${pending + problems} Änderungen sind noch nicht übertragen. Beim Abmelden werden die Daten auf diesem Gerät gelöscht, diese Änderungen gehen verloren.`}
+            confirmLabel="Abmelden und verwerfen"
+            onConfirm={leave}
+          />
+        ) : (
+          <Button variant="outline" onClick={leave}>
+            Abmelden
+          </Button>
+        )}
+        <p className="text-sm text-muted-foreground">
+          Beim Abmelden werden die Reisedaten von diesem Gerät gelöscht.
+        </p>
       </section>
     </>
   );
+}
+
+async function leave() {
+  await deleteLocalData();
+  await signOut();
 }
 
 export function NewPasswordForm({ onDone }: { onDone: () => void }) {

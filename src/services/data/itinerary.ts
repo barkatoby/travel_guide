@@ -1,95 +1,100 @@
 import type { DayInput } from "@/domain/forms";
-import { supabase } from "../supabase/client";
-import type { Database } from "../supabase/database.types";
-import { expectChanged, unwrap } from "./errors";
+import type { Row } from "../local-db/db";
+import type { Change } from "../sync/engine";
+import { localDb, save } from "../sync/session";
 
-export type TripDay = Database["public"]["Tables"]["trip_days"]["Row"];
+export type TripDay = Row<"trip_days">;
 
 /** Alles, was die Tagesplanung einer Reise braucht. */
 export async function getItinerary(tripId: string) {
-  const [days, places] = await Promise.all([
-    supabase()
-      .from("trip_days")
-      .select("*")
-      .eq("trip_id", tripId)
-      .is("deleted_at", null)
-      .order("date")
-      .then(unwrap),
-    supabase()
-      .from("trip_places")
-      .select(
-        "id, place_id, trip_day_id, position, planning_status, places!inner(name, deleted_at)",
-      )
-      .eq("trip_id", tripId)
-      .is("deleted_at", null)
-      .is("places.deleted_at", null)
-      .order("position")
-      .order("created_at")
-      .then(unwrap),
-  ]);
+  const db = await localDb();
+  const days = ((await db.rows("trip_days").toArray()) as unknown as TripDay[])
+    .filter((d) => d.trip_id === tripId && !d.deleted_at)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const links = (
+    (await db.rows("trip_places").toArray()) as unknown as Row<"trip_places">[]
+  )
+    .filter((l) => l.trip_id === tripId && !l.deleted_at)
+    .sort(
+      (a, b) =>
+        a.position - b.position || a.created_at.localeCompare(b.created_at),
+    );
+  const places = await db.rows("places").bulkGet(links.map((l) => l.place_id));
   return {
     days,
-    places: places.map((row) => ({
-      linkId: row.id,
-      placeId: row.place_id,
-      dayId: row.trip_day_id,
-      name: row.places.name,
-      status: row.planning_status,
-    })),
+    places: links.flatMap((link, i) => {
+      const place = places[i];
+      return place && !place.deleted_at
+        ? [
+            {
+              linkId: link.id,
+              placeId: link.place_id,
+              dayId: link.trip_day_id,
+              name: place.name as string,
+              status: link.planning_status,
+            },
+          ]
+        : [];
+    }),
   };
 }
 
 export async function addDays(tripId: string, dates: string[]) {
-  if (dates.length === 0) return;
-  unwrap(
-    await supabase()
-      .from("trip_days")
-      .insert(dates.map((date) => ({ trip_id: tripId, date }))),
+  const empty = {
+    title: null,
+    notes: null,
+    position: 0,
+    start_place_id: null,
+    end_place_id: null,
+    overnight_place_id: null,
+  };
+  await save(
+    dates.map((date) => ({
+      table: "trip_days",
+      id: crypto.randomUUID(),
+      action: "insert",
+      fields: { trip_id: tripId, date },
+      local: { ...empty, trip_id: tripId, date },
+    })),
   );
 }
 
 export async function updateDay(day: TripDay, input: DayInput) {
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("trip_days")
-        .update(input)
-        .eq("id", day.id)
-        .eq("version", day.version)
-        .select("id"),
-    ),
-  );
+  await save([
+    { table: "trip_days", id: day.id, action: "update", fields: { ...input } },
+  ]);
 }
 
 export async function deleteDay(dayId: string) {
-  unwrap(
-    await supabase()
-      .from("trip_places")
-      .update({ trip_day_id: null, position: 0 })
-      .eq("trip_day_id", dayId),
-  );
-  expectChanged(
-    unwrap(
-      await supabase()
-        .from("trip_days")
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("id", dayId)
-        .select("id"),
-    ),
-  );
+  const db = await localDb();
+  const links = (await db
+    .rows("trip_places")
+    .toArray()) as unknown as Row<"trip_places">[];
+  const changes: Change[] = links
+    .filter((l) => l.trip_day_id === dayId && !l.deleted_at)
+    .map((l) => ({
+      table: "trip_places",
+      id: l.id,
+      action: "update",
+      fields: { trip_day_id: null, position: 0 },
+    }));
+  changes.push({
+    table: "trip_days",
+    id: dayId,
+    action: "update",
+    fields: { deleted_at: new Date().toISOString() },
+  });
+  await save(changes);
 }
 
 /** Ordnet die Stopps eines Tages in der übergebenen Reihenfolge an. */
 export async function setDayStops(dayId: string | null, linkIds: string[]) {
-  for (const [position, linkId] of linkIds.entries()) {
-    expectChanged(
-      unwrap(
-        await supabase()
-          .from("trip_places")
-          .update({ trip_day_id: dayId, position })
-          .eq("id", linkId)
-          .select("id"),
-      ),
-    );
-  }
+  await save(
+    linkIds.map((id, position) => ({
+      table: "trip_places",
+      id,
+      action: "update",
+      fields: { trip_day_id: dayId, position },
+    })),
+  );
 }
