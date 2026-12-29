@@ -38,6 +38,7 @@ import {
   type Place,
 } from "@/services/data/places";
 import { PlaceFields } from "./place-fields";
+import { Assessment } from "./assessment";
 import { PortalLinks } from "./portal-links";
 import { Stay } from "./stay";
 
@@ -156,6 +157,7 @@ export function PlaceDetail({ placeId }: { placeId: string }) {
           </>
         )}
       </section>
+      <Research place={data} editable={editable} reload={place.reload} />
       <Stay
         key={`stay-${data.id}`}
         placeId={data.id}
@@ -269,6 +271,32 @@ function Personal({ place, reload }: { place: Place; reload: () => void }) {
   );
 }
 
+const isResearch = (source: { supported_fields: string[] | null }) =>
+  !!source.supported_fields?.includes("research_summary");
+
+function Research({
+  place,
+  editable,
+  reload,
+}: {
+  place: Place;
+  editable: boolean;
+  reload: () => void;
+}) {
+  const sources = useQuery(`sources:${place.id}`, () => listSources(place.id));
+  return (
+    <Assessment
+      place={place}
+      sources={(sources.data ?? []).filter(isResearch)}
+      editable={editable}
+      onRemoved={() => {
+        sources.reload();
+        reload();
+      }}
+    />
+  );
+}
+
 function Sources({
   placeId,
   editable,
@@ -276,7 +304,10 @@ function Sources({
   placeId: string;
   editable: boolean;
 }) {
-  const sources = useQuery(`sources:${placeId}`, () => listSources(placeId));
+  // Quellen der Recherche stehen bei der Einschätzung.
+  const sources = useQuery(`own-sources:${placeId}`, async () =>
+    (await listSources(placeId)).filter((s) => !isResearch(s)),
+  );
   return (
     <section className="flex flex-col gap-3">
       <h2>Quellen</h2>

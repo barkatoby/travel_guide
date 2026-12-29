@@ -28,6 +28,7 @@ import {
   type Place,
 } from "@/services/data/places";
 import { NearbySearch } from "./nearby-search";
+import { ResearchTransfer } from "./research-transfer";
 import { EMPTY_FILTER, filterPlaces } from "./place-filter";
 import { PlaceFields } from "./place-fields";
 
@@ -131,6 +132,15 @@ export function PlaceBrowser({
           places={inTrip}
           categories={categories.data}
           onSaved={places.reload}
+        />
+      )}
+      {tripId && (
+        <ResearchTransfer
+          tripId={tripId}
+          places={inTrip}
+          categories={categories.data}
+          canEdit={canEdit}
+          onImported={places.reload}
         />
       )}
       {error && (

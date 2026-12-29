@@ -102,3 +102,81 @@ test("Orte in der Nähe finden und vormerken", async ({ page, context }) => {
     page.getByText("Die Suche braucht eine Verbindung."),
   ).toBeVisible();
 });
+
+const research = (name: string) => ({
+  id: null,
+  name,
+  category: "camping",
+  location: null,
+  country_code: null,
+  summary: `${name}: ruhig, aber nass.`,
+  researched_at: "2031-01-15",
+  confidence: "medium",
+  sources: [
+    {
+      url: "https://example.org/bericht",
+      publisher: "Beispielblog",
+      retrieved_at: "2031-01-15",
+      official: false,
+    },
+  ],
+});
+
+const jsonFile = (content: string) => ({
+  name: "ergebnis.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(content),
+});
+
+test("Recherche importieren, offline lesen und entfernen", async ({
+  page,
+  context,
+}) => {
+  await newTrip(page, "Noa");
+  const input = page.getByLabel("Recherche importieren");
+
+  await input.setInputFiles(jsonFile("kein json"));
+  await expect(page.getByText("keine lesbare JSON-Datei")).toBeVisible();
+
+  await input.setInputFiles(
+    jsonFile(
+      JSON.stringify({
+        format: "travel-guide-research",
+        version: 1,
+        places: [research("Moorwiese"), research("Kiesbank")],
+      }),
+    ),
+  );
+  const preview = page.getByRole("list", { name: "Vorschau" });
+  await expect(preview.getByRole("listitem")).toHaveCount(2);
+  await expect(preview).toContainText("Neu");
+  await preview.getByRole("checkbox", { name: /Kiesbank/ }).uncheck();
+  await page.getByRole("button", { name: "1 Ort übernehmen" }).click();
+  await expect(page.getByText("1 von 1 Orten")).toBeVisible();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Für Recherche exportieren" }).click();
+  expect((await download).suggestedFilename()).toBe("recherche-anfrage.json");
+
+  await page.getByRole("link", { name: /Moorwiese/ }).click();
+  const assessment = page.getByRole("region", {
+    name: "Einschätzung aus dem Netz",
+  });
+  await expect(assessment).toContainText("Moorwiese: ruhig, aber nass.");
+  await expect(assessment).toContainText("Verlässlichkeit: mittel");
+  await expect(
+    assessment.getByRole("link", { name: "Beispielblog" }),
+  ).toBeVisible();
+  await expect(page.getByText("Noch keine Quelle angegeben.")).toBeVisible();
+  await expectNoSideScroll(page);
+
+  await context.setOffline(true);
+  await page.getByRole("link", { name: "Noa Tour" }).click();
+  await page.getByRole("link", { name: /Moorwiese/ }).click();
+  await expect(assessment).toContainText("ruhig, aber nass");
+  await assessment
+    .getByRole("button", { name: "Einschätzung entfernen" })
+    .click();
+  await dialog(page).getByRole("button", { name: "Entfernen" }).click();
+  await expect(assessment).toBeHidden();
+});

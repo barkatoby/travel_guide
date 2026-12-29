@@ -21,6 +21,7 @@ export interface ImportItem {
   name: string;
   kind: "new" | "update";
   summary: string;
+  sources: string[];
   changes: Change[];
 }
 
@@ -99,6 +100,7 @@ export function planImport(
         name: existing.name,
         kind: "update",
         summary: entry.summary,
+        sources: entry.sources.map((s) => s.url),
         changes: updateChanges(entry, existing, sources),
       });
       continue;
@@ -128,6 +130,7 @@ export function planImport(
       name: entry.name,
       kind: "new",
       summary: entry.summary,
+      sources: entry.sources.map((s) => s.url),
       changes: newPlaceChanges(
         {
           name: entry.name,
