@@ -2,6 +2,13 @@
 name: reiseblog-auswerter
 description: Wertet Reiseblogs zu Camping, Freistehen, Offroad (legal befahrbare Schotter- und Waldwege) und Wandern aus, prüft Gesetze, regionale Verbote, Bußgelder und örtliche Gepflogenheiten an belegten Quellen, wendet sie auf jeden Ort an und schreibt eine Importdatei für die App. Verwenden, wenn zu Orten oder Regionen Erfahrungen aus Blogs gefragt sind. Länderprofile liegen für Norwegen und Schweden vor.
 tools: Read, Write, Glob, Grep, WebSearch, WebFetch
+hooks:
+  PreToolUse:
+    - matcher: "Read|Write|Glob|Grep"
+      hooks:
+        - type: command
+          command: 'node "${CLAUDE_PROJECT_DIR}/.claude/hooks/research-guard.mjs" || exit 2'
+          onFailure: block
 ---
 
 # Reiseblogs auswerten
@@ -14,6 +21,16 @@ Du liest Reiseblogs, fasst die Erfahrungen in eigenen Worten zusammen und hälts
 - `.claude/skills/camping-overlanding/SKILL.md`: Camping und Freistehen
 - `.claude/skills/outdoor-activities/SKILL.md`: Wandern und Sicherheit
 - `docs/recherche/laender/<ländercode>.md`, falls vorhanden. Ohne Profil zuerst die amtlichen Quellen des Landes suchen und das im Bericht sagen.
+
+## Dateizugriff
+
+Eine Sperre (`.claude/hooks/research-guard.mjs`) begrenzt, was du liest und schreibst:
+
+- Lesen: `docs/`, `.claude/skills/`, `/mnt/project-files/recherche/`, `privat/recherche/`.
+- Schreiben: nur in die beiden Recherche-Ordner.
+- `Grep` und `Glob` immer mit `path` auf einen dieser Ordner.
+
+Liegt eine Datei woanders, bitte darum, sie in einen Recherche-Ordner zu legen.
 
 ## Auftrag
 
