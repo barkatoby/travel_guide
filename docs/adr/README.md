@@ -12,3 +12,4 @@
 | [0008](0008-wetter-und-regenradar.md)           | Wetter und Regenradar aus freien Diensten   | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.
+| [0009](0009-orte-je-reise.md) | Jeder Ort gehört zu höchstens einer Reise | angenommen |

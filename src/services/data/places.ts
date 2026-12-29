@@ -9,6 +9,7 @@ import type { TripRole } from "@/domain/trip-permissions";
 import type { LocalDb, Row, SyncedTable } from "../local-db/db";
 import { localDb, save } from "../sync/session";
 import type { Change } from "../sync/engine";
+import { placeToTripChanges } from "./place-copy";
 
 export interface Category {
   id: string;
@@ -117,22 +118,6 @@ function toChange(
   };
 }
 
-function linkChange(tripId: string, placeId: string): Change {
-  const fields = { trip_id: tripId, place_id: placeId };
-  return {
-    table: "trip_places",
-    id: crypto.randomUUID(),
-    action: "insert",
-    fields,
-    local: {
-      ...fields,
-      planning_status: "saved",
-      trip_day_id: null,
-      position: 0,
-    },
-  };
-}
-
 /** Legt den Ort an und ordnet ihn auf Wunsch gleich einer Reise zu. */
 export async function createPlace(
   userId: string,
@@ -142,7 +127,8 @@ export async function createPlace(
   const id = crypto.randomUUID();
   const change = toChange(id, "insert", input, null);
   change.local = { ...change.local, created_by: userId };
-  await save(tripId ? [change, linkChange(tripId, id)] : [change]);
+  await save([change]);
+  if (tripId) await addPlaceToTrip(userId, tripId, id);
   return id;
 }
 
@@ -161,8 +147,30 @@ export async function deletePlace(placeId: string) {
   await save([markDeleted("places", placeId)]);
 }
 
-export async function addPlaceToTrip(tripId: string, placeId: string) {
-  await save([linkChange(tripId, placeId)]);
+/** Gehört der Ort schon zu einer anderen Reise, bekommt diese eine Kopie. */
+export async function addPlaceToTrip(
+  userId: string,
+  tripId: string,
+  placeId: string,
+) {
+  const db = await localDb();
+  const read = (table: SyncedTable) => db.rows(table).toArray();
+  const [places, trip_places, accommodations, sources, place_user_data] =
+    await Promise.all([
+      read("places"),
+      read("trip_places"),
+      read("accommodations"),
+      read("sources"),
+      read("place_user_data"),
+    ]);
+  await save(
+    placeToTripChanges(
+      { places, trip_places, accommodations, sources, place_user_data },
+      userId,
+      tripId,
+      placeId,
+    ),
+  );
 }
 
 export async function setPlanningStatus(

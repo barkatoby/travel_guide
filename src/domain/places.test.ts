@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { canEditPlace, parseCoordinates, pointToCoordinates } from "./places";
+import {
+  canEditPlace,
+  isSamePlace,
+  parseCoordinates,
+  pointToCoordinates,
+} from "./places";
 
 describe("Koordinaten", () => {
   it("liest Breite vor Länge", () => {
@@ -31,5 +36,14 @@ describe("Ort ändern", () => {
     expect(canEditPlace(["editor"], false)).toBe(true);
     expect(canEditPlace(["owner", "viewer"], true)).toBe(false);
     expect(canEditPlace([null], true)).toBe(false);
+  });
+});
+
+describe("isSamePlace", () => {
+  it("erkennt eine unveränderte Kopie an Name und Lage", () => {
+    const place = { name: "Ort A", coordinates: { lat: 50, lng: 10 } };
+    expect(isSamePlace(place, { ...place })).toBe(true);
+    expect(isSamePlace(place, { ...place, name: "Ort B" })).toBe(false);
+    expect(isSamePlace(place, { ...place, coordinates: null })).toBe(false);
   });
 });
