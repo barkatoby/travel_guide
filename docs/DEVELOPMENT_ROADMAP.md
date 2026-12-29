@@ -18,6 +18,8 @@
 - Orte mit Region und Fotos, Kategorien, Filtern, Quellen, persönlichen Angaben und Übernachtungsangaben; Suche in der Nähe und Import recherchierter Einschätzungen ([ADR 0013](adr/0013-recherche-im-projekt.md)).
 - Tagesplan mit Zwischenstopps (auch per Ziehen, auf andere Tage), Tage verschieben, einfügen, teilen und zusammenführen; Straßenrouten nach Fahrzeugmaßen mit Schotter-Alternative ([ADR 0011](adr/0011-routing-und-adresssuche.md)).
 - Karte mit Markern, Ebenen, Filtern, Standort, Umkreissuche und Navigation in externe Apps ([Karten](KARTEN.md)).
+- Offline-Prüfung in den Einstellungen und Fotos gezielt offline speichern.
+- Passwortänderung mit altem Passwort, Abmelden auf allen Geräten, Fehlerseite.
 - Offline-Daten, Abgleich mit Konfliktlösung, installierbare App und Offline-Karten ([Offline-Betrieb](OFFLINE.md), [ADR 0010](adr/0010-offline-kacheln.md)).
 - Budget, Journal mit Fotos, Aktivitäten mit GPX-Import, Buchungen, Packliste, offene Punkte, Wetter und Regenradar ([ADR 0008](adr/0008-wetter-und-regenradar.md)).
 
@@ -27,34 +29,28 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ### Paket A: eindeutig, ohne Entscheidung baubar
 
-| Prio | Fehlt                                                                                                 | Quelle             | Aufwand |
-| ---- | ----------------------------------------------------------------------------------------------------- | ------------------ | ------- |
-| P1   | Offline-Funktion testen (Knopf in den Einstellungen)                                                  | LH 5.5             | klein   |
-| P1   | Fotos gezielt für offline vormerken (bisher nur bereits angesehene)                                   | LH 5.2             | klein   |
-| P3   | Wanderungen: Start und Ziel, Saison, Sicherheitshinweise, GPX-Datei aufbewahren, Strecke an Aktivität | LH 3.7             | mittel  |
-| P3   | Höhenprofil (braucht gespeicherte Höhen)                                                              | LH 3.7             | mittel  |
-| Rest | „Auf allen Geräten abmelden“, Passwortänderung mit altem Passwort                                     | Sicherheitsprüfung | klein   |
-| Rest | Fehlerseite und Fehlerprotokoll                                                                       | LH 9               | klein   |
-| Rest | Dateien im Speicher aufräumen, wenn Reise oder Konto gelöscht wird                                    | Datenmodell        | mittel  |
+| Prio | Fehlt                                                                                                 | Quelle      | Aufwand |
+| ---- | ----------------------------------------------------------------------------------------------------- | ----------- | ------- |
+| P3   | Wanderungen: Start und Ziel, Saison, Sicherheitshinweise, GPX-Datei aufbewahren, Strecke an Aktivität | LH 3.7      | mittel  |
+| P3   | Höhenprofil (braucht gespeicherte Höhen)                                                              | LH 3.7      | mittel  |
+| Rest | Fehlerprotokoll (Fehlerseite ist da)                                                                  | LH 9        | klein   |
+| Rest | Dateien im Speicher aufräumen, wenn Reise oder Konto gelöscht wird                                    | Datenmodell | mittel  |
 
 ### Braucht vorher eine Entscheidung
 
-| Prio | Fehlt                                                                                                              | Quelle          | Offene Frage                                      | Aufwand          |
-| ---- | ------------------------------------------------------------------------------------------------------------------ | --------------- | ------------------------------------------------- | ---------------- |
-| P0   | Tatsächliche Etappen erfassen und mit den geplanten vergleichen; die Kartenebene „Tatsächliche Routen“ bleibt leer | LH 3.3, 3.5     | GPX je Tag, besuchte Stopps oder Aufzeichnung?    | groß             |
-| P0   | Eigene Alternativen je Tag speichern (bisher nur die automatische Schotter-Route)                                  | LH 3.5          | Ganze Tagesvariante oder nur andere Strecke?      | mittel           |
-| P0   | Einladung per E-Mail (siehe unten)                                                                                 | LH 2.2          | Eigenes Mailprogramm oder Mailversand einrichten? | klein bis mittel |
-| P2   | KI-Assistent: Recherche, Planung, bestätigte Schreibaktionen (Abnahmekriterien 13 bis 15)                          | LH 4, Auftrag 5 | Siehe unten                                       | groß             |
-| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                                                            | LH 3.8          | Reicht das Gesamtbudget?                          | mittel           |
-| Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)                                                 | LH 3.2          | Setzbar oder Abweichung festhalten?               | klein            |
-| Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort)                                      | LH 3.6          | Wo sollen sie stehen?                             | mittel           |
+| Prio | Fehlt                                                                                                              | Quelle      | Offene Frage                                   | Aufwand |
+| ---- | ------------------------------------------------------------------------------------------------------------------ | ----------- | ---------------------------------------------- | ------- |
+| P0   | Tatsächliche Etappen erfassen und mit den geplanten vergleichen; die Kartenebene „Tatsächliche Routen“ bleibt leer | LH 3.3, 3.5 | GPX je Tag, besuchte Stopps oder Aufzeichnung? | groß    |
+| P0   | Eigene Alternativen je Tag speichern (bisher nur die automatische Schotter-Route)                                  | LH 3.5      | Ganze Tagesvariante oder nur andere Strecke?   | mittel  |
+| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                                                            | LH 3.8      | Reicht das Gesamtbudget?                       | mittel  |
+| Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)                                                 | LH 3.2      | Setzbar oder Abweichung festhalten?            | klein   |
+| Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort)                                      | LH 3.6      | Wo sollen sie stehen?                          | mittel  |
 
-**E-Mail:** Ohne eigenen Mailversand stellt Supabase Mails nur an Adressen des eigenen Projektteams zu, höchstens zwei je Stunde ([Supabase](https://supabase.com/docs/guides/auth/auth-smtp)). Das betrifft auch Registrierung und „Passwort vergessen“. Für Einladungen reicht ohne Kosten ein Knopf, der das eigene Mailprogramm mit dem Link öffnet; für die Passwort-Mails braucht es einen Mailversand.
+### Entschieden am 29.12.2026
 
-**KI-Assistent** (Preise abgerufen am 29.12.2026):
-
-- Anthropic-Schlüssel wie im Lastenheft: kein kostenloses Kontingent, Mindestkauf 5 US-Dollar, je Million Token 2 / 10 US-Dollar (Sonnet 5.6) oder 0,10 / 0,50 (Haiku 5.5, bis 100.000 Token je Anfrage), Websuche 10 US-Dollar je 1.000 Suchen. Max-, Ultra- und Team-Abos enthalten API-Guthaben ([Preise](https://platform.claude.com/docs/en/about-claude/pricing)).
-- Ohne Zusatzkosten: Die App stellt ihre Werkzeuge als MCP-Server bereit, den Claude als eigener Connector nutzt; auch im Gratis-Tarif ist einer möglich ([Claude-Hilfe](https://support.claude.com/en/articles/11175166-custom-connectors)). Schreibende Aktionen würden weiter in der App bestätigt. Braucht eine öffentlich erreichbare Adresse und eine Anmeldung für den Connector, und das Gespräch findet in Claude statt, nicht in der App. Das wäre eine Abweichung vom Lastenheft (ADR nötig).
+- **Kein Mailversand.** Einladungen bleiben ein Link zum Weitergeben, „Passwort vergessen“ per E-Mail wird nicht gebraucht. Ohne eigenen Mailversand stellt Supabase solche Mails nur an das eigene Projektteam zu ([Supabase](https://supabase.com/docs/guides/auth/auth-smtp)).
+- **Kein KI-Assistent in der App, solange er Geld kostet** (Lastenheft 4, Auftrag 5, Abnahmekriterien 13 bis 15). Der Anthropic-Schlüssel hat kein kostenloses Kontingent ([Preise](https://platform.claude.com/docs/en/about-claude/pricing)).
+- Noch offen: eine kostenlose Anbindung, bei der Claude über einen eigenen Connector auf die Reisen zugreift ([Claude-Hilfe](https://support.claude.com/en/articles/11175166-custom-connectors)). Schreibende Aktionen würden in der App bestätigt. Braucht eine öffentlich erreichbare Adresse und eine Anmeldung für den Connector.
 
 ### Abnahme (Auftrag 7)
 
@@ -70,11 +66,10 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ## Empfohlene Reihenfolge
 
-1. Paket A, die P0- und P1-Zeilen.
-2. Entscheidungen zu tatsächlichen Etappen, Alternativen und E-Mail, dann bauen.
-3. KI-Assistent entscheiden und bauen.
-4. Restliche P3- und Rest-Zeilen.
-5. Abnahme; die iPhone-Prüfungen, sobald die App online ist.
+1. Entscheidungen zu tatsächlichen Etappen und Alternativen, dann bauen.
+2. Anbindung an Claude entscheiden.
+3. Paket A und die übrigen P3- und Rest-Zeilen.
+4. Abnahme; die iPhone-Prüfungen, sobald die App online ist.
 
 ## Größte Risiken
 
