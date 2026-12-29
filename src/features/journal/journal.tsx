@@ -11,6 +11,7 @@ import { journalSchema, type FieldErrors } from "@/domain/forms";
 import { formatCoordinates } from "@/domain/places";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { useUser } from "@/features/auth/session";
+import { PhotoImage } from "@/features/media/photo";
 import { formatDate, formatDay } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { getItinerary } from "@/services/data/itinerary";
@@ -20,6 +21,7 @@ import {
   saveEntry,
   type JournalEntry,
 } from "@/services/data/journal";
+import { addPhoto, photosOfEntry, removePhoto } from "@/services/data/media";
 import { listMembers } from "@/services/data/members";
 import type { TripWithRole } from "@/services/data/trips";
 
@@ -38,13 +40,20 @@ export function Journal({ trip }: { trip: TripWithRole }) {
     entries: await listEntries(trip.id),
     members: await listMembers(trip.id),
     plan: await getItinerary(trip.id),
+    photos: new Map(
+      await Promise.all(
+        (await listEntries(trip.id)).map(
+          async (e) => [e.id, await photosOfEntry(e.id)] as const,
+        ),
+      ),
+    ),
   }));
 
   if (data.error) {
     return <ErrorState error={data.error} onRetry={data.reload} />;
   }
   if (!data.data) return <Loading />;
-  const { entries, members, plan } = data.data;
+  const { entries, members, plan, photos } = data.data;
   const canShare = canOnTrip(trip.role, "trip:edit-content");
   const places = new Map(plan.places.map((p) => [p.placeId, p.name]));
   const days = Map.groupBy(entries, (e) => localDate(e.entryAt));
@@ -61,7 +70,18 @@ export function Journal({ trip }: { trip: TripWithRole }) {
   const submit =
     (entry?: JournalEntry) =>
     async (input: ReturnType<typeof journalSchema.parse>) => {
-      await saveEntry(trip.id, user.id, input, entry?.id);
+      // Das Dateifeld steht neben dem Schema, das nur Text prüft.
+      const files = [
+        ...(document.querySelector<HTMLInputElement>("input[data-photos]")
+          ?.files ?? []),
+      ];
+      const id = await saveEntry(trip.id, user.id, input, entry?.id);
+      for (const file of files) {
+        await addPhoto(trip.id, user.id, file, {
+          entryId: id,
+          visibility: input.visibility,
+        });
+      }
       data.reload();
     };
 
@@ -98,6 +118,33 @@ export function Journal({ trip }: { trip: TripWithRole }) {
                 <p className="max-w-prose break-words whitespace-pre-line">
                   {entry.body}
                 </p>
+                {(photos.get(entry.id)?.length ?? 0) > 0 && (
+                  <ul className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3">
+                    {photos.get(entry.id)!.map((photo, i) => (
+                      <li key={photo.id} className="flex flex-col gap-1">
+                        <PhotoImage
+                          photo={photo}
+                          alt={`Foto ${i + 1} zum Eintrag vom ${when}`}
+                          className="aspect-square w-full rounded-lg object-cover"
+                        />
+                        {photo.created_by === user.id && (
+                          <ConfirmButton
+                            trigger="Foto entfernen"
+                            triggerLabel={`Foto ${i + 1} vom ${when} entfernen`}
+                            triggerProps={{ variant: "ghost" }}
+                            title="Foto entfernen?"
+                            description="Das Foto wird auch vom Server gelöscht."
+                            confirmLabel="Foto löschen"
+                            onConfirm={async () => {
+                              await removePhoto(photo.id);
+                              data.reload();
+                            }}
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <p className="mt-2 text-sm text-muted-foreground">
                   {localTime(entry.entryAt)} Uhr, {author}.{" "}
                   {entry.visibility === "private"
@@ -240,6 +287,9 @@ function EntryFields({
       <Button type="button" variant="outline" onClick={locate}>
         Meinen Standort übernehmen
       </Button>
+      <Field label="Fotos" hint="Werden verkleinert gespeichert.">
+        <Input type="file" accept="image/*" multiple data-photos />
+      </Field>
       {mayChangeVisibility ? (
         <Field label="Sichtbar für">
           <Select

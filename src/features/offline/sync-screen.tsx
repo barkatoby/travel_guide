@@ -147,6 +147,13 @@ export function SyncScreen() {
       {data.data && (
         <>
           <Operations operations={data.data.operations} run={run} />
+          {status.uploads > 0 && (
+            <p>
+              {status.uploads === 1
+                ? "1 Foto wartet auf das Hochladen."
+                : `${status.uploads} Fotos warten auf das Hochladen.`}
+            </p>
+          )}
           <section className="flex flex-col gap-3">
             <h2>Offline verfügbar</h2>
             {data.data.summaries.length === 0 ? (

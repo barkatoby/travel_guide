@@ -139,7 +139,9 @@ Die Tests in `supabase/tests/` prüfen diese Regeln.
 
 ## Noch nicht umgesetzt
 
-- Die Speicher-Buckets für Fotos und Dateien entstehen mit der ersten Funktion, die Dateien hochlädt (Auftrag 6).
+- Fotos liegen im privaten Bucket `media` unter `<reise>/<id>.jpg`, höchstens 10 MB, nur JPEG. Lesen, Hochladen und Löschen richten sich nach der Zeile in `media`. Die App verkleinert Bilder vor dem Speichern und entfernt damit die Aufnahmedaten samt Standort.
+- Wird ein Konto oder eine Reise endgültig gelöscht, verschwinden die Zeilen, die Dateien im Bucket bleiben liegen. Ein Aufräumlauf fehlt noch.
+- `trip_regions` nennt eine Region frei mit `name`; der Verweis auf `regions` ist optional.
 - `duplicate_trip` entsteht mit den Reiseansichten.
 - Die App liest und schreibt über `pull_changes` und `apply_sync_operations`. Ohne die Migration `20261229100000_sync.sql` lädt sie keine Daten.
 - Den Tokenverbrauch in `ai_research_jobs` kann der Benutzer derzeit selbst ändern. Ein Limit in Auftrag 5 darf sich nicht allein darauf stützen.

@@ -48,7 +48,7 @@ select tests.login('viewer');
 insert into public.notes (trip_id, body) values ('a0000000-0000-0000-0000-000000000001', 'geheim');
 insert into public.journal_entries (id, trip_id) values ('90000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001');
 insert into public.media (trip_id, journal_entry_id, kind, storage_path, visibility)
-  values ('a0000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000002', 'photo', 'test/2', 'private');
+  values ('a0000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000002', 'photo', 'a0000000-0000-0000-0000-000000000001/2', 'private');
 insert into public.expenses (id, trip_id, category, amount, currency, spent_on, visibility)
   values ('f0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001', 'x', 1, 'EUR', '2030-01-01', 'private');
 insert into public.expense_shares (trip_id, expense_id, user_id, amount)
@@ -60,14 +60,14 @@ reset role;
 select tests.login('editor');
 insert into public.journal_entries (id, trip_id) values ('90000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001');
 insert into public.media (trip_id, journal_entry_id, kind, storage_path, visibility)
-  values ('a0000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000003', 'photo', 'test/3', 'shared');
+  values ('a0000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000003', 'photo', 'a0000000-0000-0000-0000-000000000001/3', 'shared');
 reset role;
 
 select tests.login('owner');
-select is((select count(*) from public.media where storage_path = 'test/3'), 0::bigint, 'Medien sind nie sichtbarer als ihr Eintrag');
+select is((select count(*) from public.media where storage_path = 'a0000000-0000-0000-0000-000000000001/3'), 0::bigint, 'Medien sind nie sichtbarer als ihr Eintrag');
 select is((select count(*) from public.notes where body = 'geheim'), 0::bigint, 'Owner sieht keine fremde private Notiz');
 select is((select count(*) from public.journal_entries where id = '90000000-0000-0000-0000-000000000002'), 0::bigint, 'noch den privaten Journaleintrag');
-select is((select count(*) from public.media where storage_path = 'test/2'), 0::bigint, 'noch dessen Medien');
+select is((select count(*) from public.media where storage_path = 'a0000000-0000-0000-0000-000000000001/2'), 0::bigint, 'noch dessen Medien');
 select is((select count(*) from public.expenses where visibility = 'private'), 0::bigint, 'noch private Ausgaben');
 select is((select count(*) from public.expense_shares where expense_id = 'f0000000-0000-0000-0000-000000000002'), 0::bigint, 'noch deren Anteile');
 select is((select count(*) from public.place_user_data), 0::bigint, 'noch private Angaben zu Orten');

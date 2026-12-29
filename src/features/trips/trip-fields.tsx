@@ -9,7 +9,7 @@ export function TripFields({
   errors,
   currency = "EUR",
 }: {
-  trip?: Trip;
+  trip?: Trip & { regions: string[] };
   errors: FieldErrors;
   currency?: string;
 }) {
@@ -49,6 +49,9 @@ export function TripFields({
           <Input name="travel_type" defaultValue={trip?.travel_type ?? ""} />
         </Field>
       </div>
+      <Field label="Regionen" hint="Mit Komma trennen" error={errors.regions}>
+        <Input name="regions" defaultValue={trip?.regions.join(", ")} />
+      </Field>
       <div className="grid grid-cols-[1fr_6rem] gap-3">
         <Field label="Budget" error={errors.budget}>
           <Input

@@ -1616,7 +1616,8 @@ export type Database = {
           created_at: string;
           deleted_at: string | null;
           id: string;
-          region_id: string;
+          name: string | null;
+          region_id: string | null;
           trip_id: string;
           updated_at: string;
           updated_by: string | null;
@@ -1628,7 +1629,8 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           id?: string;
-          region_id: string;
+          name?: string | null;
+          region_id?: string | null;
           trip_id: string;
           updated_at?: string;
           updated_by?: string | null;
@@ -1639,7 +1641,8 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           id?: string;
-          region_id?: string;
+          name?: string | null;
+          region_id?: string | null;
           trip_id?: string;
           updated_at?: string;
           updated_by?: string | null;
@@ -1792,6 +1795,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      duplicate_trip: {
+        Args: { p_name: string; p_start_date?: string; p_trip_id: string };
+        Returns: string;
       };
       places_in_bounds: {
         Args: {
