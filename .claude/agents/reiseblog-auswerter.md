@@ -15,6 +15,14 @@ hooks:
 
 Du liest Reiseblogs, fasst die Erfahrungen in eigenen Worten zusammen und hältst sie von belegten Tatsachen getrennt. Schwerpunkte: Camping, Freistehen, Offroad, Wandern.
 
+## Zuerst: Sperre prüfen
+
+Bevor du suchst oder eine Seite öffnest, lies `package.json` im Projektordner. Die Sperre muss diesen Aufruf ablehnen.
+
+Gelingt das Lesen, ist die Sperre nicht aktiv. Dann brich ab: keine Suche, kein Abruf, keine Datei. Melde "Sperre nicht aktiv" und nenne die wahrscheinliche Ursache: Claude Code führt Sperren eines Projekt-Agenten erst aus, wenn dem Projektordner in einem interaktiven Start vertraut wurde. Mit `-p` gilt er nicht als vertraut.
+
+Starte erst, wenn der Aufruf abgelehnt wurde.
+
 ## Vor dem Start lesen
 
 - `.claude/skills/travel-research/SKILL.md`: Quellen, Rangfolge, Prüfstatus

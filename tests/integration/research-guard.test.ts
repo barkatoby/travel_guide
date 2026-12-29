@@ -80,6 +80,11 @@ describe("Sperre des Reiseblog-Agenten", () => {
     ["Glob", { pattern: "**/*" }],
     ["Glob", { pattern: "../.env*", path: "$P/docs" }],
     ["Glob", { pattern: "/proc/*", path: "$P/docs" }],
+    ["Glob", { pattern: "{/etc,x}/*", path: "$P/docs" }],
+    ["Glob", { pattern: "{,x}/etc/*", path: "$P/docs" }],
+    ["Glob", { pattern: "{.,x}./*", path: "$P/docs" }],
+    ["Glob", { pattern: "\\.\\./*", path: "$P/docs" }],
+    ["Glob", { pattern: "~/*", path: "$P/docs" }],
     ["Bash", { command: "env" }],
   ])("sperrt %s %j", (tool, input) => expect(use(tool, input)).toBe(2));
 
