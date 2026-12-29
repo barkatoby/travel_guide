@@ -26,6 +26,7 @@ flowchart LR
   UI --> Auth
   API --> DB
   API --> Claude[Claude API]
+  UI --> Wetter[Open-Meteo und RainViewer]
   Pakete -. Download .-> Storage
 ```
 

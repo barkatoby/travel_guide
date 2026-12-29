@@ -9,6 +9,8 @@
 | Kartenschema        | OpenMapTiles                                           | Nennung ist Pflicht                                                                                                                                                                               |
 | Kartenbibliothek    | [MapLibre GL JS](https://maplibre.org)                 | BSD 3-Clause                                                                                                                                                                                      |
 
+Zuschaltbar ist ein Regenradar von RainViewer ([ADR 0008](adr/0008-wetter-und-regenradar.md)).
+
 Die Nennungen liefert der Stil mit; die Karte zeigt sie dauerhaft an und darf sie nicht ausblenden. Die öffentlichen Kachelserver von openstreetmap.org werden nicht verwendet.
 
 Der Kartenanbieter erfährt beim Laden die IP-Adresse des Geräts und den betrachteten Ausschnitt. Orte, Notizen und Reisen werden ihm nicht geschickt.

@@ -36,8 +36,59 @@ export async function clientFor(email: string) {
   return session;
 }
 
+/** Erfundene Vorhersage ab heute für die angefragte Zahl von Orten. */
+function forecast(url: string) {
+  const count = new URL(url).searchParams.get("latitude")!.split(",").length;
+  const time = Array.from({ length: 16 }, (_, i) =>
+    new Date(Date.now() + i * 86_400_000).toISOString().slice(0, 10),
+  );
+  const fill = (value: number) => time.map(() => value);
+  const daily = {
+    time,
+    weather_code: fill(63),
+    temperature_2m_min: fill(4),
+    temperature_2m_max: fill(12),
+    precipitation_sum: fill(3.5),
+    uv_index_max: fill(2),
+    wind_gusts_10m_max: fill(11),
+    wind_speed_10m_max: fill(5),
+  };
+  const list = Array.from({ length: count }, () => ({ daily }));
+  return count === 1 ? list[0] : list;
+}
+
+/** Ersetzt Wetter und Regenradar: Die Tests rufen keine fremden Dienste auf. */
+export async function fakeWeather(page: Page) {
+  await page.route("https://api.open-meteo.com/**", (route) =>
+    route.fulfill({ json: forecast(route.request().url()) }),
+  );
+  await page.route("https://api.rainviewer.com/**", (route) =>
+    route.fulfill({
+      json: {
+        host: "https://kacheln.example",
+        radar: {
+          past: [1, 2].map((i) => ({
+            time: 1_900_000_000 + i * 600,
+            path: `/v2/radar/${i}`,
+          })),
+        },
+      },
+    }),
+  );
+  await page.route("https://kacheln.example/**", (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    }),
+  );
+}
+
 /** Leerer Kartenstil: Die Tests hängen nicht vom Kartenanbieter ab. */
 export async function useBlankMap(page: Page) {
+  await fakeWeather(page);
   await page.route("https://tiles.openfreemap.org/**", (route) =>
     route.fulfill({
       json: {

@@ -16,11 +16,14 @@ import {
   type Leg,
   type Progress,
 } from "@/domain/overview";
+import type { Coordinates } from "@/domain/places";
 import { BOOKING_KINDS, BOOKING_STATUS, label } from "@/domain/travel-modules";
 import { localToday } from "@/domain/trips";
+import { weatherStations } from "@/domain/weather";
 import { useUser } from "@/features/auth/session";
 import { MapCanvas } from "@/features/map/map-canvas";
 import { visibleLines, visiblePlaces } from "@/features/map/map-data";
+import { WeatherCard } from "@/features/weather/weather-card";
 import {
   formatDate,
   formatDateTime,
@@ -67,14 +70,14 @@ async function load(userId: string, tripId: string) {
     ...p,
     categoryKey: keys.get(p.category_id ?? "") ?? null,
   }));
-  const legs = dayLegs(
-    plan.days,
-    plan.places,
-    new Map(mapped.map((p) => [p.id, p.coordinates])),
+  const coordinates = new Map<string, Coordinates | null>(
+    mapped.map((p) => [p.id, p.coordinates]),
   );
+  const legs = dayLegs(plan.days, plan.places, coordinates);
   return {
     plan,
     legs,
+    coordinates,
     names: new Map(places.map((p) => [p.id, p.name])),
     mapPlaces: visiblePlaces(mapped, {
       tripId,
@@ -480,6 +483,13 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
           </p>
         )}
       </Card>
+
+      <WeatherCard
+        tripId={trip.id}
+        stations={weatherStations(data.legs, data.coordinates, today).map(
+          (s) => ({ ...s, name: data.names.get(s.placeId) ?? "Ohne Namen" }),
+        )}
+      />
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Days trip={trip} data={data} today={today} />

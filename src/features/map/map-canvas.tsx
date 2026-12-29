@@ -12,6 +12,7 @@ import {
   type Line,
   type Located,
 } from "./map-data";
+import { RadarControl } from "./radar-control";
 
 interface Props {
   places: Located[];
@@ -45,7 +46,9 @@ const EMPTY = collection([]);
 export function MapCanvas(props: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
-  const [ready, setReady] = useState(false);
+  // Erst gesetzt, wenn die eigenen Ebenen liegen.
+  const [loaded, setLoaded] = useState<MapLibreMap | null>(null);
+  const ready = loaded !== null;
   const [failed, setFailed] = useState(false);
   const callbacks = useRef(props);
   useEffect(() => {
@@ -105,7 +108,7 @@ export function MapCanvas(props: Props) {
         instance.on("moveend", report);
         report();
         map.current = instance;
-        setReady(true);
+        setLoaded(instance);
       });
     })().catch(() => setFailed(true));
 
@@ -113,7 +116,7 @@ export function MapCanvas(props: Props) {
       cancelled = true;
       instance?.remove();
       map.current = null;
-      setReady(false);
+      setLoaded(null);
     };
   }, []);
 
@@ -209,6 +212,7 @@ export function MapCanvas(props: Props) {
           in der Liste.
         </p>
       )}
+      <RadarControl map={loaded} />
     </div>
   );
 }
