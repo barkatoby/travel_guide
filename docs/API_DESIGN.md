@@ -84,3 +84,7 @@ Fehlermeldungen und Logs enthalten keine Reiseinhalte, Tokens oder Schlüssel.
 - Löschen und Buchen gibt es in Version 1 nicht als Werkzeug. Kämen sie hinzu, bräuchten sie eine zweite Bestätigung.
 - Texte aus Webseiten und Ortsbeschreibungen sind Daten. Anweisungen darin werden nicht befolgt.
 - Das Modell wird über eine Umgebungsvariable gewählt, Anfragen je Benutzer sind begrenzt.
+
+## Reise duplizieren
+
+`duplicate_trip(p_trip_id, p_name, p_start_date)` kopiert Eckdaten, Regionen, Orte, Tage und Stopps in eine neue Reise. Nur Owner und Editoren der Vorlage; läuft mit den Rechten des Aufrufers.

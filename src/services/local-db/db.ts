@@ -45,10 +45,20 @@ export interface Operation {
   reason?: string;
 }
 
+/** Bilddatei auf dem Gerät. `id` ist die der Zeile in `media`. */
+export interface LocalFile {
+  id: string;
+  path: string;
+  /** null: nur vorgemerkt, um die Datei auf dem Server zu löschen. */
+  blob: Blob | null;
+  state: "upload" | "stored";
+}
+
 /** Eine Datenbank je Benutzer: Daten verschiedener Konten mischen sich nie. */
 export class LocalDb extends Dexie {
   outbox!: Table<Operation, number>;
   meta!: Table<{ key: string; value: unknown }, string>;
+  files!: Table<LocalFile, string>;
 
   constructor(userId: string) {
     super(`travel-${userId}`);
@@ -57,6 +67,7 @@ export class LocalDb extends Dexie {
       outbox: "++seq, record_id",
       meta: "key",
     });
+    this.version(2).stores({ files: "id" });
   }
 
   rows(table: SyncedTable): Table<AnyRow, string> {

@@ -1,6 +1,7 @@
 import { emitDataChanged } from "@/lib/data-events";
-import { LocalDb, type Operation } from "../local-db/db";
+import { LocalDb, type LocalFile, type Operation } from "../local-db/db";
 import { DataError, toDataError } from "../data/errors";
+import { flushFiles } from "./files";
 import { SyncEngine, type Change } from "./engine";
 import { supabaseTransport } from "./transport";
 
@@ -13,6 +14,8 @@ export interface SyncStatus {
   lastSync: string | null;
   pending: number;
   problems: number;
+  /** Fotos, die noch hochgeladen werden. */
+  uploads: number;
   hasData: boolean;
 }
 
@@ -22,6 +25,7 @@ const INITIAL: SyncStatus = {
   lastSync: null,
   pending: 0,
   problems: 0,
+  uploads: 0,
   hasData: false,
 };
 const FIRST_SYNC_TIMEOUT_MS = 6000;
@@ -44,9 +48,10 @@ export function subscribeStatus(listener: () => void) {
 
 async function refreshStatus(change: Partial<SyncStatus> = {}) {
   if (!engine) return;
-  const [open, lastSync] = await Promise.all([
+  const [open, lastSync, uploads] = await Promise.all([
     engine.db.outbox.toArray(),
     engine.db.meta.get("lastSync"),
+    engine.db.files.filter((f) => f.state === "upload").count(),
   ]);
   const problem = (op: Operation) =>
     op.status === "conflict" || op.status === "failed";
@@ -55,6 +60,7 @@ async function refreshStatus(change: Partial<SyncStatus> = {}) {
     ...change,
     pending: open.filter((op) => !problem(op)).length,
     problems: open.filter(problem).length,
+    uploads,
     lastSync: (lastSync?.value as string) ?? null,
     hasData: !!lastSync,
   };
@@ -67,6 +73,7 @@ export async function syncNow(options?: { full?: boolean }) {
   await refreshStatus({ syncing: true });
   try {
     await engine.sync(options);
+    await flushFiles(engine);
     await refreshStatus({ syncing: false, error: null });
   } catch (error) {
     await refreshStatus({
@@ -192,5 +199,12 @@ export async function resolveConflict(seq: number, keep: "mine" | "server") {
 
 export async function discardOperation(seq: number) {
   await current().discard(seq);
+  await refreshStatus();
+}
+
+/** Legt eine Bilddatei auf dem Gerät ab; hochgeladen wird beim Abgleich. */
+export async function putFile(file: LocalFile) {
+  const db = await localDb();
+  await db.files.put(file);
   await refreshStatus();
 }

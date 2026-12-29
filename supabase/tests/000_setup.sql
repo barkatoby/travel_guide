@@ -85,7 +85,7 @@ begin
   insert into public.journal_entries (id, trip_id, visibility)
     values ('90000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'shared');
   insert into public.media (trip_id, journal_entry_id, kind, storage_path, visibility)
-    values ('a0000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000001', 'photo', 'test/1', 'shared');
+    values ('a0000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000001', 'photo', 'a0000000-0000-0000-0000-000000000001/1', 'shared');
   reset role;
 end;
 $$;

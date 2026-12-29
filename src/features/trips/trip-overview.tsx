@@ -2,12 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
-import { tripSchema } from "@/domain/forms";
+import { Field } from "@/components/field";
+import { Input } from "@/components/ui/input";
+import { duplicateSchema, tripSchema } from "@/domain/forms";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { formatMoney } from "@/lib/format";
-import { deleteTrip, updateTrip } from "@/services/data/trips";
+import { deleteTrip, duplicateTrip, updateTrip } from "@/services/data/trips";
 import { TripMembers } from "./trip-members";
 import { TripFields } from "./trip-fields";
+import { Cover } from "./trip-cover";
 import { TripFrame } from "./trip-frame";
 
 export function TripOverview({ tripId }: { tripId: string }) {
@@ -16,6 +19,7 @@ export function TripOverview({ tripId }: { tripId: string }) {
     <TripFrame tripId={tripId} tab="overview">
       {(trip, reload) => (
         <>
+          <Cover trip={trip} />
           <section className="flex flex-col gap-3">
             {trip.description && (
               <p className="max-w-prose whitespace-pre-line">
@@ -27,6 +31,10 @@ export function TripOverview({ tripId }: { tripId: string }) {
               <dd>{trip.travel_type ?? "Nicht angegeben"}</dd>
               <dt className="text-muted-foreground">Länder</dt>
               <dd>{trip.country_codes.join(", ") || "Nicht angegeben"}</dd>
+              <dt className="text-muted-foreground">Regionen</dt>
+              <dd className="break-words">
+                {trip.regions.join(", ") || "Nicht angegeben"}
+              </dd>
               <dt className="text-muted-foreground">Budget</dt>
               <dd>
                 {trip.budget === null
@@ -35,7 +43,7 @@ export function TripOverview({ tripId }: { tripId: string }) {
               </dd>
             </dl>
             {canOnTrip(trip.role, "trip:edit-content") && (
-              <div>
+              <div className="flex flex-wrap gap-2">
                 <FormDialog
                   title="Reise bearbeiten"
                   trigger="Reise bearbeiten"
@@ -48,6 +56,41 @@ export function TripOverview({ tripId }: { tripId: string }) {
                   }}
                 >
                   {(errors) => <TripFields trip={trip} errors={errors} />}
+                </FormDialog>
+                <FormDialog
+                  title="Als Vorlage duplizieren"
+                  trigger="Duplizieren"
+                  triggerProps={{ variant: "outline" }}
+                  schema={duplicateSchema}
+                  submitLabel="Kopie anlegen"
+                  onSubmit={async (input) => {
+                    router.push(
+                      `/reisen/${await duplicateTrip(trip.id, input)}`,
+                    );
+                  }}
+                >
+                  {(errors) => (
+                    <>
+                      <p className="text-sm text-muted-foreground">
+                        Übernommen werden Eckdaten, Regionen, Orte und
+                        Tagesplan. Mitglieder, Buchungen, Kosten, Journal und
+                        Fotos nicht.
+                      </p>
+                      <Field label="Name" error={errors.name}>
+                        <Input
+                          name="name"
+                          defaultValue={`${trip.name} (Kopie)`}
+                        />
+                      </Field>
+                      <Field
+                        label="Neuer Beginn"
+                        hint="Leer lassen, um die Daten zu behalten."
+                        error={errors.start_date}
+                      >
+                        <Input name="start_date" type="date" />
+                      </Field>
+                    </>
+                  )}
                 </FormDialog>
               </div>
             )}

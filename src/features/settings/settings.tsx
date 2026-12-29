@@ -20,7 +20,8 @@ export function Settings() {
   const user = useUser();
   const profile = useQuery(`profile:${user.id}`, () => getProfile(user.id));
   const [saved, setSaved] = useState<string | null>(null);
-  const { pending, problems } = useSyncStatus();
+  const { pending, problems, uploads } = useSyncStatus();
+  const open = pending + problems + uploads;
 
   return (
     <>
@@ -71,12 +72,12 @@ export function Settings() {
         <Link href="/abgleich" className="py-2 underline">
           Abgleich und Offline-Daten
         </Link>
-        {pending + problems > 0 ? (
+        {open > 0 ? (
           <ConfirmButton
             trigger="Abmelden"
             triggerProps={{ variant: "outline" }}
             title="Trotz offener Änderungen abmelden?"
-            description={`${pending + problems} Änderungen sind noch nicht übertragen. Beim Abmelden werden die Daten auf diesem Gerät gelöscht, diese Änderungen gehen verloren.`}
+            description={`${open} Änderungen oder Fotos sind noch nicht übertragen. Beim Abmelden werden die Daten auf diesem Gerät gelöscht, diese Änderungen gehen verloren.`}
             confirmLabel="Abmelden und verwerfen"
             onConfirm={leave}
           />

@@ -72,12 +72,31 @@ export const tripSchema = z
       ),
     currency,
     country_codes: countryCodes,
+    regions: z
+      .string()
+      .default("")
+      .transform((value) => {
+        const names = value.split(/[,;\n]+/).map((name) => name.trim());
+        // Gleiche Namen zählen einmal, unabhängig von der Schreibweise.
+        return [
+          ...new Map(
+            names.filter(Boolean).map((n) => [n.toLowerCase(), n]),
+          ).values(),
+        ];
+      })
+      .pipe(z.array(z.string().max(100, "Höchstens 100 Zeichen je Region."))),
   })
   .refine((t) => !t.start_date || !t.end_date || t.end_date >= t.start_date, {
     path: ["end_date"],
     message: "Das Ende liegt vor dem Beginn.",
   });
 export type TripInput = z.output<typeof tripSchema>;
+
+export const duplicateSchema = z.object({
+  name: requiredText(200),
+  start_date: optionalDate,
+});
+export type DuplicateInput = z.output<typeof duplicateSchema>;
 
 export const placeSchema = z.object({
   name: requiredText(300),
@@ -145,6 +164,10 @@ export const daySchema = z.object({
   notes: optionalText(5000),
 });
 export type DayInput = z.output<typeof daySchema>;
+
+export const rearrangeSchema = z.object({
+  change: z.string().regex(/^(earlier|later|insert|merge|split:\d+)$/),
+});
 
 export const newDaySchema = z.object({
   date: z.iso.date("Bitte ein Datum wählen."),

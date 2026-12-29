@@ -19,7 +19,9 @@ Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort
 
 Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Es fehlen die Kartenpakete (Speicherort und Datenquelle offen) und ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
 
-Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Es fehlen Fotos (braucht Dateispeicher) und Wetter (Dienst offen). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
+Auftrag 2, Nachtrag: Regionen als freie Namen, Titelbild, Duplizieren einer Reise (ohne Mitglieder, Kosten, Journal, Buchungen und Fotos) sowie Tage verschieben, einfügen, teilen und zusammenführen. Dabei bleiben die Daten der Tage, ihr Inhalt wandert. Die Migrationen `20261229120000_trip_extras.sql` und `20261229120100_media_storage.sql` müssen im gehosteten Projekt eingespielt sein.
+
+Auftrag 6: Umgesetzt sind Budget (Reiter einer Reise: Ausgaben, Kurse, Kategorien, Tage, gleiche Anteile je Person) und Journal (Text, Zeit, Reisetag, Ort, Standort, privat oder geteilt), beides offline. „Geplant“ ist das Budget der Reise; geplante Einzelkosten kennt das Datenmodell nicht. Dazu kommen Aktivitäten (mit GPX-Import), Buchungen und Angaben zu Übernachtungsplätzen. Fotos im Journal und als Titelbild sind umgesetzt. Es fehlt das Wetter (Dienst offen). Ein Höhenprofil speichert das Datenmodell nicht: Von einer GPX-Datei bleiben Kennzahlen und Linie, ohne Verknüpfung zur Aktivität.
 
 Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
 

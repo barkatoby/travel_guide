@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, Loading } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { daySchema, newDaySchema } from "@/domain/forms";
+import { insertDay, mergeWithNext, splitDay, swapDays } from "@/domain/days";
+import { daySchema, newDaySchema, rearrangeSchema } from "@/domain/forms";
 import {
   addDays as shiftDate,
   datesBetween,
@@ -22,6 +23,7 @@ import {
   addDays,
   deleteDay,
   getItinerary,
+  rearrangeDays,
   setDayStops,
   updateDay,
   type TripDay,
@@ -126,6 +128,8 @@ export function DayPlan({
           <DayCard
             key={day.id}
             number={index + 1}
+            last={index === days.length - 1}
+            tripId={tripId}
             day={day}
             places={places}
             canEdit={canEdit}
@@ -145,6 +149,8 @@ export function DayPlan({
 
 function DayCard({
   number,
+  last,
+  tripId,
   day,
   places,
   canEdit,
@@ -155,6 +161,8 @@ function DayCard({
   reload,
 }: {
   number: number;
+  last: boolean;
+  tripId: string;
   day: TripDay;
   places: Stop[];
   canEdit: boolean;
@@ -311,7 +319,51 @@ function DayCard({
         </p>
       )}
       {canEdit && (
-        <div className="mt-2 flex justify-end">
+        <div className="mt-2 flex justify-end gap-2">
+          <FormDialog
+            title={`${label} umstellen`}
+            trigger="Umstellen"
+            triggerLabel={`${label} umstellen`}
+            triggerProps={{ variant: "ghost" }}
+            schema={rearrangeSchema}
+            submitLabel="Umstellen"
+            onSubmit={async ({ change }) => {
+              const i = number - 1;
+              await rearrangeDays(tripId, (days) => {
+                if (change === "earlier") return swapDays(days, i, -1);
+                if (change === "later") return swapDays(days, i, 1);
+                if (change === "insert") return insertDay(days, i);
+                if (change === "merge") return mergeWithNext(days, i);
+                return splitDay(days, i, Number(change.split(":")[1]));
+              });
+              reload();
+            }}
+          >
+            {() => (
+              <Field
+                label="Was soll passieren?"
+                hint="Die Daten der Tage bleiben, ihr Inhalt wandert."
+              >
+                <Select name="change">
+                  {number > 1 && (
+                    <option value="earlier">Einen Tag früher</option>
+                  )}
+                  {!last && <option value="later">Einen Tag später</option>}
+                  <option value="insert">Leeren Tag davor einfügen</option>
+                  {!last && (
+                    <option value="merge">
+                      Mit Tag {number + 1} zusammenführen
+                    </option>
+                  )}
+                  {stops.slice(1).map((stop, k) => (
+                    <option key={stop.linkId} value={`split:${k + 1}`}>
+                      Ab {stop.name} einen neuen Tag beginnen
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
+          </FormDialog>
           <ConfirmButton
             trigger="Tag löschen"
             triggerLabel={`${label} löschen`}

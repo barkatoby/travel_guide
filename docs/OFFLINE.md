@@ -9,10 +9,12 @@
 ## Was nur online geht
 
 - Anmelden, Passwort ändern.
-- Eine Reise anlegen oder endgültig löschen, Einladungen, Mitgliederrollen.
+- Eine Reise anlegen, duplizieren oder endgültig löschen, Einladungen, Mitgliederrollen.
 - Das Kartenbild. Ohne Verbindung erscheinen Orte und Linien auf leerem Grund.
 
-Ausgaben und Journaleinträge lassen sich ebenfalls offline erfassen.
+Ausgaben und Journaleinträge lassen sich ebenfalls offline erfassen. Fotos werden auf dem Gerät vorgemerkt und beim nächsten Abgleich hochgeladen.
+
+Fotos anderer sind offline nur sichtbar, wenn sie vorher einmal angezeigt wurden.
 
 ## Aufbau
 

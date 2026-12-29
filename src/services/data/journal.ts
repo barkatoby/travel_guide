@@ -5,6 +5,8 @@ import {
   type Coordinates,
 } from "@/domain/places";
 import type { Row } from "../local-db/db";
+import type { Change } from "../sync/engine";
+import { photosOfEntry, removePhoto } from "./media";
 import { localDb, save } from "../sync/session";
 
 export interface JournalEntry {
@@ -61,7 +63,17 @@ export async function saveEntry(
       ? { type: "Point", coordinates: [coordinates.lng, coordinates.lat] }
       : null,
   };
+  const id = existingId ?? crypto.randomUUID();
   await save([
+    // Fotos folgen der Sichtbarkeit ihres Eintrags.
+    ...(await photosOfEntry(id))
+      .filter((photo) => photo.visibility !== input.visibility)
+      .map((photo): Change => ({
+        table: "media",
+        id: photo.id,
+        action: "update",
+        fields: { visibility: input.visibility },
+      })),
     existingId
       ? {
           table: "journal_entries",
@@ -72,15 +84,17 @@ export async function saveEntry(
         }
       : {
           table: "journal_entries",
-          id: crypto.randomUUID(),
+          id,
           action: "insert",
           fields: { ...fields, trip_id: tripId },
           local: { ...local, trip_id: tripId, created_by: userId },
         },
   ]);
+  return id;
 }
 
 export async function deleteEntry(id: string) {
+  for (const photo of await photosOfEntry(id)) await removePhoto(photo.id);
   await save([
     {
       table: "journal_entries",

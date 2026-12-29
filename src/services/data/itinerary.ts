@@ -1,4 +1,6 @@
+import type { DayContent } from "@/domain/days";
 import type { DayInput } from "@/domain/forms";
+import { addDays as addDaysToDate } from "@/domain/trips";
 import type { Row } from "../local-db/db";
 import type { Change } from "../sync/engine";
 import { localDb, save } from "../sync/session";
@@ -84,6 +86,89 @@ export async function deleteDay(dayId: string) {
     action: "update",
     fields: { deleted_at: new Date().toISOString() },
   });
+  await save(changes);
+}
+
+/** Wendet eine Umstellung (domain/days) auf alle Reisetage an. */
+export async function rearrangeDays(
+  tripId: string,
+  change: (days: DayContent[]) => DayContent[],
+) {
+  const db = await localDb();
+  const { days, places } = await getItinerary(tripId);
+  const activities = (
+    (await db.rows("activities").toArray()) as unknown as Row<"activities">[]
+  ).filter((a) => a.trip_id === tripId && !a.deleted_at);
+  const before: DayContent[] = days.map((day) => ({
+    title: day.title,
+    notes: day.notes,
+    start_place_id: day.start_place_id,
+    end_place_id: day.end_place_id,
+    overnight_place_id: day.overnight_place_id,
+    stops: places.filter((p) => p.dayId === day.id).map((p) => p.linkId),
+    activities: activities
+      .filter((a) => a.trip_day_id === day.id)
+      .map((a) => a.id),
+  }));
+  const after = change(before);
+  if (after === before) return;
+
+  const changes: Change[] = [];
+  const ids = days.map((d) => d.id);
+  // Braucht es mehr Tage, kommen sie hinten an.
+  for (let i = days.length; i < after.length; i++) {
+    const id = crypto.randomUUID();
+    const date = addDaysToDate(days[days.length - 1].date, i - days.length + 1);
+    ids.push(id);
+    changes.push({
+      table: "trip_days",
+      id,
+      action: "insert",
+      fields: { trip_id: tripId, date },
+      local: { position: 0, trip_id: tripId, date },
+    });
+  }
+  after.forEach((content, i) => {
+    const { stops, activities: own, ...fields } = content;
+    const old = before[i];
+    const changed = (Object.keys(fields) as (keyof typeof fields)[]).some(
+      (key) => !old || old[key] !== fields[key],
+    );
+    if (changed) {
+      changes.push({
+        table: "trip_days",
+        id: ids[i],
+        action: "update",
+        fields,
+      });
+    }
+    stops.forEach((id, position) => {
+      if (old?.stops[position] === id) return;
+      changes.push({
+        table: "trip_places",
+        id,
+        action: "update",
+        fields: { trip_day_id: ids[i], position },
+      });
+    });
+    for (const id of own) {
+      if (old?.activities.includes(id)) continue;
+      changes.push({
+        table: "activities",
+        id,
+        action: "update",
+        fields: { trip_day_id: ids[i] },
+      });
+    }
+  });
+  for (const id of ids.slice(after.length)) {
+    changes.push({
+      table: "trip_days",
+      id,
+      action: "update",
+      fields: { deleted_at: new Date().toISOString() },
+    });
+  }
   await save(changes);
 }
 
