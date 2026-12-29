@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { pathLength } from "@/domain/geo";
 import { MAX_WAYPOINTS } from "@/domain/routing";
+
+const MAX_DAY_METERS = 3_000_000;
 
 export const routeRequestSchema = z.object({
   points: z
@@ -10,7 +13,9 @@ export const routeRequestSchema = z.object({
       }),
     )
     .min(2)
-    .max(MAX_WAYPOINTS),
+    .max(MAX_WAYPOINTS)
+    // Weiter fährt niemand an einem Tag; die Auswertung bliebe endlos.
+    .refine((points) => pathLength(points) <= MAX_DAY_METERS),
   avoidFerries: z.boolean(),
   unpaved: z.boolean().optional(),
   height: z.number().min(0.5).max(10).optional(),

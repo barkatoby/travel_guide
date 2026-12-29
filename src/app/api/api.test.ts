@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { withinLimit } from "@/services/routing/api";
 import { GET } from "./geocode/route";
 import { POST } from "./routes/calculate/route";
 
@@ -33,6 +34,13 @@ describe("Route Handler", () => {
     expect((await post(request, "")).status).toBe(401);
     getUser.mockResolvedValue({ data: { user: null }, error: new Error() });
     expect((await post(request)).status).toBe(401);
+  });
+
+  it("begrenzt die Anfragen je Konto", () => {
+    expect(withinLimit("x", 2, 0)).toBe(true);
+    expect(withinLimit("x", 2, 1)).toBe(true);
+    expect(withinLimit("x", 2, 2)).toBe(false);
+    expect(withinLimit("x", 2, 3_600_001)).toBe(true);
   });
 
   it("lehnt ungültige Eingaben ab", async () => {

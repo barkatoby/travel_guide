@@ -93,12 +93,17 @@ export function dayDistances(
       vehicle,
     };
     const key = waypoints.length > 1 ? routeKey(waypoints, options) : null;
-    const route = byId.get(leg.dayId);
-    const road =
+    const fits = (r: ComputedRoute | undefined) =>
       !!key &&
-      route?.source === ROUTE_SOURCE &&
-      route.inputKey === key &&
-      route.path.length > 1;
+      r?.source === ROUTE_SOURCE &&
+      r.inputKey === key &&
+      r.path.length > 1;
+    // Nach „Diese nehmen“ passt die gespeicherte Alternative schon.
+    const route = [
+      byId.get(leg.dayId),
+      byId.get(alternativeId(leg.dayId)),
+    ].find(fits);
+    const road = !!route;
     const alternativeKey =
       key && !options.unpaved
         ? routeKey(waypoints, { ...options, unpaved: true })
@@ -106,13 +111,14 @@ export function dayDistances(
     const other = alternativeKey
       ? byId.get(alternativeId(leg.dayId))
       : undefined;
-    const checked = !!other && other.inputKey === alternativeKey;
+    // Ohne Schotterangabe gilt sie nicht als geprüft und wird nachgeholt.
+    const checked =
+      !!other && other.inputKey === alternativeKey && other.unpavedM != null;
     const worthIt =
       road &&
       checked &&
       route!.unpavedM != null &&
-      other.unpavedM != null &&
-      other.unpavedM - route!.unpavedM >= UNPAVED_GAIN_M;
+      other!.unpavedM! - route!.unpavedM! >= UNPAVED_GAIN_M;
     return {
       ...leg,
       waypoints,
@@ -126,7 +132,7 @@ export function dayDistances(
       unpavedM: road ? (route!.unpavedM ?? null) : null,
       alternativeKey,
       alternativeChecked: checked,
-      alternative: worthIt ? other : null,
+      alternative: worthIt ? other! : null,
     };
   });
 }

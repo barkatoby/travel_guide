@@ -113,6 +113,17 @@ describe("Schotter-Alternative", () => {
     expect(show(2500).alternativeChecked).toBe(true);
   });
 
+  it("nimmt nach der Wahl die gespeicherte Alternative", () => {
+    const [d] = dayDistances(
+      [{ ...days[0], use_unpaved: true }],
+      [],
+      places,
+      [main, other(9000)],
+      null,
+    );
+    expect(d).toMatchObject({ road: true, unpavedM: 9000 });
+  });
+
   it("sucht keine, wenn Schotter schon gewählt ist", () => {
     const [d] = dayDistances(
       [{ ...days[0], use_unpaved: true }],

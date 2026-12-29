@@ -23,6 +23,10 @@ const failed = new Map<string, { message: string; until: number }>();
 let pausedUntil = 0;
 let pauseMessage = "";
 const running = new Set<string>();
+/** Ausfälle in Folge; erst der zweite hält alles an. */
+let outages = 0;
+/** Routen ohne Schotterangabe nicht sofort noch einmal holen. */
+const untraced = new Map<string, number>();
 
 export function routeProblem(key: string | null): string | null {
   if (!key) return null;
@@ -45,6 +49,23 @@ function jobs(distances: DayDistance[]): Job[] {
     if (day.key && !day.road) {
       const { unpaved } = day.options;
       return [{ day, id: day.dayId, kind: "planned", key: day.key, unpaved }];
+    }
+    // Ohne Schotterangabe lässt sich nichts vergleichen: nachholen.
+    if (
+      day.road &&
+      day.alternativeKey &&
+      day.unpavedM === null &&
+      (untraced.get(day.key!) ?? 0) < Date.now()
+    ) {
+      return [
+        {
+          day,
+          id: day.dayId,
+          kind: "planned",
+          key: day.key!,
+          unpaved: false,
+        },
+      ];
     }
     // Die Alternative erst, wenn die Route des Tages steht.
     if (day.road && day.alternativeKey && !day.alternativeChecked) {
@@ -139,16 +160,20 @@ async function calculate(tripId: string, job: Job) {
         ...(vehicle.topSpeed && { topSpeed: vehicle.topSpeed }),
       }),
     });
+    outages = 0;
+    if (result.unpavedM === null) {
+      untraced.set(key, Date.now() + RETRY_AFTER_MS);
+    }
     await store(tripId, job, result);
   } catch (error) {
     const status = error instanceof RequestError ? error.status : null;
     const message = (error as Error).message;
-    if (status === 422) {
-      failed.set(key, { message, until: Infinity });
-    } else if (status === null) {
-      // Speichern abgelehnt, etwa weil ein anderes Gerät schneller war.
-      failed.set(key, { message, until: Date.now() + RETRY_AFTER_MS });
-    } else {
+    // Ohne Netz geht es beim nächsten „online“ sofort weiter.
+    if (status === 0) return;
+    const until = status === 422 ? Infinity : Date.now() + RETRY_AFTER_MS;
+    failed.set(key, { message, until });
+    // Ein einzelner Tag soll die übrigen nicht aufhalten.
+    if (status === 429 || (status !== null && status >= 500 && ++outages > 1)) {
       pausedUntil = Date.now() + RETRY_AFTER_MS;
       pauseMessage = message;
     }

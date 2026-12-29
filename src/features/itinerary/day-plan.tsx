@@ -157,7 +157,8 @@ export function DayPlan({
             reload={plan.reload}
             distance={routing.data?.distances.find((d) => d.dayId === day.id)}
             unlocated={[
-              day.start_place_id,
+              // Auch der vom Vortag geerbte Start.
+              routing.data?.distances.find((d) => d.dayId === day.id)?.fromId,
               ...places.filter((p) => p.dayId === day.id).map((p) => p.placeId),
               day.end_place_id,
               day.overnight_place_id,

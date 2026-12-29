@@ -17,11 +17,15 @@ const TRACE_CHUNK_M = 150_000;
 const TRACE_CHUNK_POINTS = 15_000;
 const WHAT = "Die Routenberechnung";
 
+const MAX_QUEUED = 20;
 let queue: Promise<unknown> = Promise.resolve();
+let queued = 0;
 
 /** Hält den Abstand, auch wenn mehrere Anfragen gleichzeitig kommen. */
 function spaced<T>(task: () => Promise<T>): Promise<T> {
-  const result = queue.then(task);
+  if (queued >= MAX_QUEUED) return Promise.reject(rateLimited(WHAT));
+  queued++;
+  const result = queue.then(task).finally(() => queued--);
   queue = result
     .catch(() => {})
     .then(() => new Promise((r) => setTimeout(r, SPACING_MS)));
@@ -123,8 +127,8 @@ export async function calculateRoute(
   fetcher: typeof fetch = fetch,
 ): Promise<RouteResult> {
   const response = await post("route", valhallaBody(request), fetcher).catch(
-    () => {
-      throw unavailable(WHAT);
+    (error) => {
+      throw error instanceof ServiceError ? error : unavailable(WHAT);
     },
   );
   if (response.status === 429) throw rateLimited(WHAT);

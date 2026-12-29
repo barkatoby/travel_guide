@@ -3,7 +3,7 @@ import { searchAddress } from "@/services/routing/geoapify";
 import { searchTextSchema } from "@/services/routing/schema";
 
 export async function GET(request: Request) {
-  return respond(request, async () => {
+  return respond(request, { name: "geocode", perHour: 300 }, async () => {
     const text = searchTextSchema.safeParse(
       new URL(request.url).searchParams.get("text"),
     );

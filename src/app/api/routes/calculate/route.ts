@@ -3,7 +3,7 @@ import { routeRequestSchema } from "@/services/routing/schema";
 import { calculateRoute } from "@/services/routing/valhalla";
 
 export async function POST(request: Request) {
-  return respond(request, async () => {
+  return respond(request, { name: "route", perHour: 200 }, async () => {
     const input = routeRequestSchema.safeParse(
       await request.json().catch(() => null),
     );

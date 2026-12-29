@@ -432,7 +432,11 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
         <Stat
           name={
             (progress.today ? "Strecke bis heute" : "Strecke") +
-            totalNote(data.legs)
+            totalNote(
+              progress.today
+                ? data.legs.filter((l) => l.date <= today)
+                : data.legs,
+            )
           }
           value={
             total === 0

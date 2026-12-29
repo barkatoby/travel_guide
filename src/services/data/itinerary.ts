@@ -129,6 +129,8 @@ export async function rearrangeDays(
     start_place_id: day.start_place_id,
     end_place_id: day.end_place_id,
     overnight_place_id: day.overnight_place_id,
+    avoid_ferries: day.avoid_ferries,
+    use_unpaved: day.use_unpaved,
     stops: places.filter((p) => p.dayId === day.id).map((p) => p.linkId),
     activities: activities
       .filter((a) => a.trip_day_id === day.id)

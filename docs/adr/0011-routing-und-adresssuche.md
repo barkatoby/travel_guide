@@ -23,5 +23,5 @@ An einer Brücke mit rund 3,8 m Durchfahrt führt die Route bei 3,5 m hindurch u
 - Der Server wird von Freiwilligen betrieben: höchstens eine Anfrage je Sekunde, keine Zusage. Fällt er aus, bleibt die Luftlinie. Ein Tag braucht bis zu vier Anfragen oder mehr, eine ganze Reise also einige Minuten im Hintergrund.
 - Der Abstand zwischen Anfragen gilt je Serverinstanz.
 - Höhen zählen nur, soweit sie in OpenStreetMap stehen. Länge, Gewicht und Waldwege beeinflussen die Route nicht.
-- Die Registrierung ist offen; fremde Konten können die Kontingente belasten.
+- Die Registrierung ist offen; fremde Konten können die Kontingente belasten. Begrenzt wird je Konto (200 Routen, 300 Suchen je Stunde), je Anfrage auf 3000 km Luftlinie und die Warteschlange auf 20, jeweils je Serverinstanz.
 - Eine duplizierte Reise übernimmt Fahrzeug und Schalter nicht.
