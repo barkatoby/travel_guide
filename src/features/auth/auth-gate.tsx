@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { SyncBanner } from "@/features/offline/sync-banner";
+import { MapPrompt } from "@/features/offline-maps/prompt";
 import { AppShell } from "@/components/layout/app-shell";
 import { Loading } from "@/components/states";
 import { rememberInvitation } from "@/lib/invitation-token";
@@ -39,7 +40,15 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (user === null) return <LoginForm />;
   // Bei einem Kontowechsel beginnt jede Ansicht leer.
   return (
-    <AppShell key={user.id} banner={<SyncBanner />}>
+    <AppShell
+      key={user.id}
+      banner={
+        <>
+          <SyncBanner />
+          <MapPrompt userId={user.id} />
+        </>
+      }
+    >
       {children}
     </AppShell>
   );

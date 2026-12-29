@@ -15,13 +15,24 @@ const SERVICES = [
   "https://tilecache.rainviewer.com",
 ];
 
+/** Kartenquelle der Offline-Karten, nur dieser eine Speicherbereich. */
+const MAP_ARCHIVE =
+  "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/";
+
 interface Options {
   supabaseUrl?: string;
   mapStyleUrl?: string;
+  mapArchiveUrl?: string;
   dev?: boolean;
 }
 
-export function securityHeaders({ supabaseUrl, mapStyleUrl, dev }: Options) {
+export function securityHeaders({
+  supabaseUrl,
+  mapStyleUrl,
+  mapArchiveUrl,
+  dev,
+}: Options) {
+  const archive = mapArchiveUrl ? new URL(mapArchiveUrl).origin : MAP_ARCHIVE;
   const origins = (...urls: (string | undefined)[]) =>
     urls
       .filter((u) => u !== undefined && u !== "")
@@ -34,7 +45,7 @@ export function securityHeaders({ supabaseUrl, mapStyleUrl, dev }: Options) {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `connect-src 'self' ${external}`,
+    `connect-src 'self' ${external} ${archive}`,
     `img-src 'self' data: blob: ${external}`,
     "font-src 'self'",
     "worker-src 'self' blob:",

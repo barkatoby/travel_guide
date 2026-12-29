@@ -10,7 +10,8 @@
 
 - Anmelden, Passwort ändern.
 - Eine Reise anlegen, duplizieren oder endgültig löschen, Einladungen, Mitgliederrollen.
-- Das Kartenbild. Ohne Verbindung erscheinen Orte und Linien auf leerem Grund.
+- Die Online-Karte. Ohne Verbindung zeigt die Karte die gespeicherten [Offline-Karten](KARTEN.md#offline-karten), außerhalb davon leeren Grund.
+- Offline-Karten laden.
 
 Ausgaben und Journaleinträge lassen sich ebenfalls offline erfassen. Fotos werden auf dem Gerät vorgemerkt und beim nächsten Abgleich hochgeladen.
 
@@ -28,7 +29,7 @@ Fotos anderer sind offline nur sichtbar, wenn sie vorher einmal angezeigt wurden
 
 Der Service Worker speichert nur Programmdateien. Schlägt der Aufruf einer Seite fehl, liefert er `/offline`; diese zeigt anhand der Adresse die passende Ansicht aus den lokalen Daten. Eine neue Route muss deshalb auch in `offline-router.tsx` stehen.
 
-Beim Abmelden werden die lokalen Daten gelöscht. Stehen noch Änderungen an, fragt die App vorher.
+Beim Abmelden werden die lokalen Daten gelöscht. Offline-Karten bleiben, ihre Namen werden entfernt. Stehen noch Änderungen an, fragt die App vorher.
 
 ## Grenzen des Browsers
 
@@ -38,7 +39,7 @@ Beim Abmelden werden die lokalen Daten gelöscht. Stehen noch Änderungen an, fr
 
 ## Noch nicht umgesetzt
 
-- Kartenpakete (PMTiles, [ADR 0005](adr/0005-offline-karten.md)): Download, Prüfung, Verwaltung. Dafür fehlen ein Speicherort und die Wahl der Datenquelle.
+- Laden im Hintergrund: Eine Offline-Karte lädt nur, solange die App offen ist.
 - Test auf einem echten iPhone.
 
 ## Prüfen

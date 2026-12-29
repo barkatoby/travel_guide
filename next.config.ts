@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       headers: securityHeaders({
         supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
         mapStyleUrl: process.env.NEXT_PUBLIC_MAP_STYLE_URL,
+        mapArchiveUrl: process.env.NEXT_PUBLIC_MAP_ARCHIVE_URL,
         dev: process.env.NODE_ENV === "development",
       }),
     },
