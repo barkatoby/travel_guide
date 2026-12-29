@@ -17,7 +17,19 @@ Der Kartenanbieter erfährt beim Laden die IP-Adresse des Geräts und den betrac
 
 ## Anbieter wechseln
 
-`src/services/maps/provider.ts` ist die einzige Stelle, die den Anbieter kennt. `NEXT_PUBLIC_MAP_STYLE_URL` setzt einen anderen MapLibre-Stil. Die darin verwendete Schrift für Zahlen an gebündelten Punkten steht als `labelFont` im Adapter. Die Offline-Pakete aus Auftrag 4 folgen [ADR 0005](adr/0005-offline-karten.md).
+`src/services/maps/provider.ts` ist die einzige Stelle, die den Anbieter kennt. `NEXT_PUBLIC_MAP_STYLE_URL` setzt einen anderen MapLibre-Stil. Die darin verwendete Schrift für Zahlen an gebündelten Punkten steht als `labelFont` im Adapter.
+
+## Offline-Karten
+
+Ohne Netz zeigt die Karte gespeicherte Kacheln der [Protomaps-Weltkarte](https://source.coop/protomaps/openstreetmap) (OpenStreetMap, ODbL; Nennung dauerhaft auf der Karte) mit eigenem Stil ([ADR 0010](adr/0010-offline-kacheln.md)). `NEXT_PUBLIC_MAP_ARCHIVE_URL` setzt eine andere PMTiles-Datei. Schriften (SIL Open Font License) und Sprites liegen in `public/basemap`.
+
+| Karte      | Grob                   | Fein                  |
+| ---------- | ---------------------- | --------------------- |
+| Reiseroute | 100 km, Zoom 0 bis 11  | 10 km, Zoom 12 bis 14 |
+| Umgebung   | 600 km, Zoom 0 bis 10  | 10 km, Zoom 11 bis 14 |
+| Ausschnitt | gewählt, Zoom 0 bis 11 | keine                 |
+
+Die Quelle erfährt beim Laden die IP-Adresse und die angeforderten Kacheln, also ungefähr das Reisegebiet. Schon die Größenangabe braucht etwas Datenvolumen (gemessen: 1,8 MB für eine Route mit 14 Stationen), weil dafür das Inhaltsverzeichnis der Weltkarte gelesen wird.
 
 ## Technik
 

@@ -111,7 +111,8 @@ export async function prepare(
   // Je lange Etappe: wie viel nur ihretwegen dazukommt.
   const sizes = new Map(planned.refs.map((r) => [r.key, r.length]));
   const jumps: Jump[] = [];
-  for (const leg of legs.filter((l) => l.jump)) {
+  const long = new Map(legs.filter((l) => l.jump).map((l) => [l.key, l]));
+  for (const leg of long.values()) {
     const off = skip.includes(leg.key);
     const without = off ? tiles : routeTiles(legs, [...skip, leg.key]);
     let bytes = 0;

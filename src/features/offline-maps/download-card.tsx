@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { Checkbox } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { formatSize, startDownload, useDownload } from "./manager";
+import {
+  dismissError,
+  formatSize,
+  startDownload,
+  useDownload,
+} from "./manager";
 import { prepare, type Prepared, type Request } from "./requests";
 
 interface Props {
@@ -38,6 +43,7 @@ export function DownloadCard({
       (result) => {
         if (!current) return;
         setPrepared(result);
+        setError(null);
         setBusy(false);
       },
       (e: Error) => {
@@ -83,6 +89,7 @@ export function DownloadCard({
           label={jump.label}
           checked={!off.includes(jump.key)}
           onChange={() => {
+            setError(null);
             setBusy(true);
             setSkipped(
               off.includes(jump.key)
@@ -97,7 +104,7 @@ export function DownloadCard({
           <Button
             disabled={busy || !!running}
             onClick={() => {
-              void startDownload(prepared.map, prepared.plan);
+              startDownload(prepared.map, prepared.plan);
               onClose();
             }}
           >
@@ -116,12 +123,12 @@ export function DownloadProgress({ onCancel }: { onCancel: () => void }) {
   const { running, error } = useDownload();
   if (error) {
     return (
-      <p
-        role="alert"
-        className="rounded-lg border-l-4 border-signal bg-card p-3 text-sm"
-      >
-        {error}
-      </p>
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border-l-4 border-signal bg-card p-3 text-sm">
+        <p role="alert">{error}</p>
+        <Button variant="outline" onClick={dismissError}>
+          Schließen
+        </Button>
+      </div>
     );
   }
   if (!running) return null;

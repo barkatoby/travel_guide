@@ -17,7 +17,7 @@ Auftrag 2: Anmeldung, Übersicht, Reisen mit Rollen und Einladungen, Orte mit Fi
 
 Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort, Umkreissuche, Luftlinien je Reisetag und Navigation in externe Apps ist umgesetzt ([Karten](KARTEN.md)). Es fehlen Straßenrouten und eine Adresssuche, weil dafür Dienste gewählt werden müssen.
 
-Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Es fehlen die Kartenpakete (Speicherort und Datenquelle offen) und ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
+Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Offline-Karten entlang der Route sind umgesetzt ([ADR 0010](adr/0010-offline-kacheln.md)). Es fehlt ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
 
 Auftrag 2, Nachtrag: Regionen als freie Namen, Titelbild, Duplizieren einer Reise (ohne Mitglieder, Kosten, Journal, Buchungen und Fotos) sowie Tage verschieben, einfügen, teilen und zusammenführen. Dabei bleiben die Daten der Tage, ihr Inhalt wandert. Die Migrationen `20261229120000_trip_extras.sql` und `20261229120100_media_storage.sql` müssen im gehosteten Projekt eingespielt sein.
 
@@ -34,13 +34,13 @@ Auftrag 1: Migrationen und RLS-Tests bestehen lokal. Die Datenbank liegt in der 
 | Dienst für den Versand von Einladungen per E-Mail                  | Auftrag 2 |
 | Anbieter für Strecken und Fahrzeiten (das Lastenheft nennt keinen) | Auftrag 3 |
 | Anbieter für die Adress- und Ortssuche                             | Auftrag 3 |
-| Speicherort der Kartenpakete, abhängig von Dateigröße und Kosten   | Auftrag 4 |
 
 ## Größte Risiken
 
 | Risiko                                                           | Umgang damit                                                                      |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | iOS löscht lokale Daten bei Platzmangel oder langer Nichtnutzung | Früh auf einem echten iPhone testen, Verlust erkennen, erneuten Download anbieten |
-| Kartenpakete werden zu groß für ein Handy                        | Größe vor dem Bau messen, Zoomstufen begrenzen, Regionen teilen                   |
+| Offline-Karten werden zu groß für ein Handy                      | Größe vor dem Bau messen, Zoomstufen begrenzen, feinen Streifen schmal            |
 | Lücke in einer RLS-Policy                                        | Tests mit fremdem Benutzer für jede Tabelle                                       |
 | KI erfindet Orte oder Angaben                                    | Quellenpflicht, sichtbarer Prüfstatus, keine Koordinaten ohne Beleg               |
+| Die kostenlose Kartenquelle fällt weg                            | Quelle per Umgebungsvariable tauschbar, geladene Karten bleiben                   |

@@ -26,7 +26,11 @@ export type MapMeta = Parameters<typeof download>[2];
 
 const IDLE: State = { running: null, error: null };
 let state = IDLE;
-let controller: AbortController | null = null;
+let current: {
+  id: string;
+  controller: AbortController;
+  done: Promise<void>;
+} | null = null;
 let archive: Archive | null = null;
 const listeners = new Set<() => void>();
 
@@ -51,45 +55,78 @@ export const useDownload = () =>
 
 const source = () => (archive ??= openArchive(mapProvider.archiveUrl));
 
-export const plan = (
+export async function plan(
   keys: Set<number>,
   options?: Parameters<typeof planDownload>[3],
-) => planDownload(offlineStore(), source(), keys, options);
-
-function message(error: unknown) {
-  const name = (error as Error).name;
-  if (name === "QuotaExceededError") {
-    return "Der Speicher des Geräts ist voll. Lösche eine Karte und versuche es noch einmal.";
+) {
+  try {
+    return await planDownload(offlineStore(), source(), keys, options);
+  } catch (error) {
+    // pmtiles merkt sich auch Fehlschläge; beim nächsten Versuch neu öffnen.
+    archive = null;
+    throw error;
   }
-  if (name === "AbortError") return null;
-  return "Die Karte ließ sich nicht vollständig laden. Beim nächsten Versuch geht es bei den fehlenden Teilen weiter.";
 }
 
-export async function startDownload(map: MapMeta, planned: Plan) {
-  if (controller) return;
-  controller = new AbortController();
+/** Voller Speicher steckt bei Dexie oft in `inner` oder `failures`. */
+function quotaExceeded(error: unknown, depth = 0): boolean {
+  if (!error || typeof error !== "object" || depth > 3) return false;
+  const { name, inner, failures } = error as {
+    name?: string;
+    inner?: unknown;
+    failures?: unknown[];
+  };
+  return (
+    name === "QuotaExceededError" ||
+    quotaExceeded(inner, depth + 1) ||
+    !!failures?.some((failure) => quotaExceeded(failure, depth + 1))
+  );
+}
+
+const message = (error: unknown) =>
+  quotaExceeded(error)
+    ? "Der Speicher des Geräts ist voll. Lösche eine Karte und versuche es noch einmal."
+    : "Die Karte ließ sich nicht vollständig laden. Beim nächsten Versuch geht es bei den fehlenden Teilen weiter.";
+
+export function startDownload(map: MapMeta, planned: Plan) {
+  if (current) return;
+  const controller = new AbortController();
   const running = { name: map.name, done: 0, total: planned.bytes };
   set({ running, error: null });
-  try {
-    // Bittet den Browser, die Karten nicht von selbst zu räumen.
-    await navigator.storage?.persist?.();
-    await download(offlineStore(), source(), map, planned, {
-      signal: controller.signal,
-      onProgress: (done, total) =>
-        set({ running: { ...running, done, total }, error: null }),
-    });
-    set(IDLE);
-  } catch (error) {
-    set({ running: null, error: message(error) });
-  } finally {
-    controller = null;
-    emitDataChanged();
-  }
+  const run = async () => {
+    try {
+      // Bittet den Browser, die Karten nicht von selbst zu räumen.
+      await navigator.storage?.persist?.();
+      await download(offlineStore(), source(), map, planned, {
+        signal: controller.signal,
+        onProgress: (done, total) =>
+          set({ running: { ...running, done, total }, error: null }),
+      });
+      set(IDLE);
+    } catch (error) {
+      archive = null;
+      set({
+        running: null,
+        error: controller.signal.aborted ? null : message(error),
+      });
+    } finally {
+      current = null;
+      emitDataChanged();
+    }
+  };
+  current = { id: map.id, controller, done: run() };
 }
 
-export const cancelDownload = () => controller?.abort();
+/** Kehrt zurück, wenn nichts mehr geschrieben wird. */
+export async function cancelDownload() {
+  current?.controller.abort();
+  await current?.done;
+}
+
+export const dismissError = () => set(IDLE);
 
 export async function deleteMap(id: OfflineMap["id"]) {
+  if (current?.id === id) await cancelDownload();
   await offlineStore().deleteMap(id);
   emitDataChanged();
 }

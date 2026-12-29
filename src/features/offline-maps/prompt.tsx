@@ -43,14 +43,21 @@ function dismissals(): Record<string, Dismissal> {
 }
 
 function dismiss(offer: Offer) {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      ...dismissals(),
-      [offer.id]: { day: localToday(), signature: offer.signature },
-    }),
-  );
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...dismissals(),
+        [offer.id]: { day: localToday(), signature: offer.signature },
+      }),
+    );
+  } catch {
+    // Voller Speicher: Dann fragt die App beim nächsten Start wieder.
+  }
 }
+
+/** Beim Abmelden: auch „Später“ vergessen. */
+export const clearDismissals = () => localStorage.removeItem(STORAGE_KEY);
 
 async function findOffer(userId: string): Promise<Offer | null> {
   await offlineStore().verify();
@@ -58,18 +65,18 @@ async function findOffer(userId: string): Promise<Offer | null> {
   const today = localToday();
   const trips = await loadCoverage(userId);
   for (const trip of trips) {
+    const due = {
+      today,
+      firstDay: trip.firstDay,
+      lastDay: trip.lastDay,
+      signature: trip.signature,
+      dismissed: later[trip.tripId] ?? null,
+    };
+    // Erst Termin und „Später“ prüfen: Die Größe zu berechnen kostet Daten.
+    if (!shouldPrompt({ ...due, bytes: Infinity })) continue;
     const request: Request = { kind: "trip", ...trip };
     const prepared = await prepare(request);
-    if (
-      shouldPrompt({
-        today,
-        firstDay: trip.firstDay,
-        lastDay: trip.lastDay,
-        bytes: prepared.plan.bytes,
-        signature: trip.signature,
-        dismissed: later[trip.tripId] ?? null,
-      })
-    ) {
+    if (shouldPrompt({ ...due, bytes: prepared.plan.bytes })) {
       return {
         kind: "trip",
         id: trip.tripId,
@@ -100,10 +107,11 @@ export function MapPrompt({ userId }: { userId: string }) {
   const online = useOnline();
   const [offer, setOffer] = useState<Offer | null>(null);
   const [asked, setAsked] = useState(false);
-  const { running } = useDownload();
+  const running = !!useDownload().running;
 
   useEffect(() => {
-    if (!online) return;
+    // Während des Ladens wäre die Rechnung schon veraltet.
+    if (!online || running) return;
     let current = true;
     // Ohne Daten oder Kartenquelle bleibt es still; laden geht in den Einstellungen.
     findOffer(userId).then(
@@ -113,7 +121,7 @@ export function MapPrompt({ userId }: { userId: string }) {
     return () => {
       current = false;
     };
-  }, [userId, online]);
+  }, [userId, online, running]);
 
   const later = () => {
     if (offer) dismiss(offer);

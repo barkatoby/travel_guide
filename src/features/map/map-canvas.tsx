@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { boundsOf, type Bounds } from "@/domain/geo";
+import { useOnline } from "@/features/offline/use-sync-status";
 import type { Coordinates } from "@/domain/places";
 import { tileLoader } from "@/services/maps/offline/protocol";
 import { offlineStore } from "@/services/maps/offline/store";
@@ -54,6 +55,7 @@ export function MapCanvas(props: Props) {
   const [loaded, setLoaded] = useState<MapLibreMap | null>(null);
   const ready = loaded !== null;
   const [failed, setFailed] = useState(false);
+  const online = useOnline();
   const callbacks = useRef(props);
   useEffect(() => {
     callbacks.current = props;
@@ -130,7 +132,8 @@ export function MapCanvas(props: Props) {
       map.current = null;
       setLoaded(null);
     };
-  }, []);
+    // Netz weg oder zurück: Karte mit dem passenden Stil neu aufbauen.
+  }, [online]);
 
   const { places, lines, selectedId, position, fitKey } = props;
 

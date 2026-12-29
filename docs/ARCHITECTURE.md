@@ -10,7 +10,7 @@ flowchart LR
     UI[Oberfläche] --> Repo[Repositories]
     Repo --> Dexie[(IndexedDB)]
     Sync[Synchronisation] --> Dexie
-    Karte[MapLibre] --> Pakete[(Kartenpakete im OPFS)]
+    Karte[MapLibre] --> Pakete[(Kartenkacheln in IndexedDB)]
     SW[Service Worker]
   end
   subgraph Vercel
@@ -66,7 +66,7 @@ Die Oberfläche prüft Rollen nur zur Bedienung. Ein Menüpunkt erscheint, sobal
 
 ## Karte
 
-Ein Adapter in `src/services/maps` liefert Stil, Quellen und Lizenzhinweise. Die Karte selbst kennt den Anbieter nicht. Online kommt der Stil von OpenFreeMap ([ADR 0007](adr/0007-online-karte.md), [Karten](KARTEN.md)), offline ein PMTiles-Paket ([ADR 0005](adr/0005-offline-karten.md)).
+Ein Adapter in `src/services/maps` liefert Stil, Quellen und Lizenzhinweise. Die Karte selbst kennt den Anbieter nicht. Online kommt der Stil von OpenFreeMap ([ADR 0007](adr/0007-online-karte.md), [Karten](KARTEN.md)), offline die gespeicherten Kacheln ([ADR 0010](adr/0010-offline-kacheln.md)).
 
 ## KI-Assistent
 

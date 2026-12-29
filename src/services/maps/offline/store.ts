@@ -20,13 +20,15 @@ export interface OfflineMap {
   tileKeys: number[];
   bytes: number;
   updatedAt: string;
-  dataVersion: string;
+  dataDate?: string;
   complete: boolean;
 }
 
 interface Tile {
   key: number;
   size: number;
+  /** Stand der Quelle, aus der die Kachel stammt. */
+  version: string;
   data: ArrayBuffer;
 }
 
@@ -36,7 +38,7 @@ export class OfflineStore extends Dexie {
 
   constructor(name = "offline-maps") {
     super(name);
-    this.version(1).stores({ tiles: "key, size", mapRows: "id" });
+    this.version(1).stores({ tiles: "key, size, version", mapRows: "id" });
   }
 
   maps() {
@@ -51,6 +53,11 @@ export class OfflineStore extends Dexie {
     await this.mapRows.put(map);
   }
 
+  /** Ändert nur, was noch da ist: Eine gelöschte Karte bleibt gelöscht. */
+  async updateMap(id: string, changes: Partial<OfflineMap>) {
+    await this.mapRows.update(id, changes);
+  }
+
   async tile(key: number) {
     return (await this.tiles.get(key))?.data;
   }
@@ -60,9 +67,17 @@ export class OfflineStore extends Dexie {
     return [...keys].filter((key) => !stored.has(key));
   }
 
-  async putTiles(tiles: { key: number; data: ArrayBuffer }[]) {
+  /** Kacheln, die fehlen oder aus einem anderen Stand stammen. */
+  async outdated(keys: Iterable<number>, version: string): Promise<number[]> {
+    const current = new Set(
+      await this.tiles.where("version").equals(version).primaryKeys(),
+    );
+    return [...keys].filter((key) => !current.has(key));
+  }
+
+  async putTiles(tiles: { key: number; data: ArrayBuffer }[], version: string) {
     await this.tiles.bulkPut(
-      tiles.map((t) => ({ ...t, size: t.data.byteLength })),
+      tiles.map((t) => ({ ...t, version, size: t.data.byteLength })),
     );
   }
 
@@ -105,12 +120,10 @@ export class OfflineStore extends Dexie {
     }
   }
 
-  /** Beim Abmelden: Die Karten bleiben, Namen und Reisebezug nicht. */
+  /** Beim Abmelden: Die Karten bleiben, ihre Namen nicht. */
   async clearNames() {
     await this.mapRows.toCollection().modify((map) => {
       map.name = "Gespeicherte Karte";
-      delete map.tripId;
-      delete map.skipped;
     });
   }
 }

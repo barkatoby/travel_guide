@@ -57,7 +57,6 @@ describe("Karte laden", () => {
     expect(await store.getMap("a")).toMatchObject({
       complete: true,
       bytes: 15,
-      dataVersion: '"fixture"',
     });
   });
 
@@ -85,7 +84,10 @@ describe("Karte laden", () => {
     ).rejects.toThrow();
     expect((await store.getMap("a"))!.complete).toBe(false);
 
-    await store.putTiles([{ key: keys[0], data: bytes("eins").buffer }]);
+    await store.putTiles(
+      [{ key: keys[0], data: bytes("eins").buffer }],
+      '"fixture"',
+    );
     const rest = await planDownload(store, archive, new Set(keys), {
       mapId: "a",
     });
@@ -130,6 +132,47 @@ describe("Karte laden", () => {
   });
 });
 
+describe("neue Kartendaten", () => {
+  it("erneuert beim Aktualisieren nur Kacheln aus anderem Stand", async () => {
+    const { store, archive } = setup();
+    await store.putTiles([{ key: keys[0], data: bytes("alt").buffer }], "alt");
+    await store.putTiles(
+      [{ key: keys[1], data: bytes("zwei!").buffer }],
+      '"fixture"',
+    );
+    const set = new Set([keys[0], keys[1]]);
+    expect((await planDownload(store, archive, set)).refs).toEqual([]);
+    const plan = await planDownload(store, archive, set, { refresh: true });
+    expect(plan.refs.map((r) => r.key)).toEqual([keys[0]]);
+    await download(store, archive, map("a"), plan);
+    expect(await text(store, keys[0])).toBe("eins");
+  });
+
+  it("speichert nichts aus einer inzwischen ersetzten Datei", async () => {
+    const { store, archive } = setup();
+    const plan = await planDownload(store, archive, new Set(keys));
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      const range = new Headers(init.headers).get("range");
+      const response = rangeResponse(file, range);
+      response.headers.set("ETag", '"neu"');
+      return response;
+    });
+    await expect(download(store, archive, map("a"), plan)).rejects.toThrow(
+      "geändert",
+    );
+    expect(await store.missing(keys)).toEqual(keys);
+  });
+
+  it("lässt eine währenddessen gelöschte Karte gelöscht", async () => {
+    const { store, archive } = setup();
+    const plan = await planDownload(store, archive, new Set(keys));
+    await download(store, archive, map("a"), plan, {
+      onProgress: () => void store.deleteMap("a"),
+    });
+    expect(await store.getMap("a")).toBeUndefined();
+  });
+});
+
 describe("Karte löschen", () => {
   it("behält Kacheln, die eine andere Karte braucht", async () => {
     const { store, archive } = setup();
@@ -157,7 +200,6 @@ describe("Karte löschen", () => {
       tileKeys: [keys[0]],
       bytes: 4,
       updatedAt: "",
-      dataVersion: "",
       complete: true,
     });
     await store.verify();

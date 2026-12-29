@@ -10,7 +10,7 @@ describe("Kacheln ohne Netz", () => {
   it("entpackt gespeicherte Kacheln und liefert Fehlendes leer", async () => {
     const store = new OfflineStore(crypto.randomUUID());
     const packed = new Uint8Array(gzipSync("kachel"));
-    await store.putTiles([{ key: tileKey(3, 1, 2), data: packed.buffer }]);
+    await store.putTiles([{ key: tileKey(3, 1, 2), data: packed.buffer }], "1");
     const load = tileLoader(store);
     const found = await load({ url: "offline://tiles/3/1/2" });
     expect(new TextDecoder().decode(found.data)).toBe("kachel");

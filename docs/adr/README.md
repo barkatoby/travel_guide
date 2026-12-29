@@ -6,10 +6,11 @@
 | [0002](0002-ordnerstruktur-und-schichten.md)    | Ein Projekt mit Schichten und Fachmodulen   | angenommen    |
 | [0003](0003-berechtigungen-in-der-datenbank.md) | Rechte werden in der Datenbank durchgesetzt | angenommen    |
 | [0004](0004-offline-und-synchronisation.md)     | Lokale Datenbank als Quelle der Oberfläche  | vorgeschlagen |
-| [0005](0005-offline-karten.md)                  | Kartenpakete als Dateien im OPFS            | vorgeschlagen |
+| [0005](0005-offline-karten.md)                  | Kartenpakete als Dateien im OPFS            | ersetzt       |
 | [0006](0006-ki-schreibaktionen.md)              | KI schreibt nur über bestätigte Vorschläge  | angenommen    |
 | [0007](0007-online-karte.md)                    | Online-Karte von OpenFreeMap                | angenommen    |
 | [0008](0008-wetter-und-regenradar.md)           | Wetter und Regenradar aus freien Diensten   | angenommen    |
+| [0009](0009-orte-je-reise.md)                   | Jeder Ort gehört zu höchstens einer Reise   | angenommen    |
+| [0010](0010-offline-kacheln.md)                 | Offline-Karten als einzelne Kacheln         | vorgeschlagen |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.
-| [0009](0009-orte-je-reise.md) | Jeder Ort gehört zu höchstens einer Reise | angenommen |

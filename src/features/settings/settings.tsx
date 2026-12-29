@@ -12,6 +12,7 @@ import { profileSchema } from "@/domain/forms";
 import { useUser } from "@/features/auth/session";
 import { useSyncStatus } from "@/features/offline/use-sync-status";
 import { cancelDownload } from "@/features/offline-maps/manager";
+import { clearDismissals } from "@/features/offline-maps/prompt";
 import { OfflineMapsSection } from "@/features/offline-maps/settings-section";
 import { useQuery } from "@/lib/use-query";
 import { signOut, updatePassword } from "@/services/data/auth";
@@ -99,7 +100,8 @@ export function Settings() {
 }
 
 async function leave() {
-  cancelDownload();
+  await cancelDownload();
+  clearDismissals();
   // Die Karten bleiben auf dem Gerät, ihre Namen nicht.
   await offlineStore().clearNames();
   await deleteLocalData();

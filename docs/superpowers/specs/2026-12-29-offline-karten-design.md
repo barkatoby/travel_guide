@@ -1,6 +1,6 @@
 # Offline-Karten entlang der Route: Entwurf
 
-**Status:** Entwurf, noch nicht freigegeben. Gebaut wird erst nach der Freigabe.
+**Status:** freigegeben am 29.12.2026 und umgesetzt.
 **Stand:** 29.12.2026
 
 ## Ziel
@@ -72,6 +72,7 @@ Die App berechnet noch keine Straßenrouten. Eine Straße, die weit von der gera
 
 ## Technik
 
+- **Datenvolumen:** Schon die Größenangabe liest Teile des Inhaltsverzeichnisses, also wenige MB.
 - **Quelle:** die Protomaps-Weltkarte als eine PMTiles-Datei im öffentlichen Speicher von [Source Cooperative](https://source.coop/protomaps/openstreetmap). Die App liest daraus per Bereichsabfrage nur die benötigten Kacheln. Kein Konto, keine Kosten. Die Adresse ist über eine Umgebungsvariable austauschbar.
 - **Speicher:** Kacheln komprimiert in IndexedDB (Dexie), Schlüssel Zoom, x, y. Je Karte wird festgehalten, welche Kacheln sie braucht. Die App bittet um dauerhaften Speicher.
 - **Anzeige:** Ohne Netz liefert ein eigenes MapLibre-Protokoll die Kacheln aus IndexedDB, mit einem Stil für das Protomaps-Schema. Stil, Sprites und Schriften für lateinische, griechische und kyrillische Zeichen liefert die App selbst aus.

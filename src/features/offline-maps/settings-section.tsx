@@ -16,17 +16,26 @@ import type { Request } from "./requests";
 async function load(userId: string) {
   const store = offlineStore();
   await store.verify();
-  const [maps, total, trips] = await Promise.all([
+  const [stored, total, trips] = await Promise.all([
     store.maps(),
     store.totalBytes(),
     loadCoverage(userId),
   ]);
+  const maps = stored.map((map) => ({
+    ...map,
+    name: trips.find((t) => t.tripId === map.tripId)?.name ?? map.name,
+  }));
   return { maps, total, trips };
 }
 
 function update(map: OfflineMap, trips: TripCoverage[]): Request {
-  const legs = trips.find((t) => t.tripId === map.tripId)?.legs;
-  return { kind: "update", map, legs };
+  const trip = trips.find((t) => t.tripId === map.tripId);
+  // Nach dem Abmelden fehlt der Name; die Reise bringt ihn zurück.
+  return {
+    kind: "update",
+    map: { ...map, name: trip?.name ?? map.name },
+    legs: trip?.legs,
+  };
 }
 
 export function OfflineMapsSection() {
@@ -58,6 +67,8 @@ export function OfflineMapsSection() {
                     <p className="text-sm text-muted-foreground">
                       {formatSize(map.bytes)}, geladen am{" "}
                       {new Date(map.updatedAt).toLocaleDateString("de-DE")}
+                      {map.dataDate &&
+                        `, Kartenstand ${new Date(map.dataDate).toLocaleDateString("de-DE")}`}
                       {!map.complete && ", unvollständig"}
                     </p>
                   </div>

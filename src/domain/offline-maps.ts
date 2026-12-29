@@ -150,7 +150,8 @@ export function tripLegs(stations: Station[], routes: Coordinates[][]): Leg[] {
     const path = [from.coordinates, to.coordinates];
     const meters = pathLength(path);
     legs.push({
-      key: `${from.id}>${to.id}`,
+      // Hin- und Rückweg gemeinsam abwählbar.
+      key: [from.id, to.id].sort().join("~"),
       fromName: from.name,
       toName: to.name,
       path,

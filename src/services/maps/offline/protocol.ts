@@ -1,13 +1,6 @@
 import { tileKey } from "@/domain/offline-maps";
 import type { OfflineStore } from "./store";
-
-async function unpack(data: ArrayBuffer): Promise<ArrayBuffer> {
-  const head = new Uint8Array(data, 0, Math.min(2, data.byteLength));
-  if (head[0] !== 0x1f || head[1] !== 0x8b) return data;
-  return new Response(
-    new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip")),
-  ).arrayBuffer();
-}
+import { unpack } from "./unpack";
 
 /** Beantwortet `offline://tiles/z/x/y` für MapLibre; Fehlendes ist leer. */
 export function tileLoader(store: OfflineStore) {

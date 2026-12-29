@@ -93,7 +93,7 @@ describe("geplante Route", () => {
       [a, a, { id: "x", name: "x", coordinates: null }, b],
       [],
     );
-    expect(legs.map((l) => l.key)).toEqual(["a>b"]);
+    expect(legs.map((l) => l.key)).toEqual(["a~b"]);
     expect(legs[0].jump).toBe(false);
   });
 
@@ -107,11 +107,16 @@ describe("geplante Route", () => {
     expect(tripLegs([b, far], [saved]).at(-1)!.jump).toBe(false);
   });
 
+  it("fasst Hin- und Rückweg zusammen", () => {
+    const [there, back] = tripLegs([b, far, b], []);
+    expect(there.key).toBe(back.key);
+  });
+
   it("lädt lange Etappen mit, außer sie sind abgewählt", () => {
     const legs = tripLegs([b, far], []);
     const middle = tileKey(11, 1055, 1023);
     expect(routeTiles(legs).has(middle)).toBe(true);
-    const skipped = routeTiles(legs, ["b>c"]);
+    const skipped = routeTiles(legs, ["b~c"]);
     expect(skipped.has(middle)).toBe(false);
     expect(skipped.has(tileKey(11, 1029, 1023))).toBe(true);
   });

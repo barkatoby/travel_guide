@@ -15,6 +15,14 @@ export interface TripCoverage {
   signature: string;
 }
 
+function hash(text: string) {
+  let value = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    value = Math.imul(value ^ text.charCodeAt(i), 0x01000193);
+  }
+  return (value >>> 0).toString(36);
+}
+
 /** Laufende und künftige Reisen mit mindestens einer verorteten Station. */
 export async function loadCoverage(userId: string): Promise<TripCoverage[]> {
   const [trips, places, routes] = await Promise.all([
@@ -28,13 +36,16 @@ export async function loadCoverage(userId: string): Promise<TripCoverage[]> {
   for (const trip of trips) {
     if (trip.status === "archived") continue;
     const plan = await getItinerary(trip.id);
-    const firstDay = plan.days[0]?.date ?? trip.start_date ?? today;
-    const lastDay = plan.days.at(-1)?.date ?? trip.end_date ?? today;
-    if (lastDay < today) continue;
+    // Ohne Datum bleiben beide leer: Dann fragt die App nicht von sich aus.
+    const firstDay = plan.days[0]?.date ?? trip.start_date ?? "";
+    const lastDay = plan.days.at(-1)?.date ?? trip.end_date ?? firstDay;
+    if (lastDay && lastDay < today) continue;
     const stations = plan.days.flatMap((day) =>
       [
         day.start_place_id,
-        ...plan.places.filter((s) => s.dayId === day.id).map((s) => s.placeId),
+        ...plan.places
+          .filter((s) => s.dayId === day.id && s.status !== "discarded")
+          .map((s) => s.placeId),
         day.end_place_id,
         day.overnight_place_id,
       ].flatMap((id) => {
@@ -63,7 +74,8 @@ export async function loadCoverage(userId: string): Promise<TripCoverage[]> {
       firstDay,
       lastDay,
       legs,
-      signature: JSON.stringify(legs.map((l) => l.path)),
+      // Nur eine Prüfsumme: Die Route selbst soll nirgends liegen bleiben.
+      signature: hash(JSON.stringify(legs.map((l) => l.path))),
     });
   }
   return result.sort((a, b) => a.firstDay.localeCompare(b.firstDay));

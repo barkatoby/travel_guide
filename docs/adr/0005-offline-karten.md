@@ -1,6 +1,6 @@
 # 0005: Kartenpakete als Dateien im OPFS
 
-**Status:** vorgeschlagen, Dezember 2026
+**Status:** ersetzt durch [ADR 0010](0010-offline-kacheln.md), Dezember 2026
 
 ## Kontext
 

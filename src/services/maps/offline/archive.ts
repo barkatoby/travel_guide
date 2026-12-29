@@ -16,6 +16,8 @@ export interface TileRef {
 export interface Archive {
   /** Ändert sich, wenn die Quelle neue Kartendaten bereitstellt. */
   version(): Promise<string>;
+  /** Stand der Kartendaten als Datum, leer wenn die Quelle keinen nennt. */
+  dataDate(): Promise<string>;
   locate(keys: number[], signal?: AbortSignal): Promise<TileRef[]>;
   read(
     refs: TileRef[],
@@ -35,21 +37,30 @@ export function openArchive(url: string): Archive {
   async function fetchRange(
     start: number,
     end: number,
+    version: string,
     signal?: AbortSignal,
   ): Promise<ArrayBuffer> {
     for (let attempt = 1; ; attempt++) {
+      signal?.throwIfAborted();
+      const controller = new AbortController();
+      // Ohne AbortSignal.any: Das kennt Safari erst ab 17.4.
+      const abort = () => controller.abort(signal?.reason);
+      signal?.addEventListener("abort", abort);
       try {
-        const controller = new AbortController();
         const response = await fetch(url, {
           headers: { Range: `bytes=${start}-${end - 1}` },
-          signal: signal
-            ? AbortSignal.any([signal, controller.signal])
-            : controller.signal,
+          signal: controller.signal,
         });
         if (response.status !== 206) {
           // Sonst käme die ganze Weltkarte.
           controller.abort();
           throw new Error("Die Kartenquelle liefert keine Ausschnitte.");
+        }
+        const etag = response.headers.get("ETag");
+        if (version && etag && etag !== version) {
+          // Die Lage der Kacheln stammt dann aus einer anderen Datei.
+          controller.abort();
+          throw new Error("Die Kartenquelle hat sich geändert.");
         }
         const data = await response.arrayBuffer();
         if (data.byteLength !== end - start) {
@@ -59,6 +70,8 @@ export function openArchive(url: string): Archive {
       } catch (error) {
         if (signal?.aborted || attempt >= ATTEMPTS) throw error;
         await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+      } finally {
+        signal?.removeEventListener("abort", abort);
       }
     }
   }
@@ -66,6 +79,12 @@ export function openArchive(url: string): Archive {
   return {
     async version() {
       return (await pmtiles.getHeader()).etag ?? "";
+    },
+
+    async dataDate() {
+      const metadata = (await pmtiles.getMetadata()) as Record<string, unknown>;
+      const time = metadata?.["planetiler:osm:osmosisreplicationtime"];
+      return typeof time === "string" ? time : "";
     },
 
     async locate(keys, signal) {
@@ -127,6 +146,7 @@ export function openArchive(url: string): Archive {
           groups.push({ start: ref.offset, end, refs: [ref] });
         }
       }
+      const version = (await pmtiles.getHeader()).etag ?? "";
       let next = 0;
       let failed = false;
       const worker = async () => {
@@ -134,7 +154,12 @@ export function openArchive(url: string): Archive {
           const group = groups[next++];
           try {
             signal?.throwIfAborted();
-            const data = await fetchRange(group.start, group.end, signal);
+            const data = await fetchRange(
+              group.start,
+              group.end,
+              version,
+              signal,
+            );
             await onTiles(
               group.refs.map((r) => ({
                 key: r.key,
