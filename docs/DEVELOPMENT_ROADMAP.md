@@ -39,15 +39,14 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ### Braucht vorher eine Entscheidung
 
-| Prio | Fehlt                                                                                                              | Quelle          | Offene Frage                                      | Aufwand          |
-| ---- | ------------------------------------------------------------------------------------------------------------------ | --------------- | ------------------------------------------------- | ---------------- |
-| P0   | Tatsächliche Etappen erfassen und mit den geplanten vergleichen; die Kartenebene „Tatsächliche Routen“ bleibt leer | LH 3.3, 3.5     | GPX je Tag, besuchte Stopps oder Aufzeichnung?    | groß             |
-| P0   | Eigene Alternativen je Tag speichern (bisher nur die automatische Schotter-Route)                                  | LH 3.5          | Ganze Tagesvariante oder nur andere Strecke?      | mittel           |
-| P0   | Einladung per E-Mail (siehe unten)                                                                                 | LH 2.2          | Eigenes Mailprogramm oder Mailversand einrichten? | klein bis mittel |
-| P2   | KI-Assistent: Recherche, Planung, bestätigte Schreibaktionen (Abnahmekriterien 13 bis 15)                          | LH 4, Auftrag 5 | Siehe unten                                       | groß             |
-| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                                                            | LH 3.8          | Reicht das Gesamtbudget?                          | mittel           |
-| Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)                                                 | LH 3.2          | Setzbar oder Abweichung festhalten?               | klein            |
-| Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort)                                      | LH 3.6          | Wo sollen sie stehen?                             | mittel           |
+| Prio | Fehlt                                                                                     | Quelle          | Offene Frage                                      | Aufwand          |
+| ---- | ----------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------- | ---------------- |
+| P0   | Eigene Alternativen je Tag speichern (bisher nur die automatische Schotter-Route)         | LH 3.5          | Ganze Tagesvariante oder nur andere Strecke?      | mittel           |
+| P0   | Einladung per E-Mail (siehe unten)                                                        | LH 2.2          | Eigenes Mailprogramm oder Mailversand einrichten? | klein bis mittel |
+| P2   | KI-Assistent: Recherche, Planung, bestätigte Schreibaktionen (Abnahmekriterien 13 bis 15) | LH 4, Auftrag 5 | Siehe unten                                       | groß             |
+| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                                   | LH 3.8          | Reicht das Gesamtbudget?                          | mittel           |
+| Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)                        | LH 3.2          | Setzbar oder Abweichung festhalten?               | klein            |
+| Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort)             | LH 3.6          | Wo sollen sie stehen?                             | mittel           |
 
 **E-Mail:** Ohne eigenen Mailversand stellt Supabase Mails nur an Adressen des eigenen Projektteams zu, höchstens zwei je Stunde ([Supabase](https://supabase.com/docs/guides/auth/auth-smtp)). Das betrifft auch Registrierung und „Passwort vergessen“. Für Einladungen reicht ohne Kosten ein Knopf, der das eigene Mailprogramm mit dem Link öffnet; für die Passwort-Mails braucht es einen Mailversand.
 
@@ -71,7 +70,7 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 ## Empfohlene Reihenfolge
 
 1. Paket A, die P0- und P1-Zeilen.
-2. Entscheidungen zu tatsächlichen Etappen, Alternativen und E-Mail, dann bauen.
+2. Entscheidungen zu Alternativen und E-Mail, dann bauen.
 3. KI-Assistent entscheiden und bauen.
 4. Restliche P3- und Rest-Zeilen.
 5. Abnahme; die iPhone-Prüfungen, sobald die App online ist.

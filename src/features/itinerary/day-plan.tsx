@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Loading } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { drivenTotals, suggestedVisit, type DrivenDay } from "@/domain/driven";
 import { insertDay, mergeWithNext, splitDay, swapDays } from "@/domain/days";
 import { daySchema, newDaySchema, rearrangeSchema } from "@/domain/forms";
 import {
@@ -37,6 +38,7 @@ import {
 } from "@/services/data/itinerary";
 import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
+import { DrivenSummary } from "./driven";
 import { RouteAttribution } from "./route-attribution";
 import { useRouteUpdates } from "./use-route-updates";
 import { useStopDrag } from "./use-stop-drag";
@@ -61,7 +63,12 @@ export function DayPlan({
   const routing = useQuery(`distances:${tripId}`, () =>
     getTripDistances(user.id, tripId),
   );
-  useRouteUpdates(tripId, routing.data?.distances, canEdit);
+  useRouteUpdates(
+    tripId,
+    routing.data?.distances,
+    canEdit,
+    routing.data?.driven,
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function run(action: () => Promise<void>) {
@@ -98,6 +105,9 @@ export function DayPlan({
     ? shiftDate(days[days.length - 1].date, 1)
     : (start ?? localToday());
   const today = localToday();
+  const driven = routing.data?.driven ?? [];
+  const totals = drivenTotals(driven, routing.data?.distances ?? []);
+  const placeList = [...new Map(places.map((p) => [p.placeId, p])).values()];
 
   return (
     <div className="flex flex-col gap-4">
@@ -137,6 +147,14 @@ export function DayPlan({
           {error ?? plan.error?.message}
         </p>
       )}
+      {totals.days > 0 && (
+        <p className="text-sm font-medium">
+          Gefahren an {totals.days === 1 ? "1 Tag" : `${totals.days} Tagen`}:{" "}
+          {formatDistance(totals.meters)}, geplant waren{" "}
+          {formatDistance(totals.plannedMeters)}
+          {totals.straight && " (teils Luftlinie)"}.
+        </p>
+      )}
       {days.length === 0 && (
         <EmptyState title="Noch keine Reisetage">
           <p>
@@ -165,6 +183,19 @@ export function DayPlan({
             dragging={dragging}
             reload={plan.reload}
             distance={routing.data?.distances.find((d) => d.dayId === day.id)}
+            driven={driven.find((d) => d.dayId === day.id)}
+            suggestion={suggestedVisit(
+              day,
+              places,
+              driven
+                .find((d) => d.dayId === days[index - 1]?.id)
+                ?.visited.at(-1) ??
+                routing.data?.distances.find((d) => d.dayId === day.id)
+                  ?.fromId ??
+                null,
+            )}
+            placeList={placeList}
+            past={day.date <= today}
             unlocated={[
               // Auch der vom Vortag geerbte Start.
               routing.data?.distances.find((d) => d.dayId === day.id)?.fromId,
@@ -199,6 +230,10 @@ function DayCard({
   reload,
   distance,
   unlocated,
+  driven,
+  suggestion,
+  placeList,
+  past,
 }: {
   number: number;
   last: boolean;
@@ -214,6 +249,10 @@ function DayCard({
   reload: () => void;
   distance: DayDistance | undefined;
   unlocated: string[];
+  driven: DrivenDay | undefined;
+  suggestion: string[];
+  placeList: Stop[];
+  past: boolean;
 }) {
   const stops = places.filter((p) => p.dayId === day.id);
   const open = places.filter((p) => !p.dayId && p.status !== "discarded");
@@ -410,6 +449,19 @@ function DayCard({
         <p className="mt-3 max-w-prose text-sm whitespace-pre-line">
           {day.notes}
         </p>
+      )}
+      {(past || driven) && (
+        <DrivenSummary
+          tripId={tripId}
+          dayId={day.id}
+          label={label}
+          planned={distance}
+          driven={driven}
+          suggestion={suggestion}
+          places={placeList}
+          canEdit={canEdit}
+          reload={reload}
+        />
       )}
       {canEdit && (
         <div className="mt-2 flex justify-end gap-2">

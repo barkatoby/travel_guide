@@ -2,6 +2,7 @@
  * Hält die Straßenrouten einer Reise aktuell: rechnet Tage neu, deren
  * Stationen, Schalter oder Fahrzeugmaße sich geändert haben.
  */
+import { drivenId, type DrivenDay } from "@/domain/driven";
 import {
   alternativeId,
   MAX_WAYPOINTS,
@@ -35,17 +36,30 @@ export function routeProblem(key: string | null): string | null {
   return pausedUntil > Date.now() ? pauseMessage : null;
 }
 
-/** Eine Route, die noch fehlt: die des Tages oder ihre Alternative. */
+/** Eine Route, die noch fehlt: geplant, Alternative oder gefahren. */
 interface Job {
-  day: DayDistance;
+  day: Pick<DayDistance, "dayId" | "waypoints" | "options">;
   id: string;
-  kind: "planned" | "alternative";
+  kind: "planned" | "alternative" | "actual";
   key: string;
   unpaved: boolean;
 }
 
-function jobs(distances: DayDistance[]): Job[] {
-  return distances.flatMap((day): Job[] => {
+function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
+  const actual = driven.flatMap((day): Job[] =>
+    day.key && !day.road
+      ? [
+          {
+            day,
+            id: drivenId(day.dayId),
+            kind: "actual",
+            key: day.key,
+            unpaved: day.options.unpaved,
+          },
+        ]
+      : [],
+  );
+  const planned = distances.flatMap((day): Job[] => {
     if (day.key && !day.road) {
       const { unpaved } = day.options;
       return [{ day, id: day.dayId, kind: "planned", key: day.key, unpaved }];
@@ -81,6 +95,7 @@ function jobs(distances: DayDistance[]): Job[] {
     }
     return [];
   });
+  return [...planned, ...actual];
 }
 
 async function store(tripId: string, job: Job, result: RouteResult) {
@@ -97,6 +112,8 @@ async function store(tripId: string, job: Job, result: RouteResult) {
     deleted_at: null,
   };
   const exists = await (await localDb()).rows("routes").get(job.id);
+  // Eine gelöschte Aufzeichnung darf die Berechnung nicht zurückholen.
+  if (job.kind === "actual" && (!exists || exists.deleted_at)) return;
   await save([
     {
       table: "routes",
@@ -187,22 +204,25 @@ export async function updateTripRoutes(userId: string, tripId: string) {
   running.add(tripId);
   try {
     const first = await getTripDistances(userId, tripId);
-    let { distances } = first;
+    let { distances, driven } = first;
     await dropObsolete(distances, first.routes);
     const done = new Set<string>();
     // Nach jeder Route neu lesen: Die Tage können sich inzwischen ändern.
     for (;;) {
       if (!navigator.onLine || pausedUntil > Date.now()) return;
-      const all = jobs(distances).filter(
+      const all = jobs(distances, driven).filter(
         (j) => !done.has(`${j.id}:${j.key}`) && !routeProblem(j.key),
       );
-      // Zuerst alle Tagesrouten, dann die Alternativen.
-      const job = all.find((j) => j.kind === "planned") ?? all[0];
+      // Zuerst alle Tagesrouten, dann Gefahrenes und Alternativen.
+      const job =
+        all.find((j) => j.kind === "planned") ??
+        all.find((j) => j.kind === "actual") ??
+        all[0];
       if (!job) return;
       done.add(`${job.id}:${job.key}`);
       await calculate(tripId, job);
       await new Promise((resolve) => setTimeout(resolve, SPACING_MS));
-      ({ distances } = await getTripDistances(userId, tripId));
+      ({ distances, driven } = await getTripDistances(userId, tripId));
     }
   } finally {
     running.delete(tripId);

@@ -32,7 +32,12 @@ function apply(form: HTMLFormElement, hit: AddressHit) {
   if (!field("name")?.value.trim()) set("name", hit.name);
 }
 
-export function AddressSearch() {
+/** Ohne `onPick` füllt ein Treffer die Felder des umgebenden Formulars. */
+export function AddressSearch({
+  onPick,
+}: {
+  onPick?: (hit: AddressHit) => void;
+} = {}) {
   const online = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
@@ -74,7 +79,9 @@ export function AddressSearch() {
         label="Suchen"
         hint={
           online
-            ? "Name oder Adresse. Ein Treffer füllt die Felder."
+            ? onPick
+              ? "Name oder Adresse. Ein Treffer kommt in die Liste."
+              : "Name oder Adresse. Ein Treffer füllt die Felder."
             : "Die Suche braucht eine Verbindung."
         }
       >
@@ -104,8 +111,13 @@ export function AddressSearch() {
                 type="button"
                 className="block w-full px-3 py-2 text-left text-sm hover:bg-accent"
                 onClick={() => {
-                  apply(root.current!.closest("form")!, hit);
-                  setChosen(query);
+                  if (onPick) {
+                    onPick(hit);
+                    setText("");
+                  } else {
+                    apply(root.current!.closest("form")!, hit);
+                    setChosen(query);
+                  }
                 }}
               >
                 <span className="block font-medium">{hit.name}</span>
