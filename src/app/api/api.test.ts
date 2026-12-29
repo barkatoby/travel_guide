@@ -1,0 +1,47 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GET } from "./geocode/route";
+import { POST } from "./routes/calculate/route";
+
+const getUser = vi.fn();
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({ auth: { getUser } }),
+}));
+
+const points = [
+  { lat: 38.5, lng: -120.2 },
+  { lat: 40.7, lng: -120.95 },
+];
+const request = { points, avoidFerries: false };
+
+const post = (body: unknown, token = "t") =>
+  POST(
+    new Request("http://app/api/routes/calculate", {
+      method: "POST",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify(body),
+    }),
+  );
+
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:1");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "key");
+  getUser.mockResolvedValue({ data: { user: { id: "u" } }, error: null });
+});
+
+describe("Route Handler", () => {
+  it("verlangt eine gültige Sitzung", async () => {
+    expect((await post(request, "")).status).toBe(401);
+    getUser.mockResolvedValue({ data: { user: null }, error: new Error() });
+    expect((await post(request)).status).toBe(401);
+  });
+
+  it("lehnt ungültige Eingaben ab", async () => {
+    expect((await post({ points: [points[0]] })).status).toBe(400);
+    const search = await GET(
+      new Request("http://app/api/geocode?text=ab", {
+        headers: { authorization: "Bearer t" },
+      }),
+    );
+    expect(search.status).toBe(400);
+  });
+});
