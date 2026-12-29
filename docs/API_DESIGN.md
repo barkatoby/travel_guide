@@ -1,6 +1,6 @@
 # API-Design
 
-Entwurf für die Aufträge 1 bis 5. Noch ist kein Endpunkt umgesetzt.
+Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius` und `places_in_bounds`. Route Handler gibt es noch keine.
 
 ## Drei Wege zum Server
 
@@ -23,7 +23,7 @@ Entwurf für die Aufträge 1 bis 5. Noch ist kein Endpunkt umgesetzt.
 | `apply_sync_operations` | Offline-Änderungen übernehmen, Konflikte melden              |
 | `pull_changes`          | Änderungen seit dem letzten Abruf                            |
 
-Funktionen laufen mit den Rechten des Aufrufers (`security invoker`). Wo `security definer` nötig ist, etwa in `accept_invitation`, prüft die Funktion den Benutzer selbst und setzt `search_path` fest.
+Funktionen laufen mit den Rechten des Aufrufers (`security invoker`). Wo `security definer` nötig ist, nämlich in `create_trip`, `create_invitation` und `accept_invitation`, prüft die Funktion den Benutzer selbst und setzt `search_path` fest.
 
 ## Route Handler
 

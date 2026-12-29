@@ -1,10 +1,10 @@
 # Datenmodell
 
-Entwurf für [Auftrag 1](auftraege/Auftrag_1.md). Es gibt noch keine Migration. Verbindlich wird das Modell mit der ersten Migration.
+Stand nach [Auftrag 1](auftraege/Auftrag_1.md). Verbindlich sind die Migrationen in `supabase/migrations/`. Die daraus erzeugten TypeScript-Typen liegen in `src/services/supabase/database.types.ts`.
 
 ## Regeln für alle Tabellen
 
-- Primärschlüssel `id uuid`. Bei synchronisierten Tabellen vergibt ihn der Client, damit Datensätze offline entstehen können.
+- Primärschlüssel `id uuid`. Bei synchronisierten Tabellen kann ihn der Client vergeben, damit Datensätze offline entstehen können.
 - Zeitpunkte als `timestamptz`, Reisetage als `date` (ein Reisetag hängt nicht von einer Zeitzone ab).
 - Geldbeträge als `numeric` mit eigener Spalte für die ISO-4217-Währung.
 - Länder als ISO-3166-1-Code. Es gibt keine länderspezifischen Spalten.
@@ -21,6 +21,8 @@ Synchronisierte Tabellen erhalten zusätzlich:
 | `updated_by` | Benutzer der letzten Änderung                                            |
 | `deleted_at` | Löschmarkierung, damit andere Geräte die Löschung erfahren               |
 | `change_xid` | Transaktionsnummer der letzten Änderung, Grundlage des Abrufs            |
+
+Diese Spalten setzt ein Trigger, Angaben des Clients werden verworfen. Synchronisiert sind `profiles`, `trips`, `trip_members`, `trip_regions`, `places`, `trip_days`, `trip_places`, `place_user_data`, `accommodations`, `sources`, `routes`, `route_stops`, `activities`, `bookings`, `expenses`, `expense_shares`, `notes`, `journal_entries` und `media`. Auf ihnen gibt es kein `delete` für angemeldete Benutzer. Ausnahmen: Der Owner kann eine Reise samt Inhalt endgültig löschen, und eine Mitgliedschaft wird beim Entfernen oder Austreten gelöscht.
 
 `sync_status` steht nur in der lokalen Datenbank, denn er beschreibt den Zustand eines Geräts.
 
@@ -40,54 +42,61 @@ erDiagram
   places ||--o{ sources : ""
   trip_days ||--o{ routes : ""
   routes ||--o{ route_stops : ""
-  trip_days ||--o{ activities : ""
+  places |o--o{ route_stops : ""
+  trips ||--o{ activities : ""
+  trip_days |o--o{ activities : ""
   places ||--o| accommodations : ""
   trips ||--o{ bookings : ""
   trips ||--o{ expenses : ""
   expenses ||--o{ expense_shares : ""
   trips ||--o{ notes : ""
   trips ||--o{ journal_entries : ""
-  journal_entries ||--o{ media : ""
+  trips ||--o{ media : ""
+  journal_entries |o--o{ media : ""
+  trips ||--o{ audit_log : ""
+  profiles ||--o{ sync_operations : ""
   trips ||--o{ ai_research_jobs : ""
   ai_research_jobs ||--o{ ai_action_proposals : ""
 ```
 
 ## Tabellen aus dem Lastenheft
 
-| Tabelle            | Wichtigste Felder                                                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`         | `id` gleich `auth.users.id`, Anzeigename, Sprache, Standardwährung                                                                                                |
-| `trips`            | Name, Beschreibung, Start, Ende, Reiseart, Titelbild, Budget, Währung, Status, Ländercodes                                                                        |
-| `trip_members`     | `trip_id`, `user_id`, `role` (owner, editor, viewer), eindeutig je Paar                                                                                           |
-| `trip_invitations` | `trip_id`, Rolle, Hash des Tokens, optional E-Mail, Ablauf, angenommen, widerrufen                                                                                |
-| `regions`          | Name, Ländercode, Fläche, übergeordnete Region                                                                                                                    |
-| `trip_days`        | `trip_id`, Datum, Position, Überschrift, Start-, Ziel- und Übernachtungsort, Notizen                                                                              |
-| `places`           | Name, Beschreibung, Kategorie, Position, Adresse, Land, Region, Kontakt, Preis, Öffnungszeiten, Saison, Prüfstatus, Prüfdatum, Vertrauenswürdigkeit, `created_by` |
-| `place_categories` | Schlüssel, Bezeichnung, Symbol, übergeordnete Kategorie                                                                                                           |
-| `trip_places`      | `trip_id`, `place_id`, Planungsstatus, optional Reisetag und Position                                                                                             |
-| `routes`           | `trip_day_id`, Art (geplant, alternativ, tatsächlich), Verlauf, Meter, Sekunden, Quelle der Berechnung                                                            |
-| `route_stops`      | `route_id`, `place_id` oder Position, Reihenfolge, Aufenthaltsdauer                                                                                               |
-| `activities`       | `trip_id`, optional Reisetag und Ort, Art, Zeit, bei Wanderungen Distanz, Höhenmeter, Dauer, Schwierigkeit mit Skala                                              |
-| `accommodations`   | `place_id`, Art, Ausstattung, Zufahrt, Fahrzeugmaße, Reservierung, Saison                                                                                         |
-| `bookings`         | `trip_id`, Bezug, Zeitraum, Status, Preis, Buchungsnummer                                                                                                         |
-| `sources`          | `place_id`, URL, Herausgeber, Abrufdatum, belegte Felder, amtliche Quelle ja/nein                                                                                 |
-| `expenses`         | `trip_id`, Kategorie, Betrag, Währung, Wechselkurs, Datum, bezahlt von, gemeinsam oder persönlich                                                                 |
-| `journal_entries`  | `trip_id`, Text, Zeitpunkt, Position, Reisetag, Ort, Autor, Sichtbarkeit                                                                                          |
-| `offline_packages` | Name, Version, Abdeckung, Zoomstufen, Größe, SHA-256 je Datei, Lizenzhinweis                                                                                      |
-| `sync_operations`  | Vom Client vergebene Vorgangs-ID, Benutzer, Tabelle, Datensatz, Basisversion, Ergebnis                                                                            |
-| `ai_research_jobs` | `trip_id`, Benutzer, Auftrag, Status, Ergebnis, Tokenverbrauch                                                                                                    |
+| Tabelle            | Wichtigste Felder                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`         | `id` gleich `auth.users.id`, Anzeigename, Sprache, Standardwährung. Entsteht mit dem Konto                                                                                   |
+| `trips`            | Name, Beschreibung, Start, Ende, Reiseart, Titelbild, Budget, Währung, Status, Ländercodes, `created_by`                                                                     |
+| `trip_members`     | `trip_id`, `user_id`, `role` (owner, editor, viewer), eindeutig je Paar                                                                                                      |
+| `trip_invitations` | `trip_id`, Rolle (editor, viewer), Hash des Tokens, optional E-Mail, Ablauf, angenommen, widerrufen                                                                          |
+| `regions`          | Name, Ländercode, Fläche, übergeordnete Region. Stammdaten, für Benutzer nur lesbar                                                                                          |
+| `trip_days`        | `trip_id`, Datum, Position, Überschrift, Start-, Ziel- und Übernachtungsort, Notizen                                                                                         |
+| `places`           | Name, Beschreibung, Kategorie, Position (optional), Adresse, Land, Region, Kontakt, Preis, Öffnungszeiten, Saison, Prüfstatus, Prüfdatum, Vertrauenswürdigkeit, `created_by` |
+| `place_categories` | Schlüssel, Bezeichnung, Symbol, übergeordnete Kategorie. Stammdaten                                                                                                          |
+| `trip_places`      | `trip_id`, `place_id`, Planungsstatus, optional Reisetag, Position                                                                                                           |
+| `routes`           | `trip_id`, Reisetag, Art (geplant, alternativ, tatsächlich), Verlauf, Meter, Sekunden, Quelle der Berechnung                                                                 |
+| `route_stops`      | `trip_id`, `route_id`, Ort oder Position, Reihenfolge, Aufenthaltsdauer                                                                                                      |
+| `activities`       | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeit, Distanz, Höhenmeter, Dauer, Schwierigkeit mit Skala                                                                  |
+| `accommodations`   | `place_id` (höchstens eine je Ort), Art, Ausstattung, Zufahrt, Fahrzeugmaße, Reservierung, Saison                                                                            |
+| `bookings`         | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeitraum, Status, Preis, Währung, Buchungsnummer                                                                           |
+| `sources`          | `place_id`, URL, Herausgeber, Abrufdatum, belegte Felder, amtliche Quelle ja/nein                                                                                            |
+| `expenses`         | `trip_id`, Kategorie, Betrag, Währung, Wechselkurs, Datum, bezahlt von, Sichtbarkeit                                                                                         |
+| `journal_entries`  | `trip_id`, Text, Zeitpunkt, Position, Reisetag, Ort, Autor, Sichtbarkeit                                                                                                     |
+| `offline_packages` | Name, Version, Abdeckung, Zoomstufen, Größe, Dateien mit SHA-256, Lizenzhinweis. Stammdaten                                                                                  |
+| `sync_operations`  | Vom Client vergebene Vorgangs-ID, Benutzer, Tabelle, Datensatz, Basisversion, Ergebnis                                                                                       |
+| `ai_research_jobs` | `trip_id`, Benutzer, Auftrag, Status, Ergebnis, Tokenverbrauch. Nur für den Auftraggeber sichtbar                                                                            |
 
 ## Ergänzte Tabellen
 
-| Tabelle               | Warum sie nötig ist                                                            |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `trip_regions`        | Eine Reise kann mehrere Regionen haben und umgekehrt                           |
-| `place_user_data`     | Private Notiz, Favorit und Bewertung je Benutzer, getrennt vom gemeinsamen Ort |
-| `notes`               | Gemeinsame und private Notizen zu Reise, Tag oder Ort                          |
-| `expense_shares`      | Kosten je Teilnehmer                                                           |
-| `media`               | Fotos und GPX-Dateien mit Speicherpfad und Upload-Status                       |
-| `ai_action_proposals` | Vorschläge der KI, die auf Bestätigung warten                                  |
-| `audit_log`           | Protokoll wichtiger Änderungen (Lastenheft 7)                                  |
+| Tabelle               | Warum sie nötig ist                                                                |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `trip_regions`        | Eine Reise kann mehrere Regionen haben und umgekehrt                               |
+| `place_user_data`     | Private Notiz, Favorit und Bewertung je Benutzer, getrennt vom gemeinsamen Ort     |
+| `notes`               | Gemeinsame und private Notizen zu Reise, Tag oder Ort                              |
+| `expense_shares`      | Kosten je Teilnehmer                                                               |
+| `media`               | Fotos, GPX-Dateien und Dokumente mit Speicherpfad und Upload-Status                |
+| `ai_action_proposals` | Vorschläge der KI, die auf Bestätigung warten. Nur für den Auftraggeber sichtbar   |
+| `audit_log`           | Änderungen an Mitgliedern und Einladungen (Lastenheft 7). Nur für den Owner lesbar |
+
+Verweise zwischen Reisedaten (Reisetag, Route, Ausgabe, Journaleintrag) laufen über zusammengesetzte Fremdschlüssel mit `trip_id`. Ein Datensatz kann so nicht auf Daten einer anderen Reise zeigen.
 
 ## Abweichung: Status eines Ortes
 
@@ -108,14 +117,31 @@ Das Lastenheft (3.4) nennt eine gemeinsame Statusliste. Sie mischt zwei Fragen: 
 
 Private Daten sieht und ändert nur, wer sie angelegt hat, auch der Owner nicht.
 
-**Orte** sind sichtbar, wenn man sie angelegt hat oder Mitglied einer Reise ist, die sie enthält. Ändern dürfen sie der Ersteller sowie Owner und Editoren einer solchen Reise.
+**Orte** sind sichtbar, wenn man sie angelegt hat oder Mitglied einer Reise ist, die sie enthält. Ändern darf sie, wer in keiner Reise mit diesem Ort nur Viewer ist und außerdem
 
-Dabei gelten zwei Schutzregeln:
+- in einer Reise mit diesem Ort Owner oder Editor ist, oder
+- den Ort angelegt hat, solange er in keiner Reise liegt.
 
-- Einen Ort einer Reise zuordnen darf nur, wer ihn bereits sehen kann. Sonst könnte jemand mit einer geratenen ID fremde Orte in die eigene Reise holen und lesen.
-- `trip_id`, `created_by` und `user_id` sind nach dem Anlegen unveränderlich. Sonst ließe sich ein Datensatz in eine andere Reise verschieben.
+Dasselbe gilt für Unterkunftsdaten und Quellen eines Ortes. Ein Ort, der in mehreren Reisen liegt, ist ein gemeinsamer Datensatz: Änderungen wirken in allen.
 
-Eine Reise behält immer mindestens einen Owner. Einladungstoken werden nur als Hash gespeichert.
+Schutzregeln:
+
+- Einen Ort einer Reise zuordnen darf nur, wer ihn ändern darf. Sonst könnte sich jemand über eine eigene Reise Rechte an einem fremden Ort verschaffen.
+- Reisetage, Routenstopps, Aktivitäten und Buchungen dürfen nur Orte nennen, die zur Reise gehören. Private Einträge dürfen auf jeden sichtbaren Ort zeigen.
+- `trip_id`, `place_id`, `created_by` und `user_id` sind nach dem Anlegen unveränderlich. So wandert kein Datensatz in eine andere Reise.
+- Privates darf der Ersteller teilen. Geteiltes wird nicht wieder privat, weil andere Geräte es schon geladen haben.
+- Eine Reise behält immer mindestens einen Owner. Nur ein Owner kann sie löschen oder als gelöscht markieren.
+- Einladungstoken werden nur als Hash gespeichert. Sie gelten einmal, höchstens 30 Tage, und sind widerrufbar. Ist eine E-Mail-Adresse hinterlegt, kann nur das Konto mit dieser bestätigten Adresse annehmen.
+- Wer eine Reise verlässt, verliert auch den Zugriff auf die eigenen privaten Einträge darin.
+- Wird ein Konto gelöscht, verschwinden seine privaten Einträge und die Reisen, die niemand sonst nutzt. Gemeinsame Einträge bleiben. Wer als einziger Owner eine Reise mit weiteren Mitgliedern hat, muss vorher einen zweiten Owner bestimmen.
+
+Die Tests in `supabase/tests/` prüfen diese Regeln.
+
+## Noch nicht umgesetzt
+
+- Die Speicher-Buckets für Fotos und Dateien entstehen mit der ersten Funktion, die Dateien hochlädt (Auftrag 6).
+- `apply_sync_operations` und `pull_changes` entstehen mit Auftrag 4, `duplicate_trip` mit den Reiseansichten.
+- Den Tokenverbrauch in `ai_research_jobs` kann der Benutzer derzeit selbst ändern. Ein Limit in Auftrag 5 darf sich nicht allein darauf stützen.
 
 ## Synchronisation
 

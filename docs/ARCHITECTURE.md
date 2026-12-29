@@ -66,10 +66,10 @@ Claude läuft nur auf dem Server und sieht Daten nur über festgelegte Werkzeuge
 
 ## Umgebungen
 
-| Umgebung   | App            | Datenbank                   |
-| ---------- | -------------- | --------------------------- |
-| Lokal      | `npm run dev`  | Supabase CLI (ab Auftrag 1) |
-| Vorschau   | Vercel Preview | eigenes Supabase-Projekt    |
-| Produktion | Vercel         | eigenes Supabase-Projekt    |
+| Umgebung   | App            | Datenbank                |
+| ---------- | -------------- | ------------------------ |
+| Lokal      | `npm run dev`  | Supabase CLI             |
+| Vorschau   | Vercel Preview | eigenes Supabase-Projekt |
+| Produktion | Vercel         | eigenes Supabase-Projekt |
 
 Vorschau und Produktion teilen sich nie eine Datenbank. Hosting-Projekte sind noch nicht angelegt.

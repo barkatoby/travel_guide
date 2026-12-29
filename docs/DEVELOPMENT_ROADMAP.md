@@ -3,7 +3,7 @@
 | Schritt | Auftrag                                              | Stand     | Fertig, wenn ...                                                                 |
 | ------- | ---------------------------------------------------- | --------- | -------------------------------------------------------------------------------- |
 | 0       | [Projektgrundlage](auftraege/Auftrag_0.md)           | umgesetzt | Struktur, Dokumente und Skills vorhanden sind und `npm run check` besteht        |
-| 1       | [Datenbank und Rechte](auftraege/Auftrag_1.md)       | offen     | Migrationen laufen und RLS-Tests für jede Rolle und für Fremde bestehen          |
+| 1       | [Datenbank und Rechte](auftraege/Auftrag_1.md)       | umgesetzt | Migrationen laufen und RLS-Tests für jede Rolle und für Fremde bestehen          |
 | 2       | [Frontend](auftraege/Auftrag_2.md)                   | offen     | Reisen, Orte und Tagesplan mit echten Daten auf Handy und Desktop bedienbar sind |
 | 3       | [Karte](auftraege/Auftrag_3.md)                      | offen     | Orte und Routen auf der Karte erscheinen und filterbar sind                      |
 | 4       | [Offline](auftraege/Auftrag_4.md)                    | offen     | App, Daten und Karte nach Neustart im Flugmodus funktionieren                    |
@@ -15,12 +15,13 @@ Auftrag 2 nennt Aktivitäten, Camping, Budget und Reisejournal bereits in der Na
 
 Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
 
+Auftrag 1: Migrationen und RLS-Tests bestehen lokal. Die Datenbank liegt in der Region Frankfurt (eu-central-1); dort sind alle Migrationen eingespielt. Einladungen funktionieren als Link, der Versand per E-Mail fehlt noch.
+
 ## Offene Entscheidungen
 
 | Frage                                                              | Nötig vor |
 | ------------------------------------------------------------------ | --------- |
-| Supabase-Projekt und Serverregion                                  | Auftrag 1 |
-| Dienst für den Versand von Einladungen per E-Mail                  | Auftrag 1 |
+| Dienst für den Versand von Einladungen per E-Mail                  | Auftrag 2 |
 | Anbieter für Strecken und Fahrzeiten (das Lastenheft nennt keinen) | Auftrag 3 |
 | Anbieter für die Adress- und Ortssuche                             | Auftrag 3 |
 | Speicherort der Kartenpakete, abhängig von Dateigröße und Kosten   | Auftrag 4 |
