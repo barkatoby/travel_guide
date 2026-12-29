@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createAccount, expectNoSideScroll, signIn } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -160,6 +160,66 @@ test("Reise planen, teilen und mit Rollen nutzen", async ({
   await viewerContext.close();
   await editorContext.close();
   expect(errors).toEqual([]);
+});
+
+test("Stopps ziehen, auch auf einen anderen Tag", async ({ page }) => {
+  await page.goto("/");
+  await signIn(page, await createAccount("Kim"));
+  await createTrip(page, "Testreise Ziehen");
+  const tripUrl = page.url();
+
+  await page.goto(`${tripUrl}/orte`);
+  for (const name of ["Erster", "Zweiter", "Dritter"]) {
+    await createPlace(page, name);
+  }
+  await page.goto(`${tripUrl}/planung`);
+  await page.getByRole("button", { name: "3 Reisetage anlegen" }).click();
+  for (const name of ["Erster", "Zweiter", "Dritter"]) {
+    await page
+      .getByLabel("Zwischenstopp zu Tag 1 hinzufügen")
+      .selectOption({ label: name });
+    await expect(
+      page.getByRole("button", { name: `${name} ziehen` }),
+    ).toBeVisible();
+  }
+
+  const stops = (day: number) =>
+    page
+      .getByRole("list", { name: `Ablauf Tag ${day}` })
+      .locator("[data-stop]");
+  /** Zieht den Stopp an eine Stelle in `into`, `dy` unter dessen Oberkante. */
+  async function drag(name: string, into: Locator, dy: number) {
+    const handle = page.getByRole("button", { name: `${name} ziehen` });
+    // Erst messen, wenn gespeichert ist und nichts mehr nachrutscht.
+    await expect(handle).toBeEnabled();
+    await handle.scrollIntoViewIfNeeded();
+    const from = (await handle.boundingBox())!;
+    const to = (await into.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 40, to.y + dy, { steps: 8 });
+    await page.mouse.up();
+  }
+  // Beide Ziele müssen im Fenster liegen, sonst zielt die Maus ins Leere.
+  await page.setViewportSize({
+    width: page.viewportSize()!.width,
+    height: 1600,
+  });
+  await drag("Dritter", stops(1).first(), 2);
+  await expect(stops(1)).toHaveText([/Dritter/, /Erster/, /Zweiter/]);
+
+  await drag("Erster", page.getByRole("list", { name: "Ablauf Tag 2" }), 20);
+  await expect(stops(2)).toHaveText([/Erster/]);
+  await expect(stops(1)).toHaveText([/Dritter/, /Zweiter/]);
+
+  await page.reload();
+  await expect(stops(2)).toHaveText([/Erster/]);
+  await expectNoSideScroll(page);
+
+  await page.goto("/");
+  await expect(page.getByLabel("Stand Testreise Ziehen")).toContainText(
+    "0 bestätigt, 0 offen",
+  );
 });
 
 test("Fremde sehen nichts, Eingaben werden geprüft", async ({ page }) => {

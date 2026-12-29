@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ErrorState, Loading, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
@@ -159,9 +160,12 @@ export function SyncScreen() {
               </ul>
             )}
             <p className="max-w-prose text-sm text-muted-foreground">
-              Kartenbilder werden noch nicht gespeichert: Ohne Verbindung zeigt
-              die Karte Orte und Linien auf leerem Grund. Einladungen und
-              Mitgliederrollen lassen sich nur online ändern.
+              Kartenbilder zeigt die Karte ohne Verbindung nur dort, wo eine
+              Offline-Karte geladen ist (
+              <Link href="/einstellungen" className="underline">
+                Einstellungen
+              </Link>
+              ). Einladungen und Mitgliederrollen lassen sich nur online ändern.
             </p>
           </section>
           <section className="flex flex-col items-start gap-2">

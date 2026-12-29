@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Checkbox, Field, Select } from "@/components/field";
@@ -18,6 +18,7 @@ import {
   moveItem,
 } from "@/domain/trips";
 import { daySummary, type DayDistance } from "@/domain/routing";
+import { dropStop } from "@/domain/stop-order";
 import { useUser } from "@/features/auth/session";
 import { formatDay, formatMeters } from "@/lib/format";
 import { formatDistance } from "@/domain/geo";
@@ -38,6 +39,7 @@ import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
 import { RouteAttribution } from "./route-attribution";
 import { useRouteUpdates } from "./use-route-updates";
+import { useStopDrag } from "./use-stop-drag";
 
 type Itinerary = Awaited<ReturnType<typeof getItinerary>>;
 type Stop = Itinerary["places"][number];
@@ -62,14 +64,7 @@ export function DayPlan({
   useRouteUpdates(tripId, routing.data?.distances, canEdit);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  if (plan.error && !plan.data) {
-    return <ErrorState error={plan.error} onRetry={plan.reload} />;
-  }
-  if (!plan.data) return <Loading />;
-  const { days, places } = plan.data;
-
-  const run: Run = async (action) => {
+  async function run(action: () => Promise<void>) {
     setBusy(true);
     setError(null);
     try {
@@ -79,7 +74,20 @@ export function DayPlan({
     }
     plan.reload();
     setBusy(false);
-  };
+  }
+  const dragging = useStopDrag((linkId, to) => {
+    const target = (plan.data?.places ?? [])
+      .filter((p) => p.dayId === to.dayId)
+      .map((p) => p.linkId);
+    const next = dropStop(target, linkId, to.index);
+    if (next) run(() => setDayStops(to.dayId, next));
+  });
+
+  if (plan.error && !plan.data) {
+    return <ErrorState error={plan.error} onRetry={plan.reload} />;
+  }
+  if (!plan.data) return <Loading />;
+  const { days, places } = plan.data;
 
   const existing = new Set(days.map((d) => d.date));
   const missing =
@@ -154,6 +162,7 @@ export function DayPlan({
             }
             busy={busy}
             run={run}
+            dragging={dragging}
             reload={plan.reload}
             distance={routing.data?.distances.find((d) => d.dayId === day.id)}
             unlocated={[
@@ -186,6 +195,7 @@ function DayCard({
   outsideTrip,
   busy,
   run,
+  dragging: { drag, start: startDrag },
   reload,
   distance,
   unlocated,
@@ -200,6 +210,7 @@ function DayCard({
   outsideTrip: boolean;
   busy: boolean;
   run: Run;
+  dragging: ReturnType<typeof useStopDrag>;
   reload: () => void;
   distance: DayDistance | undefined;
   unlocated: string[];
@@ -213,6 +224,9 @@ function DayCard({
     ? byPlace.get(day.overnight_place_id)
     : null;
   const ids = stops.map((s) => s.linkId);
+  // Wohin der gezogene Stopp fällt, als Linie zwischen den Stopps.
+  const over = drag?.over?.dayId === day.id ? drag.over.index : null;
+  const others = stops.filter((s) => s.linkId !== drag?.linkId);
   const label = `Tag ${number}`;
   const anchor = `tag-${number}`;
   // Die Tage laden nach, deshalb springt der Browser nicht selbst zum Anker.
@@ -225,7 +239,8 @@ function DayCard({
   return (
     <li
       id={anchor}
-      className={`rounded-xl border bg-card p-4 ${isToday ? "border-l-4 border-l-signal" : ""}`}
+      data-drop-day={canEdit ? day.id : undefined}
+      className={`rounded-xl border bg-card p-4 ${isToday ? "border-l-4 border-l-signal" : ""} ${over === null ? "" : "ring-3 ring-ring/50"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -296,11 +311,40 @@ function DayCard({
       <ol aria-label={`Ablauf ${label}`} className="spine mt-4">
         <Station label="Start" place={start} />
         {stops.map((stop, index) => (
-          <li key={stop.linkId}>
+          <li
+            key={stop.linkId}
+            data-stop={stop.linkId}
+            className={`${drag?.linkId === stop.linkId ? "opacity-40" : ""} ${
+              over !== null && others[over] === stop
+                ? "shadow-[0_-3px_0_var(--signal)]"
+                : over === others.length && others.at(-1) === stop
+                  ? "shadow-[0_3px_0_var(--signal)]"
+                  : ""
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <Link href={`/orte/${stop.placeId}`} className="hover:underline">
-                {stop.name}
-              </Link>
+              <span className="flex items-center gap-1">
+                {canEdit && (
+                  // Nur für Zeiger; mit der Tastatur sortieren die Pfeile.
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    tabIndex={-1}
+                    aria-label={`${stop.name} ziehen`}
+                    className="cursor-grab touch-none text-muted-foreground"
+                    disabled={busy}
+                    onPointerDown={(e) => startDrag(e, stop.linkId)}
+                  >
+                    <GripVertical aria-hidden />
+                  </Button>
+                )}
+                <Link
+                  href={`/orte/${stop.placeId}`}
+                  className="hover:underline"
+                >
+                  {stop.name}
+                </Link>
+              </span>
               {canEdit && (
                 <span className="flex">
                   <Button
