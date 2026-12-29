@@ -37,11 +37,11 @@ Für jeden Reisetag echte Straßenkilometer und Fahrzeiten statt Luftlinie, und 
 
 ## Ansätze
 
-| Ansatz | Dafür | Dagegen |
-| --- | --- | --- |
-| **Geoapify** (gewählt) | ein Konto für Suche und Route, keine Kreditkarte, Fähren markiert, Suche beim Tippen | kommerzieller Anbieter |
-| openrouteservice | gemeinnützig | Schnittstelle 2026 umgezogen, Grenzen schlechter dokumentiert |
-| Freie Server ohne Konto | keine Anmeldung | nur gelegentliche Nutzung, keine Zusage, Fähren nicht steuerbar |
+| Ansatz                  | Dafür                                                                                | Dagegen                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| **Geoapify** (gewählt)  | ein Konto für Suche und Route, keine Kreditkarte, Fähren markiert, Suche beim Tippen | kommerzieller Anbieter                                          |
+| openrouteservice        | gemeinnützig                                                                         | Schnittstelle 2026 umgezogen, Grenzen schlechter dokumentiert   |
+| Freie Server ohne Konto | keine Anmeldung                                                                      | nur gelegentliche Nutzung, keine Zusage, Fähren nicht steuerbar |
 
 toby hat „automatisch“ (statt Variantenvergleich) und Geoapify gewählt.
 
