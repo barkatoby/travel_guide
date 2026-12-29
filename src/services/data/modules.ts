@@ -77,26 +77,37 @@ export async function saveActivity(
         ascent_m: track.ascentM,
         descent_m: track.descentM,
         duration_s: track.durationS,
+        track: track.track,
       }
     : {};
-  const changes = [
-    upsert(
-      "activities",
-      existingId,
-      { ...input, ...figures },
-      { trip_id: tripId },
-    ),
-  ];
+  const activity = upsert(
+    "activities",
+    existingId,
+    { ...input, ...figures },
+    { trip_id: tripId },
+  );
+  const changes = [activity];
   if (track) {
     const line = track.points.map((p) => [p.lng, p.lat]);
     const fields = {
       trip_id: tripId,
+      activity_id: activity.id,
       trip_day_id: input.trip_day_id,
       kind: "planned",
       distance_m: track.distanceM,
       duration_s: track.durationS,
       calculation_source: `GPX: ${input.title}`,
     };
+    // Eine neue Datei ersetzt die bisherige Linie dieser Aktivität.
+    for (const old of await listGpxRoutes(tripId)) {
+      if (old.activity_id !== activity.id) continue;
+      changes.push({
+        table: "routes",
+        id: old.id,
+        action: "update",
+        fields: { deleted_at: new Date().toISOString() },
+      });
+    }
     changes.push({
       table: "routes",
       id: crypto.randomUUID(),

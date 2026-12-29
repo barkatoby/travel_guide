@@ -86,12 +86,17 @@ export type Database = {
           difficulty_scale: string | null;
           distance_m: number | null;
           duration_s: number | null;
+          end_point: string | null;
           ends_at: string | null;
           id: string;
           kind: string;
           place_id: string | null;
+          safety_notes: string | null;
+          season: string | null;
+          start_point: string | null;
           starts_at: string | null;
           title: string;
+          track: Json | null;
           trip_day_id: string | null;
           trip_id: string;
           updated_at: string;
@@ -109,12 +114,17 @@ export type Database = {
           difficulty_scale?: string | null;
           distance_m?: number | null;
           duration_s?: number | null;
+          end_point?: string | null;
           ends_at?: string | null;
           id?: string;
           kind: string;
           place_id?: string | null;
+          safety_notes?: string | null;
+          season?: string | null;
+          start_point?: string | null;
           starts_at?: string | null;
           title: string;
+          track?: Json | null;
           trip_day_id?: string | null;
           trip_id: string;
           updated_at?: string;
@@ -131,12 +141,17 @@ export type Database = {
           difficulty_scale?: string | null;
           distance_m?: number | null;
           duration_s?: number | null;
+          end_point?: string | null;
           ends_at?: string | null;
           id?: string;
           kind?: string;
           place_id?: string | null;
+          safety_notes?: string | null;
+          season?: string | null;
+          start_point?: string | null;
           starts_at?: string | null;
           title?: string;
+          track?: Json | null;
           trip_day_id?: string | null;
           trip_id?: string;
           updated_at?: string;
@@ -1250,6 +1265,7 @@ export type Database = {
       };
       routes: {
         Row: {
+          activity_id: string | null;
           calculation_source: string | null;
           change_xid: unknown;
           created_at: string;
@@ -1270,6 +1286,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          activity_id?: string | null;
           calculation_source?: string | null;
           change_xid?: unknown;
           created_at?: string;
@@ -1289,6 +1306,7 @@ export type Database = {
           version?: number;
         };
         Update: {
+          activity_id?: string | null;
           calculation_source?: string | null;
           change_xid?: unknown;
           created_at?: string;
@@ -1308,6 +1326,13 @@ export type Database = {
           version?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: "routes_trip_id_activity_id_fkey";
+            columns: ["trip_id", "activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["trip_id", "id"];
+          },
           {
             foreignKeyName: "routes_trip_id_fkey";
             columns: ["trip_id"];

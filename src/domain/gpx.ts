@@ -2,8 +2,13 @@ import { pathLength } from "./geo";
 import type { Coordinates } from "./places";
 
 /** Auswertung einer GPX-Datei: Strecke, Höhenmeter, Dauer und Linie. */
+/** Ein Punkt des Verlaufs: Länge, Breite, Höhe in Metern. */
+export type TrackPoint = [lng: number, lat: number, ele: number | null];
+
 export interface GpxTrack {
   points: Coordinates[];
+  /** Dieselben Punkte mit Höhe. */
+  track: TrackPoint[];
   distanceM: number;
   ascentM: number | null;
   descentM: number | null;
@@ -49,6 +54,7 @@ export function parseGpx(xml: string): GpxTrack {
   const points: Coordinates[] = [];
   const elevations: number[] = [];
   const times: number[] = [];
+  const heights: (number | null)[] = [];
   for (const [, tag, body = ""] of matches) {
     const lat = attribute(tag, "lat");
     const lng = attribute(tag, "lon");
@@ -56,6 +62,7 @@ export function parseGpx(xml: string): GpxTrack {
     points.push({ lat, lng });
     const elevation = Number(body.match(/<ele>\s*([^<]+?)\s*<\/ele>/)?.[1]);
     if (Number.isFinite(elevation)) elevations.push(elevation);
+    heights.push(Number.isFinite(elevation) ? elevation : null);
     const time = Date.parse(
       body.match(/<time>\s*([^<]+?)\s*<\/time>/)?.[1] ?? "",
     );
@@ -67,8 +74,13 @@ export function parseGpx(xml: string): GpxTrack {
 
   const height = elevations.length > 1 ? climb(elevations) : null;
   const step = Math.ceil(points.length / MAX_STORED_POINTS);
+  const kept = (_: unknown, i: number) =>
+    i % step === 0 || i === points.length - 1;
   return {
-    points: points.filter((_, i) => i % step === 0 || i === points.length - 1),
+    points: points.filter(kept),
+    track: points
+      .map((p, i): TrackPoint => [p.lng, p.lat, heights[i]])
+      .filter(kept),
     distanceM: Math.round(pathLength(points)),
     ascentM: height?.up ?? null,
     descentM: height?.down ?? null,
@@ -77,6 +89,23 @@ export function parseGpx(xml: string): GpxTrack {
         ? Math.round((Math.max(...times) - Math.min(...times)) / 1000)
         : null,
   };
+}
+
+const escapeXml = (text: string) =>
+  text.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Schreibt den gespeicherten Verlauf als GPX-Datei. */
+export function toGpx(name: string, track: TrackPoint[]) {
+  const points = track.map(
+    ([lng, lat, ele]) =>
+      `<trkpt lat="${lat}" lon="${lng}">${ele === null ? "" : `<ele>${ele}</ele>`}</trkpt>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Reiseplaner" xmlns="http://www.topografix.com/GPX/1/1">
+<trk><name>${escapeXml(name)}</name><trkseg>
+${points.join("\n")}
+</trkseg></trk></gpx>
+`;
 }
 
 export function formatDuration(seconds: number) {
