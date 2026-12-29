@@ -8,6 +8,7 @@ import { duplicateSchema, tripSchema } from "@/domain/forms";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { formatMoney } from "@/lib/format";
 import { deleteTrip, duplicateTrip, updateTrip } from "@/services/data/trips";
+import { TripDashboard } from "./trip-dashboard";
 import { TripMembers } from "./trip-members";
 import { TripFields } from "./trip-fields";
 import { Cover } from "./trip-cover";
@@ -19,13 +20,11 @@ export function TripOverview({ tripId }: { tripId: string }) {
     <TripFrame tripId={tripId} tab="overview">
       {(trip, reload) => (
         <>
-          <Cover trip={trip} />
+          {trip.cover_path && <Cover trip={trip} />}
+          <TripDashboard trip={trip} />
           <section className="flex flex-col gap-3">
-            {trip.description && (
-              <p className="max-w-prose whitespace-pre-line">
-                {trip.description}
-              </p>
-            )}
+            <h2>Angaben zur Reise</h2>
+            {!trip.cover_path && <Cover trip={trip} />}
             <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
               <dt className="text-muted-foreground">Reiseart</dt>
               <dd>{trip.travel_type ?? "Nicht angegeben"}</dd>
@@ -72,9 +71,9 @@ export function TripOverview({ tripId }: { tripId: string }) {
                   {(errors) => (
                     <>
                       <p className="text-sm text-muted-foreground">
-                        Übernommen werden Eckdaten, Regionen, Orte und
-                        Tagesplan. Mitglieder, Buchungen, Kosten, Journal und
-                        Fotos nicht.
+                        Übernommen werden Eckdaten, Regionen, Orte, Tagesplan
+                        und Packliste. Mitglieder, Buchungen, Kosten, Journal
+                        und Fotos nicht.
                       </p>
                       <Field label="Name" error={errors.name}>
                         <Input

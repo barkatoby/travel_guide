@@ -21,6 +21,7 @@ export const SYNCED_TABLES = [
   "notes",
   "journal_entries",
   "media",
+  "checklist_items",
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
@@ -63,11 +64,17 @@ export class LocalDb extends Dexie {
   constructor(userId: string) {
     super(`travel-${userId}`);
     this.version(1).stores({
-      ...Object.fromEntries(SYNCED_TABLES.map((t) => [t, "id"])),
+      ...Object.fromEntries(
+        SYNCED_TABLES.filter((t) => t !== "checklist_items").map((t) => [
+          t,
+          "id",
+        ]),
+      ),
       outbox: "++seq, record_id",
       meta: "key",
     });
     this.version(2).stores({ files: "id" });
+    this.version(3).stores({ checklist_items: "id" });
   }
 
   rows(table: SyncedTable): Table<AnyRow, string> {

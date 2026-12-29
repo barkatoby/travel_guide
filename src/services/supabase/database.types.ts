@@ -406,6 +406,60 @@ export type Database = {
           },
         ];
       };
+      checklist_items: {
+        Row: {
+          category: string | null;
+          change_xid: unknown;
+          created_at: string;
+          deleted_at: string | null;
+          done: boolean;
+          id: string;
+          kind: string;
+          title: string;
+          trip_id: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string | null;
+          change_xid?: unknown;
+          created_at?: string;
+          deleted_at?: string | null;
+          done?: boolean;
+          id?: string;
+          kind: string;
+          title: string;
+          trip_id: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          category?: string | null;
+          change_xid?: unknown;
+          created_at?: string;
+          deleted_at?: string | null;
+          done?: boolean;
+          id?: string;
+          kind?: string;
+          title?: string;
+          trip_id?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "checklist_items_trip_id_fkey";
+            columns: ["trip_id"];
+            isOneToOne: false;
+            referencedRelation: "trips";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       expense_shares: {
         Row: {
           amount: number;
