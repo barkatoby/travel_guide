@@ -38,6 +38,7 @@ import {
   type Place,
 } from "@/services/data/places";
 import { PlaceFields } from "./place-fields";
+import { PortalLinks } from "./portal-links";
 import { Stay } from "./stay";
 
 export function PlaceDetail({ placeId }: { placeId: string }) {
@@ -138,6 +139,12 @@ export function PlaceDetail({ placeId }: { placeId: string }) {
             </div>
           ))}
         </dl>
+        <PortalLinks
+          place={data}
+          categoryKey={
+            categories.data?.find((c) => c.id === data.category_id)?.key ?? null
+          }
+        />
         {data.coordinates && (
           <>
             <p>

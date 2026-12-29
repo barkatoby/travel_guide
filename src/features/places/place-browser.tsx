@@ -27,6 +27,7 @@ import {
   setPlanningStatus,
   type Place,
 } from "@/services/data/places";
+import { NearbySearch } from "./nearby-search";
 import { EMPTY_FILTER, filterPlaces } from "./place-filter";
 import { PlaceFields } from "./place-fields";
 
@@ -123,6 +124,14 @@ export function PlaceBrowser({
             </Select>
           )}
         </div>
+      )}
+      {tripId && canEdit && (
+        <NearbySearch
+          tripId={tripId}
+          places={inTrip}
+          categories={categories.data}
+          onSaved={places.reload}
+        />
       )}
       {error && (
         <p role="alert" className="text-destructive">
