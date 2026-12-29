@@ -17,6 +17,7 @@ import {
   type VerificationStatus,
 } from "@/domain/places";
 import { useUser } from "@/features/auth/session";
+import { isSamePlace } from "@/domain/places";
 import { useQuery } from "@/lib/use-query";
 import {
   addPlaceToTrip,
@@ -64,8 +65,11 @@ export function PlaceBrowser({
   );
   const shown = filterPlaces(places.data, filter, tripId);
   // Zuordnen lassen sich nur Orte, die man auch ändern darf.
+  // Eine schon vorhandene Kopie wird nicht noch einmal angeboten.
   const addable = places.data.filter(
-    (p) => !inTrip.includes(p) && !p.linkRoles.includes("viewer"),
+    (p) =>
+      !inTrip.some((own) => isSamePlace(own, p)) &&
+      !p.linkRoles.includes("viewer"),
   );
 
   async function run(action: () => Promise<void>) {
@@ -107,7 +111,7 @@ export function PlaceBrowser({
               value=""
               onChange={(event) => {
                 const id = event.target.value;
-                run(() => addPlaceToTrip(tripId, id));
+                run(() => addPlaceToTrip(user.id, tripId, id));
               }}
             >
               <option value="">Vorhandenen Ort hinzufügen …</option>
@@ -130,7 +134,7 @@ export function PlaceBrowser({
         <EmptyState title="Noch keine Orte">
           <p>
             {canEdit
-              ? "Lege den ersten Ort an. Er lässt sich später in weiteren Reisen verwenden."
+              ? "Lege den ersten Ort an. Du kannst ihn später in weitere Reisen übernehmen."
               : "In dieser Reise ist noch kein Ort gespeichert."}
           </p>
         </EmptyState>

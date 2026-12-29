@@ -54,6 +54,7 @@ Next.js speichert mit `cacheComponents` nur, was ausdrücklich mit `use cache` m
 - Die Identität auf dem Server kommt aus `supabase.auth.getClaims()`, das die Signatur prüft. `getSession()` ist dafür nicht geeignet.
 - Jede Eingabe an einem Route Handler wird gegen ein Schema geprüft.
 - Beim Abmelden werden lokale Reisedaten gelöscht. Vorher warnt die App, falls noch Änderungen auf die Übertragung warten.
+- Alle Antworten tragen Schutz-Header, darunter eine Content-Security-Policy (`src/lib/security-headers.ts`). Ein neuer externer Dienst muss dort eingetragen werden, sonst blockiert ihn der Browser.
 - Lokale Daten sind nur durch die Gerätesperre geschützt. Das gehört in die Hinweise für Benutzer.
 
 ## Sitzung und Oberfläche

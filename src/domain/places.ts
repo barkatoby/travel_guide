@@ -82,3 +82,12 @@ export function canEditPlace(
   }
   return linkRoles.length === 0 && isCreator;
 }
+
+/** Derselbe Ort oder eine unveränderte Kopie davon. */
+export const isSamePlace = (
+  a: { name: string; coordinates: Coordinates | null },
+  b: { name: string; coordinates: Coordinates | null },
+) =>
+  a.name === b.name &&
+  a.coordinates?.lat === b.coordinates?.lat &&
+  a.coordinates?.lng === b.coordinates?.lng;

@@ -1,0 +1,63 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createAccount, signIn, useBlankMap } from "./helpers";
+
+const dialog = (page: Page) => page.getByRole("dialog");
+
+async function createTrip(page: Page, name: string) {
+  await page.goto("/reisen");
+  await page.getByRole("button", { name: "Neue Reise" }).click();
+  await dialog(page).getByLabel("Name").fill(name);
+  await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  return page.url();
+}
+
+test("Schutz-Header gelten, ohne die App zu behindern", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) {
+      violations.push(message.text());
+    }
+  });
+  await useBlankMap(page);
+
+  const response = await page.goto("/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+  await signIn(page, await createAccount("Kim"));
+  await page.goto("/karte");
+  await expect(page.locator("canvas").first()).toBeVisible();
+  expect(violations).toEqual([]);
+});
+
+test("Ein in eine zweite Reise übernommener Ort ist eine Kopie", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await useBlankMap(page);
+  await page.goto("/");
+  await signIn(page, await createAccount("Robin"));
+
+  const first = await createTrip(page, "Reise eins");
+  await page.goto(`${first}/orte`);
+  await page.getByRole("button", { name: "Neuer Ort" }).click();
+  await dialog(page).getByLabel("Name").fill("Aussichtspunkt");
+  await dialog(page).getByRole("button", { name: "Ort speichern" }).click();
+  const original = page.getByRole("link", { name: /Aussichtspunkt/ });
+  await expect(original).toBeVisible();
+  const originalUrl = await original.getAttribute("href");
+
+  const second = await createTrip(page, "Reise zwei");
+  await page.goto(`${second}/orte`);
+  await page
+    .getByLabel("Vorhandenen Ort zur Reise hinzufügen")
+    .selectOption({ label: "Aussichtspunkt" });
+  const copy = page.getByRole("link", { name: /Aussichtspunkt/ });
+  await expect(copy).toBeVisible();
+  expect(await copy.getAttribute("href")).not.toBe(originalUrl);
+
+  // Nach dem Abgleich bleibt die Kopie, die Datenbank hat sie angenommen.
+  await page.reload();
+  await expect(copy).toBeVisible();
+});

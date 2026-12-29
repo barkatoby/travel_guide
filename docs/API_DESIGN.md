@@ -87,4 +87,4 @@ Fehlermeldungen und Logs enthalten keine Reiseinhalte, Tokens oder Schlüssel.
 
 ## Reise duplizieren
 
-`duplicate_trip(p_trip_id, p_name, p_start_date)` kopiert Eckdaten, Regionen, Orte, Tage und Stopps in eine neue Reise. Nur Owner und Editoren der Vorlage; läuft mit den Rechten des Aufrufers.
+`duplicate_trip(p_trip_id, p_name, p_start_date)` kopiert Eckdaten, Regionen, Orte (als eigene Datensätze samt Übernachtungsangaben, Quellen und eigenen persönlichen Angaben), Tage und Stopps in eine neue Reise. Nur Owner und Editoren der Vorlage; läuft mit den Rechten des Aufrufers.

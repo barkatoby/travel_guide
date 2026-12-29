@@ -118,12 +118,12 @@ Das Lastenheft (3.4) nennt eine gemeinsame Statusliste. Sie mischt zwei Fragen: 
 
 Private Daten sieht und ändert nur, wer sie angelegt hat, auch der Owner nicht.
 
-**Orte** sind sichtbar, wenn man sie angelegt hat oder Mitglied einer Reise ist, die sie enthält. Ändern darf sie, wer in keiner Reise mit diesem Ort nur Viewer ist und außerdem
+**Orte** gehören zu höchstens einer Reise ([ADR 0009](adr/0009-orte-je-reise.md)). Sie sind sichtbar, wenn man Mitglied einer Reise ist, die sie enthält, oder wenn man sie angelegt hat und sie zu keiner Reise oder zu einer eigenen gehören. Ändern darf sie, wer in keiner Reise mit diesem Ort nur Viewer ist und außerdem
 
 - in einer Reise mit diesem Ort Owner oder Editor ist, oder
-- den Ort angelegt hat, solange er in keiner Reise liegt.
+- den Ort angelegt hat, solange er in keiner Reise liegt und nicht zu einer fremden Reise gehört.
 
-Dasselbe gilt für Unterkunftsdaten und Quellen eines Ortes. Ein Ort, der in mehreren Reisen liegt, ist ein gemeinsamer Datensatz: Änderungen wirken in allen.
+Dasselbe gilt für Unterkunftsdaten und Quellen eines Ortes. Wer einen Ort in eine weitere Reise übernimmt, erhält eine Kopie.
 
 Schutzregeln:
 
