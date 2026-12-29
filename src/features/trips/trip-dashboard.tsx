@@ -8,7 +8,6 @@ import { categoryLabel, summarize } from "@/domain/budget";
 import { doneCount } from "@/domain/checklist";
 import { formatDistance } from "@/domain/geo";
 import {
-  dayLegs,
   metersUntil,
   nextDestination,
   stations,
@@ -16,13 +15,16 @@ import {
   type Leg,
   type Progress,
 } from "@/domain/overview";
-import type { Coordinates } from "@/domain/places";
+import { daySummary, totalNote } from "@/domain/routing";
 import { BOOKING_KINDS, BOOKING_STATUS, label } from "@/domain/travel-modules";
+import { canOnTrip } from "@/domain/trip-permissions";
 import { localToday } from "@/domain/trips";
 import { weatherStations } from "@/domain/weather";
 import { useUser } from "@/features/auth/session";
+import { RouteAttribution } from "@/features/itinerary/route-attribution";
+import { useRouteUpdates } from "@/features/itinerary/use-route-updates";
 import { MapCanvas } from "@/features/map/map-canvas";
-import { visibleLines, visiblePlaces } from "@/features/map/map-data";
+import { dayLines, visibleLines, visiblePlaces } from "@/features/map/map-data";
 import { WeatherCard } from "@/features/weather/weather-card";
 import {
   formatDate,
@@ -33,47 +35,32 @@ import {
 import { useQuery } from "@/lib/use-query";
 import { listChecklist } from "@/services/data/checklist";
 import { listExpenses } from "@/services/data/expenses";
-import { getItinerary } from "@/services/data/itinerary";
 import {
   listActivities,
   listBookings,
   type Booking,
 } from "@/services/data/modules";
-import { listCategories, listPlaces } from "@/services/data/places";
-import { listRoutes } from "@/services/data/routes";
+import { listCategories } from "@/services/data/places";
+import { getTripDistances } from "@/services/data/trip-distances";
 import type { TripWithRole } from "@/services/data/trips";
 
 async function load(userId: string, tripId: string) {
-  const [
-    plan,
-    places,
-    categories,
-    routes,
-    bookings,
-    activities,
-    expenses,
-    packing,
-    todos,
-  ] = await Promise.all([
-    getItinerary(tripId),
-    listPlaces(userId),
-    listCategories(),
-    listRoutes(),
-    listBookings(tripId),
-    listActivities(tripId),
-    listExpenses(tripId),
-    listChecklist(tripId, "packing"),
-    listChecklist(tripId, "todo"),
-  ]);
+  const [trip, categories, bookings, activities, expenses, packing, todos] =
+    await Promise.all([
+      getTripDistances(userId, tripId),
+      listCategories(),
+      listBookings(tripId),
+      listActivities(tripId),
+      listExpenses(tripId),
+      listChecklist(tripId, "packing"),
+      listChecklist(tripId, "todo"),
+    ]);
+  const { plan, places, coordinates, routes, distances: legs } = trip;
   const keys = new Map(categories.map((c) => [c.id, c.key]));
   const mapped = places.map((p) => ({
     ...p,
     categoryKey: keys.get(p.category_id ?? "") ?? null,
   }));
-  const coordinates = new Map<string, Coordinates | null>(
-    mapped.map((p) => [p.id, p.coordinates]),
-  );
-  const legs = dayLegs(plan.days, plan.places, coordinates);
   return {
     plan,
     legs,
@@ -87,12 +74,12 @@ async function load(userId: string, tripId: string) {
       center: null,
     }),
     // Dieselben Etappen wie bei den Kilometern.
-    lines: visibleLines(
-      legs.map((l) => ({ dayId: l.dayId, tripId, points: l.points })),
-      routes,
-      tripId,
-      ["days", "planned", "actual"],
-    ),
+    lines: visibleLines(dayLines(legs, tripId), routes, tripId, [
+      "days",
+      "planned",
+      "alternative",
+      "actual",
+    ]),
     bookings: bookings.filter((b) => b.status !== "cancelled"),
     activities,
     expenses,
@@ -186,7 +173,7 @@ function Today({
       {to && (
         <p>
           Fahrt nach {to}
-          {leg.meters > 0 && ` (${formatDistance(leg.meters)} Luftlinie)`}
+          {leg.meters > 0 && ` (${daySummary(leg)})`}
         </p>
       )}
       {appointments.length > 0 && (
@@ -267,12 +254,7 @@ function Days({
                     {day.title && `: ${day.title}`}
                   </span>
                   <span className="block text-sm break-words text-muted-foreground">
-                    {[
-                      formatDate(day.date),
-                      route(leg),
-                      leg.meters > 0 &&
-                        formatDistance(leg.meters).replace(" ", "\u00a0"),
-                    ]
+                    {[formatDate(day.date), route(leg), daySummary(leg)]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
@@ -399,6 +381,11 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
   const user = useUser();
   const router = useRouter();
   const query = useQuery(`overview:${trip.id}`, () => load(user.id, trip.id));
+  useRouteUpdates(
+    trip.id,
+    query.data?.legs,
+    canOnTrip(trip.role, "trip:edit-content"),
+  );
   const today = localToday();
   const progress = tripProgress(trip, today);
   const route = useMemo(
@@ -443,7 +430,14 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
           value={(destination && data.names.get(destination)) || "–"}
         />
         <Stat
-          name={progress.today ? "Strecke bis heute" : "Strecke (Luftlinie)"}
+          name={
+            (progress.today ? "Strecke bis heute" : "Strecke") +
+            totalNote(
+              progress.today
+                ? data.legs.filter((l) => l.date <= today)
+                : data.legs,
+            )
+          }
           value={
             total === 0
               ? "–"
@@ -471,6 +465,7 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
           onSelect={(id) => router.push(`/orte/${id}`)}
           onCenter={() => {}}
         />
+        {data.legs.some((l) => l.road) && <RouteAttribution />}
         {route.length > 1 && (
           <p className="text-sm break-words">
             <span className="text-muted-foreground">Route: </span>

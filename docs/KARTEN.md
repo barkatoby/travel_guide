@@ -36,10 +36,18 @@ Die Quelle erfährt beim Laden die IP-Adresse und die angeforderten Kacheln, als
 - MapLibre läuft nur im Browser und wird erst auf der Kartenseite geladen.
 - Sein Web Worker wird vor `dev` und `build` nach `public/maplibre/` kopiert und von der App selbst ausgeliefert.
 - Orte werden als GeoJSON-Ebene gezeichnet und bei niedrigen Zoomstufen gebündelt.
-- „Tagesetappen“ sind gerade Linien zwischen den Stationen eines Tages. Straßenrouten brauchen einen Routing-Dienst, der noch nicht gewählt ist. Gespeicherte Routen aus der Tabelle `routes` werden gezeichnet, die App legt noch keine an.
-- Die Suche wirkt auf gespeicherte Orte (Text, Kategorie, Umkreis). Eine Adresssuche braucht einen Geocoding-Dienst, der noch nicht gewählt ist.
+- Tage ohne passende Straßenroute erscheinen als gerade Linie zwischen den Stationen (siehe unten).
+- Die Suche auf der Karte wirkt auf gespeicherte Orte (Text, Kategorie, Umkreis). Adressen sucht das Ortsformular.
 - Der Standort wird erst auf Knopfdruck erfragt, bleibt auf dem Gerät und wird nicht gespeichert.
 
 ## Tests
 
 Die Browsertests ersetzen den Kartenstil durch eine leere Fläche. Sie prüfen die eigenen Ebenen, nicht das Kartenbild des Anbieters. Das echte Kartenbild wurde am 29.12.2026 einmal von Hand in Chromium geprüft.
+
+## Straßenrouten und Adresssuche
+
+Entscheidung: [ADR 0011](adr/0011-routing-und-adresssuche.md).
+
+- Berechnet wird je Reisetag, sobald jemand mit Schreibrecht die Reise online öffnet. Eine Route gilt nur, solange Stationen, Schalter und Fahrzeugmaße zu `routes.input_key` passen; sonst erscheint wieder die Luftlinie.
+- Fahrzeuge stehen in den Einstellungen. Gerechnet wird mit Höhe plus Dachaufbau (oder Anhängerhöhe) plus 10 cm Reserve.
+- Die Adresssuche braucht `GEOAPIFY_API_KEY` in der Server-Umgebung. Ohne ihn meldet die Suche, dass sie nicht erreichbar ist. Routen brauchen keinen Schlüssel.

@@ -1,3 +1,4 @@
+import { ROUTE_SOURCE } from "@/domain/routing";
 import { emitDataChanged } from "@/lib/data-events";
 import {
   LocalDb,
@@ -197,6 +198,20 @@ export class SyncEngine {
           return;
         }
         const op = (await this.db.outbox.get(sent.seq!))!;
+        // Berechnete Routen hat niemand selbst geschrieben: Die Fassung des
+        // Servers gilt, veraltete rechnet die App neu. Kein Konflikt.
+        if (
+          result.status === "conflict" &&
+          sent.table === "routes" &&
+          result.server?.calculation_source === ROUTE_SOURCE
+        ) {
+          await this.db.outbox
+            .where("record_id")
+            .equals(sent.record_id)
+            .delete();
+          await rows.put(result.server);
+          return;
+        }
         if (result.status === "conflict" && result.server) {
           const version = result.server.version as number;
           await this.db.outbox.put(

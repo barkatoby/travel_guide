@@ -113,6 +113,28 @@ describe("Abgleich", () => {
     expect(await open()).toEqual([]);
   });
 
+  it("fragt bei berechneten Routen nie nach", async () => {
+    const route = {
+      id: "r",
+      version: 2,
+      calculation_source: "valhalla",
+      distance_m: 2,
+    };
+    await engine.db.rows("routes").put({ ...route, version: 1, distance_m: 1 });
+    server.days.set("r", route);
+    await engine.write([
+      {
+        table: "routes",
+        id: "r",
+        action: "update",
+        fields: { distance_m: 3 },
+      },
+    ]);
+    await engine.sync();
+    expect(await open()).toEqual([]);
+    expect(server.days.get("r")?.distance_m).toBe(2);
+  });
+
   it("übernimmt auf Wunsch die Fassung des Servers", async () => {
     await change({ title: "meins" });
     server.days.set("d", {

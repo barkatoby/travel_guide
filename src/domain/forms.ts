@@ -349,3 +349,31 @@ export function parseForm<S extends z.ZodType>(
   }
   return { data: null, errors };
 }
+
+/** Maß in Metern mit Komma oder Punkt; leer ergibt null. */
+const measure = (min: number, max: number) => {
+  const message = `Zahl zwischen ${min.toLocaleString("de-DE")} und ${max.toLocaleString("de-DE")}, etwa 2,35.`;
+  return optionalNumber(message).refine(
+    (v) => v === null || (v >= min && v <= max),
+    message,
+  );
+};
+const required = (min: number, max: number) =>
+  measure(min, max)
+    .refine((v) => v !== null, "Bitte ausfüllen.")
+    .transform((v) => v!);
+
+export const vehicleSchema = z.object({
+  name: requiredText(100),
+  height_m: required(0.5, 6),
+  width_m: required(0.5, 4),
+  length_m: measure(1, 30),
+  roof_height_m: measure(0, 3).transform((v) => v ?? 0),
+  trailer_height_m: measure(0.3, 6),
+  trailer_width_m: measure(0.3, 4),
+  trailer_length_m: measure(0.5, 30),
+  trailer_max_speed_kmh: measure(20, 130).transform((v) =>
+    v === null ? null : Math.round(v),
+  ),
+});
+export type VehicleInput = z.output<typeof vehicleSchema>;

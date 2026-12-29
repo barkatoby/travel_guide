@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Field, Select } from "@/components/field";
+import { Checkbox, Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { EmptyState, ErrorState, Loading } from "@/components/states";
 import { Button } from "@/components/ui/button";
@@ -17,17 +17,27 @@ import {
   localToday,
   moveItem,
 } from "@/domain/trips";
-import { formatDay } from "@/lib/format";
+import { daySummary, type DayDistance } from "@/domain/routing";
+import { useUser } from "@/features/auth/session";
+import { formatDay, formatMeters } from "@/lib/format";
+import { formatDistance } from "@/domain/geo";
+import { formatDuration } from "@/domain/gpx";
 import { useQuery } from "@/lib/use-query";
 import {
   addDays,
   deleteDay,
   getItinerary,
   rearrangeDays,
+  setAvoidFerries,
   setDayStops,
+  setUseUnpaved,
   updateDay,
   type TripDay,
 } from "@/services/data/itinerary";
+import { routeProblem } from "@/services/data/route-calculation";
+import { getTripDistances } from "@/services/data/trip-distances";
+import { RouteAttribution } from "./route-attribution";
+import { useRouteUpdates } from "./use-route-updates";
 
 type Itinerary = Awaited<ReturnType<typeof getItinerary>>;
 type Stop = Itinerary["places"][number];
@@ -44,7 +54,12 @@ export function DayPlan({
   end: string | null;
   canEdit: boolean;
 }) {
+  const user = useUser();
   const plan = useQuery(`itinerary:${tripId}`, () => getItinerary(tripId));
+  const routing = useQuery(`distances:${tripId}`, () =>
+    getTripDistances(user.id, tripId),
+  );
+  useRouteUpdates(tripId, routing.data?.distances, canEdit);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -140,9 +155,22 @@ export function DayPlan({
             busy={busy}
             run={run}
             reload={plan.reload}
+            distance={routing.data?.distances.find((d) => d.dayId === day.id)}
+            unlocated={[
+              // Auch der vom Vortag geerbte Start.
+              routing.data?.distances.find((d) => d.dayId === day.id)?.fromId,
+              ...places.filter((p) => p.dayId === day.id).map((p) => p.placeId),
+              day.end_place_id,
+              day.overnight_place_id,
+            ]
+              .filter((id, i, all) => id && all.indexOf(id) === i)
+              .filter((id) => routing.data?.coordinates.get(id!) === null)
+              .map((id) => places.find((p) => p.placeId === id)?.name)
+              .filter((name) => name !== undefined)}
           />
         ))}
       </ol>
+      {routing.data?.distances.some((d) => d.road) && <RouteAttribution />}
     </div>
   );
 }
@@ -159,6 +187,8 @@ function DayCard({
   busy,
   run,
   reload,
+  distance,
+  unlocated,
 }: {
   number: number;
   last: boolean;
@@ -171,6 +201,8 @@ function DayCard({
   busy: boolean;
   run: Run;
   reload: () => void;
+  distance: DayDistance | undefined;
+  unlocated: string[];
 }) {
   const stops = places.filter((p) => p.dayId === day.id);
   const open = places.filter((p) => !p.dayId && p.status !== "discarded");
@@ -252,6 +284,15 @@ function DayCard({
         )}
       </div>
 
+      <DayRoute
+        day={day}
+        label={label}
+        distance={distance}
+        unlocated={unlocated}
+        canEdit={canEdit}
+        busy={busy}
+        run={run}
+      />
       <ol aria-label={`Ablauf ${label}`} className="spine mt-4">
         <Station label="Start" place={start} />
         {stops.map((stop, index) => (
@@ -387,6 +428,101 @@ function DayCard({
         </div>
       )}
     </li>
+  );
+}
+
+/** Kilometer, Fahrzeit und Schalter der Route eines Tages. */
+function DayRoute({
+  day,
+  label,
+  distance,
+  unlocated,
+  canEdit,
+  busy,
+  run,
+}: {
+  day: TripDay;
+  label: string;
+  distance: DayDistance | undefined;
+  unlocated: string[];
+  canEdit: boolean;
+  busy: boolean;
+  run: Run;
+}) {
+  if (!distance) return null;
+  const vehicle = distance.options.vehicle;
+  const problem = distance.road ? null : routeProblem(distance.key);
+  return (
+    <div className="mt-2 flex flex-col gap-1 text-sm">
+      {distance.meters > 0 && (
+        <p className="font-medium">{daySummary(distance)}</p>
+      )}
+      {distance.road && (
+        <p className="text-muted-foreground">
+          Fahrzeit geschätzt, ohne Pausen und Wartezeit an Fähren.{" "}
+          {vehicle
+            ? `Gerechnet mit Höhe ${formatMeters(vehicle.height)} inkl. Reserve. Höhen nur, soweit in der Karte eingetragen. Schilder gehen vor.`
+            : "Ohne Fahrzeugmaße gerechnet."}
+        </p>
+      )}
+      {distance.road && distance.hasFerry && distance.options.avoidFerries && (
+        <p>Fähre nötig: Es gibt keinen Weg ohne.</p>
+      )}
+      {distance.alternative && (
+        <div className="flex flex-col items-start gap-1 rounded-lg border border-dashed p-3">
+          <p className="font-medium">
+            Mit Schotter: {formatDistance(distance.alternative.distanceM ?? 0)}{" "}
+            · ca. {formatDuration(distance.alternative.durationS ?? 0)} ·{" "}
+            {formatDistance(distance.alternative.unpavedM ?? 0)} Schotter
+            {distance.alternative.hasFerry && " · mit Fähre"}
+          </p>
+          <p className="text-muted-foreground">
+            Befahrbarkeit vor Ort prüfen (Schranken, Maut, Sperrungen).
+          </p>
+          {canEdit && (
+            <Button
+              variant="outline"
+              aria-label={`Schotter-Alternative nehmen, ${label}`}
+              disabled={busy}
+              onClick={() => run(() => setUseUnpaved(day.id, true))}
+            >
+              Diese nehmen
+            </Button>
+          )}
+        </div>
+      )}
+      {canEdit && day.use_unpaved && (
+        <Button
+          variant="outline"
+          className="self-start"
+          aria-label={`Wieder die schnellste Route, ${label}`}
+          disabled={busy}
+          onClick={() => run(() => setUseUnpaved(day.id, false))}
+        >
+          Schotter gewählt: wieder die schnellste Route
+        </Button>
+      )}
+      {problem && <p className="text-destructive">{problem}</p>}
+      {unlocated.length > 0 && (
+        <p className="text-muted-foreground">
+          Ohne Position, nicht in der Route: {unlocated.join(", ")}
+        </p>
+      )}
+      {canEdit && distance.key && (
+        <Checkbox
+          label="Fähre vermeiden"
+          aria-label={`Fähre vermeiden, ${label}`}
+          // Ungesteuert, damit der Haken beim Speichern nicht zurückspringt.
+          key={String(day.avoid_ferries)}
+          defaultChecked={day.avoid_ferries}
+          disabled={busy}
+          onChange={(event) => {
+            const avoid = event.target.checked;
+            run(() => setAvoidFerries(day.id, avoid));
+          }}
+        />
+      )}
+    </div>
   );
 }
 

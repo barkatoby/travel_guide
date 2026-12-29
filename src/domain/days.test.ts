@@ -33,6 +33,17 @@ describe("Reisetage umstellen", () => {
     expect(splitDay(days, 0, 0)).toBe(days);
   });
 
+  it("nimmt Fähren- und Schotterwahl mit dem Inhalt mit", () => {
+    const chosen = [
+      day({ stops: ["1", "2"], avoid_ferries: true, use_unpaved: true }),
+    ];
+    expect(insertDay(chosen, 0)[1]).toMatchObject({ avoid_ferries: true });
+    expect(splitDay(chosen, 0, 1)[1]).toMatchObject({
+      avoid_ferries: true,
+      use_unpaved: true,
+    });
+  });
+
   it("führt zwei Tage zusammen", () => {
     expect(mergeWithNext(days, 0)).toEqual([
       day({

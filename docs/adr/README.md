@@ -12,5 +12,6 @@
 | [0008](0008-wetter-und-regenradar.md)           | Wetter und Regenradar aus freien Diensten   | angenommen    |
 | [0009](0009-orte-je-reise.md)                   | Jeder Ort gehört zu höchstens einer Reise   | angenommen    |
 | [0010](0010-offline-kacheln.md)                 | Offline-Karten als einzelne Kacheln         | vorgeschlagen |
+| [0011](0011-routing-und-adresssuche.md)         | Straßenrouten und Adresssuche               | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.

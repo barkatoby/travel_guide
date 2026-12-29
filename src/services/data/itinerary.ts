@@ -46,6 +46,8 @@ export async function addDays(tripId: string, dates: string[]) {
     title: null,
     notes: null,
     position: 0,
+    avoid_ferries: false,
+    use_unpaved: false,
     start_place_id: null,
     end_place_id: null,
     overnight_place_id: null,
@@ -64,6 +66,28 @@ export async function addDays(tripId: string, dates: string[]) {
 export async function updateDay(day: TripDay, input: DayInput) {
   await save([
     { table: "trip_days", id: day.id, action: "update", fields: { ...input } },
+  ]);
+}
+
+export async function setAvoidFerries(dayId: string, avoid: boolean) {
+  await save([
+    {
+      table: "trip_days",
+      id: dayId,
+      action: "update",
+      fields: { avoid_ferries: avoid },
+    },
+  ]);
+}
+
+export async function setUseUnpaved(dayId: string, unpaved: boolean) {
+  await save([
+    {
+      table: "trip_days",
+      id: dayId,
+      action: "update",
+      fields: { use_unpaved: unpaved },
+    },
   ]);
 }
 
@@ -105,6 +129,8 @@ export async function rearrangeDays(
     start_place_id: day.start_place_id,
     end_place_id: day.end_place_id,
     overnight_place_id: day.overnight_place_id,
+    avoid_ferries: day.avoid_ferries,
+    use_unpaved: day.use_unpaved,
     stops: places.filter((p) => p.dayId === day.id).map((p) => p.linkId),
     activities: activities
       .filter((a) => a.trip_day_id === day.id)

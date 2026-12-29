@@ -1,15 +1,13 @@
 import type { Coordinates } from "@/domain/places";
+import type { ComputedRoute } from "@/domain/routing";
 import type { Row } from "../local-db/db";
 import { localDb } from "../sync/session";
 
 export type RouteKind = "planned" | "alternative" | "actual";
 
-export interface StoredRoute {
-  id: string;
+export interface StoredRoute extends ComputedRoute {
   tripId: string;
   kind: RouteKind;
-  path: Coordinates[];
-  distanceM: number | null;
 }
 
 function lineToPath(value: unknown): Coordinates[] {
@@ -33,5 +31,10 @@ export async function listRoutes(): Promise<StoredRoute[]> {
       kind: row.kind,
       path: lineToPath(row.path),
       distanceM: row.distance_m,
+      durationS: row.duration_s,
+      hasFerry: !!row.has_ferry,
+      unpavedM: row.unpaved_m,
+      source: row.calculation_source,
+      inputKey: row.input_key,
     }));
 }

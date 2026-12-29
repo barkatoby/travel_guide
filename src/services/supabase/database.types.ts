@@ -1237,11 +1237,14 @@ export type Database = {
           deleted_at: string | null;
           distance_m: number | null;
           duration_s: number | null;
+          has_ferry: boolean;
           id: string;
+          input_key: string | null;
           kind: Database["public"]["Enums"]["route_kind"];
           path: unknown;
           trip_day_id: string | null;
           trip_id: string;
+          unpaved_m: number | null;
           updated_at: string;
           updated_by: string | null;
           version: number;
@@ -1254,11 +1257,14 @@ export type Database = {
           deleted_at?: string | null;
           distance_m?: number | null;
           duration_s?: number | null;
+          has_ferry?: boolean;
           id?: string;
+          input_key?: string | null;
           kind?: Database["public"]["Enums"]["route_kind"];
           path?: unknown;
           trip_day_id?: string | null;
           trip_id: string;
+          unpaved_m?: number | null;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
@@ -1270,11 +1276,14 @@ export type Database = {
           deleted_at?: string | null;
           distance_m?: number | null;
           duration_s?: number | null;
+          has_ferry?: boolean;
           id?: string;
+          input_key?: string | null;
           kind?: Database["public"]["Enums"]["route_kind"];
           path?: unknown;
           trip_day_id?: string | null;
           trip_id?: string;
+          unpaved_m?: number | null;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
@@ -1394,6 +1403,7 @@ export type Database = {
       };
       trip_days: {
         Row: {
+          avoid_ferries: boolean;
           change_xid: unknown;
           created_at: string;
           date: string;
@@ -1408,10 +1418,12 @@ export type Database = {
           trip_id: string;
           updated_at: string;
           updated_by: string | null;
+          use_unpaved: boolean;
           version: number;
         };
         ComputedFields: never;
         Insert: {
+          avoid_ferries?: boolean;
           change_xid?: unknown;
           created_at?: string;
           date: string;
@@ -1426,9 +1438,11 @@ export type Database = {
           trip_id: string;
           updated_at?: string;
           updated_by?: string | null;
+          use_unpaved?: boolean;
           version?: number;
         };
         Update: {
+          avoid_ferries?: boolean;
           change_xid?: unknown;
           created_at?: string;
           date?: string;
@@ -1443,6 +1457,7 @@ export type Database = {
           trip_id?: string;
           updated_at?: string;
           updated_by?: string | null;
+          use_unpaved?: boolean;
           version?: number;
         };
         Relationships: [
@@ -1738,6 +1753,7 @@ export type Database = {
           travel_type: string | null;
           updated_at: string;
           updated_by: string | null;
+          vehicle: Json | null;
           version: number;
         };
         ComputedFields: never;
@@ -1759,6 +1775,7 @@ export type Database = {
           travel_type?: string | null;
           updated_at?: string;
           updated_by?: string | null;
+          vehicle?: Json | null;
           version?: number;
         };
         Update: {
@@ -1779,12 +1796,82 @@ export type Database = {
           travel_type?: string | null;
           updated_at?: string;
           updated_by?: string | null;
+          vehicle?: Json | null;
           version?: number;
         };
         Relationships: [
           {
             foreignKeyName: "trips_created_by_fkey";
             columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      vehicles: {
+        Row: {
+          change_xid: unknown;
+          created_at: string;
+          deleted_at: string | null;
+          height_m: number;
+          id: string;
+          length_m: number | null;
+          name: string;
+          owner_id: string;
+          roof_height_m: number;
+          trailer_height_m: number | null;
+          trailer_length_m: number | null;
+          trailer_max_speed_kmh: number | null;
+          trailer_width_m: number | null;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+          width_m: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          change_xid?: unknown;
+          created_at?: string;
+          deleted_at?: string | null;
+          height_m: number;
+          id?: string;
+          length_m?: number | null;
+          name: string;
+          owner_id?: string;
+          roof_height_m?: number;
+          trailer_height_m?: number | null;
+          trailer_length_m?: number | null;
+          trailer_max_speed_kmh?: number | null;
+          trailer_width_m?: number | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          width_m: number;
+        };
+        Update: {
+          change_xid?: unknown;
+          created_at?: string;
+          deleted_at?: string | null;
+          height_m?: number;
+          id?: string;
+          length_m?: number | null;
+          name?: string;
+          owner_id?: string;
+          roof_height_m?: number;
+          trailer_height_m?: number | null;
+          trailer_length_m?: number | null;
+          trailer_max_speed_kmh?: number | null;
+          trailer_width_m?: number | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+          width_m?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_owner_id_fkey";
+            columns: ["owner_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -1841,6 +1928,7 @@ export type Database = {
           travel_type: string | null;
           updated_at: string;
           updated_by: string | null;
+          vehicle: Json | null;
           version: number;
         };
         SetofOptions: {

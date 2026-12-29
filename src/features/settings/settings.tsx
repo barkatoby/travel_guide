@@ -15,6 +15,7 @@ import { cancelDownload } from "@/features/offline-maps/manager";
 import { clearDismissals } from "@/features/offline-maps/prompt";
 import { OfflineMapsSection } from "@/features/offline-maps/settings-section";
 import { useQuery } from "@/lib/use-query";
+import { VehiclesSection } from "./vehicles-section";
 import { signOut, updatePassword } from "@/services/data/auth";
 import { getProfile, updateProfile } from "@/services/data/profile";
 import { offlineStore } from "@/services/maps/offline/store";
@@ -71,6 +72,7 @@ export function Settings() {
         <h2>Passwort</h2>
         <NewPasswordForm onDone={() => setSaved("Passwort geändert.")} />
       </section>
+      <VehiclesSection />
       <OfflineMapsSection />
       <section className="flex flex-col items-start gap-2">
         <h2>Gerät</h2>

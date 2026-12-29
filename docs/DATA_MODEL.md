@@ -22,7 +22,7 @@ Synchronisierte Tabellen erhalten zusätzlich:
 | `deleted_at` | Löschmarkierung, damit andere Geräte die Löschung erfahren               |
 | `change_xid` | Transaktionsnummer der letzten Änderung, Grundlage des Abrufs            |
 
-Diese Spalten setzt ein Trigger, Angaben des Clients werden verworfen. Synchronisiert sind `profiles`, `trips`, `trip_members`, `trip_regions`, `places`, `trip_days`, `trip_places`, `place_user_data`, `accommodations`, `sources`, `routes`, `route_stops`, `activities`, `bookings`, `expenses`, `expense_shares`, `notes`, `journal_entries`, `media` und `checklist_items`. Auf ihnen gibt es kein `delete` für angemeldete Benutzer. Ausnahmen: Der Owner kann eine Reise samt Inhalt endgültig löschen, und eine Mitgliedschaft wird beim Entfernen oder Austreten gelöscht.
+Diese Spalten setzt ein Trigger, Angaben des Clients werden verworfen. Synchronisiert sind `profiles`, `trips`, `trip_members`, `trip_regions`, `places`, `trip_days`, `trip_places`, `place_user_data`, `accommodations`, `sources`, `routes`, `route_stops`, `activities`, `bookings`, `expenses`, `expense_shares`, `notes`, `journal_entries`, `media` `checklist_items` und `vehicles`. Auf ihnen gibt es kein `delete` für angemeldete Benutzer. Ausnahmen: Der Owner kann eine Reise samt Inhalt endgültig löschen, und eine Mitgliedschaft wird beim Entfernen oder Austreten gelöscht.
 
 `sync_status` steht nur in der lokalen Datenbank, denn er beschreibt den Zustand eines Geräts.
 
@@ -73,6 +73,7 @@ erDiagram
 | `place_categories` | Schlüssel, Bezeichnung, Symbol, übergeordnete Kategorie. Stammdaten                                                                                                          |
 | `trip_places`      | `trip_id`, `place_id`, Planungsstatus, optional Reisetag, Position                                                                                                           |
 | `routes`           | `trip_id`, Reisetag, Art (geplant, alternativ, tatsächlich), Verlauf, Meter, Sekunden, Quelle der Berechnung                                                                 |
+| `vehicles`         | Besitzer, Name, Maße, Dachaufbau, Anhänger; nur für den Besitzer sichtbar. Die Reise hält in `trips.vehicle` eine Kopie der wirksamen Werte                                  |
 | `route_stops`      | `trip_id`, `route_id`, Ort oder Position, Reihenfolge, Aufenthaltsdauer                                                                                                      |
 | `activities`       | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeit, Distanz, Höhenmeter, Dauer, Schwierigkeit mit Skala                                                                  |
 | `accommodations`   | `place_id` (höchstens eine je Ort), Art, Ausstattung, Zufahrt, Fahrzeugmaße, Reservierung, Saison                                                                            |

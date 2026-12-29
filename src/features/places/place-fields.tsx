@@ -8,6 +8,7 @@ import {
   VERIFICATION_STATUSES,
 } from "@/domain/places";
 import type { Place } from "@/services/data/places";
+import { AddressSearch } from "./address-search";
 
 export function PlaceFields({
   place,
@@ -20,6 +21,7 @@ export function PlaceFields({
 }) {
   return (
     <>
+      <AddressSearch />
       <Field label="Name" error={errors.name}>
         <Input name="name" defaultValue={place?.name} />
       </Field>
