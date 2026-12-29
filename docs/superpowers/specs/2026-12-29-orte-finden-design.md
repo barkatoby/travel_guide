@@ -124,29 +124,30 @@ UTF-8-JSON, höchstens 1 MB und 200 Orte. Der Export hat `"format": "travel-guid
 }
 ```
 
-| Feld            | Regel                                                                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | ID aus dem Export, sonst `null` (neuer Ort)                                                                                                           |
-| `name`          | 1 bis 300 Zeichen                                                                                                                                     |
-| `category`      | `sight`, `nature`, `accommodation`, `camping`, `activity`, `food`, `supply`, `transport`, `other`                                                     |
-| `location`      | Objekt oder `null`; `source_url` belegt die Koordinaten, nie aus dem Gedächtnis                                                                       |
-| `country_code`  | ISO 3166-1 alpha-2 oder `null`                                                                                                                        |
-| `summary`       | 1 bis 1500 Zeichen, reiner Text. Was lohnt sich, was stört, bei Freistehen und Offroad die Rechtslage. Note oder Sterne nur als Zitat mit Herausgeber |
-| `researched_at` | `JJJJ-MM-TT`                                                                                                                                          |
-| `sources`       | 1 bis 10; `url` mit `http(s)`, `publisher` bis 200 Zeichen, `retrieved_at`, `official`                                                                |
+| Feld            | Regel                                                                                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | ID aus dem Export, sonst `null` (neuer Ort)                                                                                                                                      |
+| `name`          | 1 bis 300 Zeichen                                                                                                                                                                |
+| `category`      | `sight`, `nature`, `accommodation`, `camping`, `activity`, `food`, `supply`, `transport`, `other`                                                                                |
+| `location`      | Objekt oder `null`; `source_url` belegt die Koordinaten, nie aus dem Gedächtnis                                                                                                  |
+| `country_code`  | ISO 3166-1 alpha-2 oder `null`                                                                                                                                                   |
+| `summary`       | 1 bis 1500 Zeichen, reiner Text. Was lohnt sich, was stört, bei Freistehen und Offroad die Rechtslage. Keine Noten oder Sterne aus Google, Booking, GetYourGuide oder park4night |
+| `researched_at` | `JJJJ-MM-TT`                                                                                                                                                                     |
+| `confidence`    | optional: `high`, `medium`, `low` (wie im Skill `travel-research`)                                                                                                               |
+| `sources`       | 1 bis 10; `url` mit `http(s)`, `publisher` bis 200 Zeichen, `retrieved_at`, `official`                                                                                           |
 
 Ein Ort, zu dem nichts Belastbares zu finden ist, kommt nicht in die Ergebnisdatei.
 
 #### Regeln beim Import
 
 - Das Format wird streng geprüft, ein fehlerhafter Eintrag wird mit Grund genannt und übersprungen. Unbekannte Zusatzfelder werden ignoriert.
-- Mit `id` werden nur Einschätzung, Datum und Quellen ergänzt, nur bei Orten dieser Reise. Unbekannte IDs werden übersprungen. Name, Lage und Kategorie bleiben.
-- Ohne `id` entsteht ein neuer Ort (vorgemerkt), außer die Reise hat schon einen gleichen Namens im Umkreis von 100 m. Dann gilt er als derselbe.
-- Ein erneuter Import ersetzt die Einschätzung und ergänzt nur neue Quellen. Der Prüfstatus wird „recherchiert“; „verifiziert“ bleibt.
+- Mit `id` werden nur Einschätzung, Datum, Verlässlichkeit und Quellen geändert, nur bei Orten dieser Reise. Unbekannte IDs werden übersprungen. Name, Lage und Kategorie bleiben.
+- Ohne `id` entsteht ein neuer Ort (vorgemerkt), außer die Reise hat schon denselben: gleicher Name im Umkreis von 100 m, oder, wenn einem von beiden die Lage fehlt, gleicher Name (Groß- und Kleinschreibung egal).
+- Quellen der Recherche sind gekennzeichnet (`supported_fields` enthält `research_summary`). Ein erneuter Import ersetzt Einschätzung und genau diese Quellen; OpenStreetMap- und von Hand eingetragene Quellen bleiben. Der Prüfstatus wird „recherchiert“; „verifiziert“ bleibt.
 
 ### Daten
 
-Neue Migration: `places.research_summary text` (höchstens 1500 Zeichen) und `places.researched_at date`. Beide gehen durch Abgleich und Kopie eines Ortes. In den Ortsdetails steht die Einschätzung unter „Einschätzung aus dem Netz“ mit Datum und Quellen.
+Neue Migration: `places.research_summary text` (höchstens 1500 Zeichen) und `places.researched_at date`. Beide gehen durch Abgleich und Kopie eines Ortes. `confidence` nutzt die vorhandene Spalte (80, 50, 20). In den Ortsdetails steht die Einschätzung unter „Einschätzung aus dem Netz“ mit Datum, Verlässlichkeit und nur den Quellen der Recherche. „Einschätzung entfernen“ löscht Text, Datum, Verlässlichkeit und diese Quellen.
 
 ## Offen für den Bau
 
