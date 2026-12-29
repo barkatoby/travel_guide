@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onDataChanged } from "./data-events";
 
 interface State<T> {
   key: string;
@@ -42,6 +43,8 @@ export function useQuery<T>(key: string, load: () => Promise<T>) {
   }, [key, round]);
 
   const reload = useCallback(() => setRound((n) => n + 1), []);
+  // Nach einem Abgleich oder einer Änderung neu lesen.
+  useEffect(() => onDataChanged(reload), [reload]);
   const fresh = state.key === key;
   return {
     data: fresh ? state.data : undefined,

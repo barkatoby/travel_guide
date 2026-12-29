@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Newsreader } from "next/font/google";
 import { SessionProvider } from "@/features/auth/session";
+import { ServiceWorker } from "./service-worker";
 import "./globals.css";
 
 const sans = Instrument_Sans({
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
   // Private Anwendung: nicht von Suchmaschinen erfassen lassen.
   robots: { index: false, follow: false },
   referrer: "same-origin",
+  appleWebApp: { capable: true, title: "Reisen" },
+  icons: { apple: "/icons/icon-180.png" },
 };
 
 export const viewport: Viewport = {
@@ -36,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sans.variable} ${display.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <SessionProvider>{children}</SessionProvider>
+        <ServiceWorker>
+          <SessionProvider>{children}</SessionProvider>
+        </ServiceWorker>
       </body>
     </html>
   );

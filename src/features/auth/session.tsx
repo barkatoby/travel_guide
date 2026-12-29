@@ -1,8 +1,13 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { onSessionChange, type SessionUser } from "@/services/data/auth";
+import {
+  onSessionChange,
+  rememberedUser,
+  type SessionUser,
+} from "@/services/data/auth";
 import { isSupabaseConfigured } from "@/services/supabase/client";
+import { startSession } from "@/services/sync/session";
 
 /** undefined: noch unbekannt, null: nicht angemeldet. */
 const SessionContext = createContext<SessionUser | null | undefined>(undefined);
@@ -12,10 +17,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
-    return onSessionChange((next) =>
+    const update = (next: SessionUser | null) => {
+      if (next) startSession(next.id);
       // Ein erneuertes Token ändert den Benutzer nicht.
-      setUser((old) => (old && next && old.id === next.id ? old : next)),
-    );
+      setUser((old) => (old && next && old.id === next.id ? old : next));
+    };
+    // Ohne Verbindung nicht auf den Versuch warten, das Token zu erneuern.
+    const offline = navigator.onLine ? null : rememberedUser();
+    if (offline) queueMicrotask(() => update(offline));
+    return onSessionChange(update);
   }, []);
 
   return <SessionContext value={user}>{children}</SessionContext>;

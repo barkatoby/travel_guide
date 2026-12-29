@@ -141,7 +141,7 @@ Die Tests in `supabase/tests/` prüfen diese Regeln.
 
 - Die Speicher-Buckets für Fotos und Dateien entstehen mit der ersten Funktion, die Dateien hochlädt (Auftrag 6).
 - `duplicate_trip` entsteht mit den Reiseansichten.
-- Die App nutzt `apply_sync_operations` und `pull_changes` noch nicht, weil die lokale Datenbank fehlt.
+- Die App liest und schreibt über `pull_changes` und `apply_sync_operations`. Ohne die Migration `20261229100000_sync.sql` lädt sie keine Daten.
 - Den Tokenverbrauch in `ai_research_jobs` kann der Benutzer derzeit selbst ändern. Ein Limit in Auftrag 5 darf sich nicht allein darauf stützen.
 
 ## Synchronisation

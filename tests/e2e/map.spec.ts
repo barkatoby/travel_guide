@@ -69,7 +69,8 @@ test("Orte und Etappen auf der Karte", async ({ page }) => {
   });
   expect(error).toBeNull();
 
-  await page.getByRole("link", { name: "Karte", exact: true }).click();
+  // Neu laden, damit der Abgleich die fremd angelegte Route holt.
+  await page.goto("/karte");
   const map = page.getByRole("region", { name: "Karte" });
   const list = page.getByRole("list", { name: "Orte auf der Karte" });
   await expect(map).toHaveAttribute("data-ready", "true");

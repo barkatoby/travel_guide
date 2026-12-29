@@ -17,7 +17,7 @@ Auftrag 2: Anmeldung, Übersicht, Reisen mit Rollen und Einladungen, Orte mit Fi
 
 Auftrag 3: Karte mit kategorisierten Markern, Ebenen, Filtern, Details, Standort, Umkreissuche, Luftlinien je Reisetag und Navigation in externe Apps ist umgesetzt ([Karten](KARTEN.md)). Es fehlen Straßenrouten und eine Adresssuche, weil dafür Dienste gewählt werden müssen.
 
-Auftrag 4: Umgesetzt und getestet ist nur die Datenbankseite des Abgleichs (Migration `20261229100000_sync.sql`), im gehosteten Projekt noch nicht eingespielt. Es fehlen lokale Datenbank, Warteschlange, Service Worker, installierbare App, Kartenpakete und Diagnose. Für die Kartenpakete braucht es einen Speicherort, für die Abnahme ein echtes iPhone.
+Auftrag 4: Lokale Datenbank, Warteschlange, Konfliktlösung, installierbare App und Diagnose sind umgesetzt und in Chromium getestet ([Offline-Betrieb](OFFLINE.md)). Es fehlen die Kartenpakete (Speicherort und Datenquelle offen) und ein Test auf einem echten iPhone. Die Migration `20261229100000_sync.sql` muss vor der Nutzung im gehosteten Projekt eingespielt werden.
 
 Den Wetterdienst braucht schon das KI-Werkzeug in Auftrag 5, die Anzeige in der App folgt in Auftrag 6.
 
