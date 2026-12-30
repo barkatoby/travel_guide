@@ -1,3 +1,4 @@
+import type { ProfileInfo } from "@/domain/route-profile";
 import type { Coordinates } from "@/domain/places";
 import type { ComputedRoute } from "@/domain/routing";
 import type { Row } from "../local-db/db";
@@ -36,5 +37,6 @@ export async function listRoutes(): Promise<StoredRoute[]> {
       unpavedM: row.unpaved_m,
       source: row.calculation_source,
       inputKey: row.input_key,
+      info: row.profile_info as ProfileInfo | null,
     }));
 }

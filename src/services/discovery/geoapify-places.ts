@@ -107,3 +107,29 @@ export async function searchNearby(
     truncated: features.length > MAX_HITS,
   };
 }
+
+/** Aussichtspunkte in einem Ausschnitt, für die Bewertung schöner Routen. */
+export async function viewpointsIn(
+  box: { west: number; south: number; east: number; north: number },
+  key: string | undefined,
+  fetcher: typeof fetch = fetch,
+): Promise<Coordinates[]> {
+  if (!key) return [];
+  const query = new URLSearchParams({
+    categories: SEARCH_KINDS.viewpoint.categories,
+    filter: `rect:${box.west},${box.north},${box.east},${box.south}`,
+    limit: "200",
+    apiKey: key,
+  });
+  const response = await fetcher(`${URL_BASE}?${query}`, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw unavailable(WHAT);
+  const { features = [] } = (await response.json()) as {
+    features?: Feature[];
+  };
+  return features.map((f) => ({
+    lat: f.properties.lat,
+    lng: f.properties.lon,
+  }));
+}

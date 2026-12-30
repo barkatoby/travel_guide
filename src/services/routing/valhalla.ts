@@ -37,7 +37,14 @@ interface Trip {
   legs: { shape: string }[];
 }
 
-function autoOptions(request: RouteRequest) {
+/** Zusätze für die Varianten sparsamer und schöner Routen. */
+export interface CostingExtra {
+  use_highways?: number;
+  use_tolls?: number;
+  shortest?: boolean;
+}
+
+function autoOptions(request: RouteRequest, extra: CostingExtra = {}) {
   const { avoidFerries, unpaved, height, width, topSpeed } = request;
   return {
     ...(height && { height }),
@@ -45,14 +52,15 @@ function autoOptions(request: RouteRequest) {
     ...(topSpeed && { top_speed: topSpeed }),
     ...(avoidFerries && { use_ferry: 0 }),
     ...(unpaved && { shortest: true }),
+    ...extra,
   };
 }
 
-export function valhallaBody(request: RouteRequest) {
+export function valhallaBody(request: RouteRequest, extra?: CostingExtra) {
   return {
     locations: request.points.map((p) => ({ lat: p.lat, lon: p.lng })),
     costing: "auto",
-    costing_options: { auto: autoOptions(request) },
+    costing_options: { auto: autoOptions(request, extra) },
     units: "kilometers",
     directions_type: "none",
   };
@@ -91,10 +99,11 @@ export function chunks(path: Coordinates[]): Coordinates[][] {
 }
 
 /** Unbefestigte Meter entlang der Route. Ohne Antwort bleibt es offen. */
-async function unpavedMeters(
+export async function unpavedMeters(
   path: Coordinates[],
   request: RouteRequest,
   fetcher: typeof fetch,
+  extra?: CostingExtra,
 ): Promise<number | null> {
   let kilometers = 0;
   for (const part of chunks(path)) {
@@ -103,7 +112,7 @@ async function unpavedMeters(
       {
         shape: part.map((p) => ({ lat: p.lat, lon: p.lng })),
         costing: "auto",
-        costing_options: { auto: autoOptions(request) },
+        costing_options: { auto: autoOptions(request, extra) },
         shape_match: "map_snap",
         units: "kilometers",
         filters: {
@@ -122,15 +131,21 @@ async function unpavedMeters(
   return Math.round(kilometers * 1000);
 }
 
-export async function calculateRoute(
+export type RawRoute = Omit<RouteResult, "unpavedM" | "info">;
+
+/** Eine Route mit vollem Verlauf, ohne Auswertung des Schotters. */
+export async function fetchRoute(
   request: RouteRequest,
   fetcher: typeof fetch = fetch,
-): Promise<RouteResult> {
-  const response = await post("route", valhallaBody(request), fetcher).catch(
-    (error) => {
-      throw error instanceof ServiceError ? error : unavailable(WHAT);
-    },
-  );
+  extra?: CostingExtra,
+): Promise<RawRoute> {
+  const response = await post(
+    "route",
+    valhallaBody(request, extra),
+    fetcher,
+  ).catch((error) => {
+    throw error instanceof ServiceError ? error : unavailable(WHAT);
+  });
   if (response.status === 429) throw rateLimited(WHAT);
   if (response.status === 400) {
     throw new ServiceError(
@@ -141,12 +156,22 @@ export async function calculateRoute(
   }
   if (!response.ok) throw unavailable(WHAT);
   const { trip } = (await response.json()) as { trip: Trip };
-  const path = trip.legs.flatMap((leg) => decodePolyline6(leg.shape));
   return {
-    path: simplify(path, TOLERANCE_M),
+    path: trip.legs.flatMap((leg) => decodePolyline6(leg.shape)),
     distanceM: Math.round(trip.summary.length * 1000),
     durationS: Math.round(trip.summary.time),
     hasFerry: !!trip.summary.has_ferry,
-    unpavedM: await unpavedMeters(path, request, fetcher),
+  };
+}
+
+export async function calculateRoute(
+  request: RouteRequest,
+  fetcher: typeof fetch = fetch,
+): Promise<RouteResult> {
+  const route = await fetchRoute(request, fetcher);
+  return {
+    ...route,
+    path: simplify(route.path, TOLERANCE_M),
+    unpavedM: await unpavedMeters(route.path, request, fetcher),
   };
 }

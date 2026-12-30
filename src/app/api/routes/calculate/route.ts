@@ -1,4 +1,5 @@
 import { failure, respond } from "@/services/routing/api";
+import { calculateProfileRoute } from "@/services/routing/profile";
 import { routeRequestSchema } from "@/services/routing/schema";
 import { calculateRoute } from "@/services/routing/valhalla";
 
@@ -10,6 +11,13 @@ export async function POST(request: Request) {
     if (!input.success) {
       return failure(400, "invalid_input", "Ungültige Anfrage.");
     }
-    return Response.json({ data: await calculateRoute(input.data) });
+    const { profile } = input.data;
+    const data =
+      profile && profile !== "fast"
+        ? await calculateProfileRoute(input.data, {
+            geoapifyKey: process.env.GEOAPIFY_API_KEY,
+          })
+        : await calculateRoute(input.data);
+    return Response.json({ data });
   });
 }

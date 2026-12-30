@@ -13,6 +13,7 @@ import { TripMembers } from "./trip-members";
 import { TripFields } from "./trip-fields";
 import { Cover } from "./trip-cover";
 import { TripFrame } from "./trip-frame";
+import { TripProfileChoice } from "./trip-profile";
 import { TripVehicleChoice } from "./trip-vehicle";
 
 export function TripOverview({ tripId }: { tripId: string }) {
@@ -23,6 +24,11 @@ export function TripOverview({ tripId }: { tripId: string }) {
         <>
           {trip.cover_path && <Cover trip={trip} />}
           <TripDashboard trip={trip} />
+          <TripProfileChoice
+            trip={trip}
+            canEdit={canOnTrip(trip.role, "trip:edit-content")}
+            reload={reload}
+          />
           <TripVehicleChoice
             trip={trip}
             canEdit={canOnTrip(trip.role, "trip:edit-content")}

@@ -1,5 +1,5 @@
 /** Namensnennung, wo berechnete Routen erscheinen. */
-export function RouteAttribution() {
+export function RouteAttribution({ scenic = false }) {
   return (
     <p className="text-xs text-muted-foreground">
       Routen:{" "}
@@ -10,6 +10,18 @@ export function RouteAttribution() {
       <a href="https://www.openstreetmap.org/copyright" className="underline">
         OpenStreetMap
       </a>
+      {scenic && (
+        <>
+          . Bewertung schöner Routen mit{" "}
+          <a href="https://openfreemap.org" className="underline">
+            OpenFreeMap
+          </a>{" "}
+          (© OpenMapTiles),{" "}
+          <a href="https://www.geoapify.com/" className="underline">
+            Powered by Geoapify
+          </a>
+        </>
+      )}
     </p>
   );
 }
