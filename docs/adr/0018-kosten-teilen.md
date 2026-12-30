@@ -8,7 +8,7 @@ Stand: angenommen (30.12.2026)
 - Anteile stehen als Betrag in der Währung der Ausgabe, bei Eingabe in Prozent zusätzlich der Prozentsatz.
 - Das geplante Budget je Kategorie steht in `trips.budget_plan` (Euro, alle Personen, ganze Reise) und ersetzt, wenn gesetzt, `trips.budget`.
 - Wer wem etwas schuldet, zeigt nur der Reiter „Budget“.
-- Ab 1000 € je Person und Woche weist die App auf einen teuren Plan hin.
+- Die App zeigt das Preisniveau des Plans wie bei Restaurants: € (unter 500 € je Person und Woche), €€, €€€ (über 1000 €). Claude plant auf 700 € hin.
 
 ## Grund
 

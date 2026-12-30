@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   comparePlan,
   perPersonPerWeek,
+  priceLevel,
   plannedTotal,
   readBudgetPlan,
 } from "./budget-plan";
@@ -44,5 +45,16 @@ describe("perPersonPerWeek", () => {
     expect(perPersonPerWeek(2000, 2, "2031-01-01", "2031-01-14")).toBe(500);
     expect(perPersonPerWeek(2000, 2, null, null)).toBeNull();
     expect(perPersonPerWeek(2000, 0, "2031-01-01", "2031-01-07")).toBeNull();
+  });
+});
+
+describe("priceLevel", () => {
+  it.each([
+    [499.99, 1],
+    [500, 2],
+    [1000, 2],
+    [1000.01, 3],
+  ])("ordnet %d € als Stufe %d ein", (weekly, level) => {
+    expect(priceLevel(weekly)).toBe(level);
   });
 });

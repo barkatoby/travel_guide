@@ -44,8 +44,9 @@ test("Kosten teilen, abrechnen und mit dem Plan vergleichen", async ({
   await dialog(page).getByRole("button", { name: "Plan speichern" }).click();
   await expect(dialog(page)).toBeHidden();
   const plan = page.getByRole("region", { name: "Kalkulation" });
-  await expect(plan.getByText("1.250,00 €")).toBeVisible();
-  await expect(plan.getByText(/gilt als teuer/)).toBeVisible();
+  await expect(
+    plan.getByRole("img", { name: "Preisniveau teuer" }),
+  ).toBeVisible();
 
   // 600 NOK zu 70 und 30 Prozent.
   await page.getByRole("button", { name: "Neue Ausgabe" }).click();

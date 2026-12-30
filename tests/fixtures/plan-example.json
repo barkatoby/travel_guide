@@ -7,7 +7,8 @@
     "start_date": null,
     "currency": "EUR",
     "country_codes": ["XX"],
-    "route_profile": "scenic"
+    "route_profile": "scenic",
+    "budget_plan": { "fuel": 120, "camping": 60, "food": 140 }
   },
   "places": [
     { "ref": "start", "name": "Beispielstadt", "category": "transport" },

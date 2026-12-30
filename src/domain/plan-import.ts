@@ -2,6 +2,8 @@
  * Plant den Import eines Reiseplans: Was ist neu, was würde Vorhandenes
  * ändern, und welche Vorgänge folgen aus der Zustimmung. Ohne Datenbankzugriff.
  */
+import { EXPENSE_CATEGORIES } from "./budget";
+import { plannedTotal, readBudgetPlan, type BudgetPlan } from "./budget-plan";
 import { findSame } from "./discovery";
 import type { PlanDayEntry, PlanFile, PlanPlace } from "./plan-file";
 import { coordinatesToEwkt, pointToCoordinates } from "./places";
@@ -95,6 +97,17 @@ const live = (rows: Row[]) => rows.filter((r) => !r.deleted_at);
 const empty = (v: unknown) =>
   v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length);
 const str = (v: unknown) => (empty(v) ? null : String(v));
+
+const euro = (amount: number) =>
+  `${amount.toLocaleString("de-DE", { maximumFractionDigits: 2 })} €`;
+const budgetText = (plan: BudgetPlan) =>
+  [
+    ...Object.entries(EXPENSE_CATEGORIES).flatMap(([key, label]) => {
+      const amount = plan[key as keyof BudgetPlan];
+      return amount === undefined ? [] : [`${label} ${euro(amount)}`];
+    }),
+    `zusammen ${euro(plannedTotal(null, plan)!)}`,
+  ].join(", ");
 
 const routeText = (r: Record<string, unknown>) =>
   [
@@ -256,6 +269,31 @@ export function buildImport(
       } else if (from || to) {
         inRange = (date) => date >= (from ?? to!) && date <= to!;
       }
+    }
+  }
+
+  // Budget ----------------------------------------------------------------
+  const planned = readBudgetPlan(file.trip.budget_plan);
+  if (Object.keys(planned).length > 0) {
+    const current = readBudgetPlan(trip?.budget_plan);
+    // Was die Datei nicht nennt, bleibt.
+    const next = { ...current, ...planned };
+    const before = Object.keys(current).length
+      ? budgetText(current)
+      : empty(trip?.budget)
+        ? null
+        : `Gesamtbudget ${euro(Number(trip!.budget))}`;
+    const after = budgetText(next);
+    const item = {
+      key: "trip:budget_plan",
+      kind: before ? ("change" as const) : ("new" as const),
+      label: "Geplantes Budget",
+      before,
+      after,
+      completed: tripDone,
+    };
+    if (before !== after && offer(item, trip?.version)) {
+      update("trip", "trips", id, trip?.version ?? 1, { budget_plan: next });
     }
   }
 

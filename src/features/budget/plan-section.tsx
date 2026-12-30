@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { categoryLabel, EXPENSE_CATEGORIES } from "@/domain/budget";
 import {
   comparePlan,
-  EXPENSIVE_PER_PERSON_WEEK,
   perPersonPerWeek,
   plannedTotal,
+  PRICE_LEVEL_LABELS,
+  priceLevel,
+  type PriceLevel,
   readBudgetPlan,
 } from "@/domain/budget-plan";
 import { budgetPlanSchema } from "@/domain/forms";
@@ -18,6 +20,19 @@ import { setBudgetPlan, type TripWithRole } from "@/services/data/trips";
 
 const money = (value: number) => formatMoney(value, HOME_CURRENCY);
 const signed = (value: number) => `${value > 0 ? "+" : ""}${money(value)}`;
+
+function PriceLevelSign({ level }: { level: PriceLevel }) {
+  const label = `Preisniveau ${PRICE_LEVEL_LABELS[level]}`;
+  return (
+    <p className="text-sm">
+      Preisniveau{" "}
+      <span role="img" aria-label={label} title={label} className="font-medium">
+        {"€".repeat(level)}
+        <span className="opacity-30">{"€".repeat(3 - level)}</span>
+      </span>
+    </p>
+  );
+}
 
 /** Plan gegen Ist je Kategorie, gezählt werden gemeinsame Ausgaben. */
 export function Plan({
@@ -50,13 +65,7 @@ export function Plan({
   return (
     <section className="flex flex-col gap-3" aria-label="Kalkulation">
       <h2>{planned ? "Plan und Ausgaben je Kategorie" : "Je Kategorie"}</h2>
-      {weekly !== null && (
-        <p className="text-sm">
-          Geplant je Person und Woche: {money(weekly)}
-          {weekly >= EXPENSIVE_PER_PERSON_WEEK &&
-            `. Das gilt als teuer (ab ${money(EXPENSIVE_PER_PERSON_WEEK)}).`}
-        </p>
-      )}
+      {weekly !== null && <PriceLevelSign level={priceLevel(weekly)} />}
       {rows.length > 0 && (
         <table className="w-full max-w-xl text-sm">
           {planned && (
