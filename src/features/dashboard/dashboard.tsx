@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { tripBudget } from "@/domain/budget-plan";
 import {
   EmptyState,
   ErrorState,
@@ -133,8 +134,8 @@ export function Dashboard() {
                   <dt>Ausgaben</dt>
                   <dd className="text-right">
                     {formatMoney(f.spent, HOME_CURRENCY)}
-                    {f.trip.budget !== null &&
-                      ` von ${formatMoney(f.trip.budget, "EUR")}`}
+                    {tripBudget(f.trip) !== null &&
+                      ` von ${formatMoney(tripBudget(f.trip)!, "EUR")}`}
                   </dd>
                   <dt>Offline-Karte</dt>
                   <dd className="text-right">{f.map}</dd>

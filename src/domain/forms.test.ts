@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseForm, placeSchema, tripSchema, vehicleSchema } from "./forms";
+import {
+  parseForm,
+  placeSchema,
+  tripSchema,
+  vehicleSchema,
+  budgetPlanSchema,
+} from "./forms";
 
 const trip = {
   name: " Sommer ",
@@ -95,5 +101,23 @@ describe("vehicleSchema", () => {
     expect(
       parseForm(vehicleSchema, { ...empty, width_m: "9" }).errors?.width_m,
     ).toBeDefined();
+  });
+});
+
+describe("budgetPlanSchema", () => {
+  const empty = Object.fromEntries(
+    "fuel ferry toll camping accommodation food activity other"
+      .split(" ")
+      .map((key) => [key, ""]),
+  );
+
+  it("nimmt nur ausgefüllte Kategorien", () => {
+    expect(budgetPlanSchema.parse({ ...empty, fuel: "400,50" })).toEqual({
+      fuel: 400.5,
+    });
+    expect(budgetPlanSchema.parse(empty)).toBeNull();
+    expect(budgetPlanSchema.safeParse({ ...empty, fuel: "-1" }).success).toBe(
+      false,
+    );
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { tripBudget } from "@/domain/budget-plan";
 import { useRouter } from "next/navigation";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { Field } from "@/components/field";
@@ -48,9 +49,9 @@ export function TripOverview({ tripId }: { tripId: string }) {
               </dd>
               <dt className="text-muted-foreground">Budget</dt>
               <dd>
-                {trip.budget === null
+                {tripBudget(trip) === null
                   ? "Nicht angegeben"
-                  : formatMoney(trip.budget, "EUR")}
+                  : formatMoney(tripBudget(trip)!, "EUR")}
               </dd>
             </dl>
             {canOnTrip(trip.role, "trip:edit-content") && (

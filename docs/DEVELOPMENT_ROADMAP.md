@@ -24,6 +24,7 @@
 - Import ganzer Reisen und Routen aus Claude als Datei, mit Vorschau und Zustimmung ([Importformat](IMPORTFORMAT.md), [ADR 0017](adr/0017-reiseplan-import.md)).
 - Fehlerprotokoll auf dem Gerät und ein Aufräumskript für verwaiste Fotodateien.
 - Wanderungen mit Start, Ziel, Saison, Sicherheitshinweisen, Höhenprofil und GPX-Export (die Originaldatei wird nicht aufbewahrt).
+- Kosten teilen mit Abrechnung und Plan je Kategorie ([ADR 0018](adr/0018-kosten-teilen.md)).
 - Budget, Journal mit Fotos, Aktivitäten mit GPX-Import, Buchungen, Packliste, offene Punkte, Wetter und Regenradar ([ADR 0008](adr/0008-wetter-und-regenradar.md)).
 
 ## Was fehlt
@@ -34,7 +35,7 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 | Prio | Fehlt                                                                         | Quelle | Offene Frage                        | Aufwand |
 | ---- | ----------------------------------------------------------------------------- | ------ | ----------------------------------- | ------- |
-| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                       | LH 3.8 | Reicht das Gesamtbudget?            | mittel  |
+| P3   | Geplante Einzelkosten (Budget je Kategorie ist gebaut)                        | LH 3.8 | Reicht das Gesamtbudget?            | mittel  |
 | Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)            | LH 3.2 | Setzbar oder Abweichung festhalten? | klein   |
 | Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort) | LH 3.6 | Wo sollen sie stehen?               | mittel  |
 

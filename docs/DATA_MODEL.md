@@ -64,7 +64,7 @@ erDiagram
 | Tabelle            | Wichtigste Felder                                                                                                                                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `profiles`         | `id` gleich `auth.users.id`, Anzeigename, Sprache, Standardwährung. Entsteht mit dem Konto                                                                                                                                      |
-| `trips`            | Name, Beschreibung, Start, Ende, Reiseart, Titelbild, Budget, Währung, Status, Ländercodes, `created_by`                                                                                                                        |
+| `trips`            | Name, Beschreibung, Start, Ende, Reiseart, Titelbild, Budget, Budget je Kategorie, Währung, Status, Ländercodes, `created_by`                                                                                                   |
 | `trip_members`     | `trip_id`, `user_id`, `role` (owner, editor, viewer), eindeutig je Paar                                                                                                                                                         |
 | `trip_invitations` | `trip_id`, Rolle (editor, viewer), Hash des Tokens, optional E-Mail, Ablauf, angenommen, widerrufen                                                                                                                             |
 | `regions`          | Name, Ländercode, Fläche, übergeordnete Region. Stammdaten, für Benutzer nur lesbar                                                                                                                                             |
@@ -79,7 +79,7 @@ erDiagram
 | `accommodations`   | `place_id` (höchstens eine je Ort), Art, Ausstattung, Zufahrt, Fahrzeugmaße, Reservierung, Saison                                                                                                                               |
 | `bookings`         | `trip_id`, optional Reisetag und Ort, Art, Titel, Zeitraum, Status, Preis, Währung, Buchungsnummer                                                                                                                              |
 | `sources`          | `place_id`, URL, Herausgeber, Abrufdatum, belegte Felder, amtliche Quelle ja/nein                                                                                                                                               |
-| `expenses`         | `trip_id`, Kategorie, Betrag, Währung, Wechselkurs, Datum, bezahlt von, Sichtbarkeit                                                                                                                                            |
+| `expenses`         | `trip_id`, Kategorie, Betrag, Währung, Wechselkurs, Datum, bezahlt von, Sichtbarkeit, Rückzahlung ja/nein                                                                                                                       |
 | `journal_entries`  | `trip_id`, Text, Zeitpunkt, Position, Reisetag, Ort, Autor, Sichtbarkeit                                                                                                                                                        |
 | `offline_packages` | Name, Version, Abdeckung, Zoomstufen, Größe, Dateien mit SHA-256, Lizenzhinweis. Stammdaten                                                                                                                                     |
 | `sync_operations`  | Vom Client vergebene Vorgangs-ID, Benutzer, Tabelle, Datensatz, Basisversion, Ergebnis                                                                                                                                          |
@@ -95,7 +95,7 @@ Gefahrene Etappen liegen als `routes` mit Art „tatsächlich“ und den besucht
 | `trip_regions`        | Eine Reise kann mehrere Regionen haben und umgekehrt                               |
 | `place_user_data`     | Private Notiz, Favorit und Bewertung je Benutzer, getrennt vom gemeinsamen Ort     |
 | `notes`               | Gemeinsame und private Notizen zu Reise, Tag oder Ort                              |
-| `expense_shares`      | Kosten je Teilnehmer                                                               |
+| `expense_shares`      | Anteil je Teilnehmer, bei Aufteilung in Prozent auch der Prozentsatz               |
 | `media`               | Fotos, GPX-Dateien und Dokumente mit Speicherpfad und Upload-Status                |
 | `ai_action_proposals` | Vorschläge der KI, die auf Bestätigung warten. Nur für den Auftraggeber sichtbar   |
 | `audit_log`           | Änderungen an Mitgliedern und Einladungen (Lastenheft 7). Nur für den Owner lesbar |

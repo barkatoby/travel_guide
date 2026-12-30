@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { tripBudget } from "@/domain/budget-plan";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ErrorState, Loading } from "@/components/states";
@@ -345,25 +346,26 @@ function Costs({ trip, data }: { trip: TripWithRole; data: Data }) {
   const sum = summarize(data.expenses, HOME_CURRENCY);
   const money = (value: number) => formatMoney(value, HOME_CURRENCY);
   const spent = sum.shared + sum.personal;
+  const budget = tripBudget(trip);
   return (
     <Card title="Kosten" href={`/reisen/${trip.id}/budget`} link="Zum Budget">
       <p>
         {money(spent)} ausgegeben
-        {trip.budget !== null && ` von ${money(Number(trip.budget))} Budget`}
+        {budget !== null && ` von ${money(budget)} Budget`}
       </p>
-      {trip.budget !== null && Number(trip.budget) > 0 && (
+      {budget !== null && budget > 0 && (
         <div
           role="meter"
           aria-label="Verbrauchtes Budget"
           aria-valuemin={0}
-          aria-valuemax={Number(trip.budget)}
-          aria-valuenow={Math.min(spent, Number(trip.budget))}
+          aria-valuemax={budget}
+          aria-valuenow={Math.min(spent, budget)}
           className="h-2 overflow-hidden rounded-full bg-muted"
         >
           <div
             className="h-full bg-primary"
             style={{
-              width: `${Math.min(100, (spent / Number(trip.budget)) * 100)}%`,
+              width: `${Math.min(100, (spent / budget) * 100)}%`,
             }}
           />
         </div>

@@ -7,6 +7,7 @@ import {
   BOOKING_STATUS,
   STAY_KINDS,
 } from "./travel-modules";
+import type { BudgetPlan } from "./budget-plan";
 
 /** Prüfung der Formulareingaben. Die Datenbank prüft zusätzlich selbst. */
 const optionalText = (max: number) =>
@@ -226,7 +227,36 @@ export const expenseSchema = z.object({
   paid_by: optionalId,
   visibility: z.enum(["shared", "private"]),
 });
+
+/** Ausgabe samt Aufteilung; `split` füllt das Formular aus seinem Zustand. */
+export const expenseFormSchema = expenseSchema.extend({
+  split: z.string(),
+});
 export type ExpenseInput = z.output<typeof expenseSchema>;
+
+export const repaymentSchema = expenseSchema.pick({
+  amount: true,
+  currency: true,
+  exchange_rate: true,
+  spent_on: true,
+});
+
+const planAmount = z.union([
+  z.literal("").transform(() => undefined),
+  decimal(2, "Betrag ohne Tausenderpunkte, etwa 250."),
+]);
+
+/** Ein Feld je Kategorie; leer heißt nicht geplant, alles leer ergibt null. */
+export const budgetPlanSchema = z
+  .object(
+    Object.fromEntries(
+      Object.keys(EXPENSE_CATEGORIES).map((key) => [key, planAmount]),
+    ) as Record<ExpenseCategory, typeof planAmount>,
+  )
+  .transform((plan) => {
+    const set = Object.entries(plan).filter(([, v]) => v !== undefined);
+    return set.length ? (Object.fromEntries(set) as BudgetPlan) : null;
+  });
 
 export const journalSchema = z.object({
   body: requiredText(20000),

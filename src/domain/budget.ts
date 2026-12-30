@@ -25,21 +25,98 @@ export interface Expense {
   date: string;
   visibility: "private" | "shared";
   paidBy: string | null;
-  shares: { userId: string; amount: number }[];
+  /** Rückzahlung zwischen Mitreisenden, keine Reisekosten. */
+  isRepayment: boolean;
+  shares: Share[];
+}
+
+export interface Share {
+  userId: string;
+  /** In der Währung der Ausgabe. */
+  amount: number;
+  /** Nur bei Aufteilung in Prozent. */
+  percent: number | null;
 }
 
 /** Teilt einen Betrag; übrige Cent gehen an die ersten Beteiligten. */
-export function splitEvenly(amount: number, userIds: string[]) {
+export function splitEvenly(amount: number, userIds: string[]): Share[] {
   const cents = Math.round(amount * 100);
   const base = Math.floor(cents / userIds.length);
   const rest = cents - base * userIds.length;
   return userIds.map((userId, i) => ({
     userId,
     amount: (base + (i < rest ? 1 : 0)) / 100,
+    percent: null,
   }));
 }
 
-function rateFor(expense: Expense, currency: string) {
+export const SPLIT_MODES = {
+  equal: "Zu gleichen Teilen",
+  percent: "In Prozent",
+  amount: "Feste Beträge",
+} as const;
+export type SplitMode = keyof typeof SPLIT_MODES;
+
+/**
+ * Anteile aus den Eingaben je Person. Wirft mit einer Meldung für die
+ * Oberfläche, wenn die Aufteilung nicht das Ganze ergibt. Bei Prozent und
+ * festen Beträgen heißt ein leeres Feld: kein Anteil.
+ */
+export function buildShares(
+  mode: SplitMode,
+  amount: number,
+  entries: { userId: string; value: string }[],
+): Share[] {
+  if (mode === "equal") {
+    if (entries.length === 0) {
+      throw new Error("Wähle mindestens eine Person.");
+    }
+    return splitEvenly(
+      amount,
+      entries.map((e) => e.userId),
+    );
+  }
+
+  // Cent beziehungsweise Hundertstel Prozent.
+  const parts = entries
+    .filter((e) => e.value.trim() !== "")
+    .map((e) => {
+      const text = e.value.trim().replace(",", ".");
+      if (!/^\d{1,9}(\.\d{1,2})?$/.test(text)) {
+        throw new Error("Anteile als Zahl ohne Tausenderpunkte, etwa 12,50.");
+      }
+      return { userId: e.userId, value: Math.round(Number(text) * 100) };
+    })
+    .filter((p) => p.value > 0);
+  const sum = parts.reduce((total, p) => total + p.value, 0);
+  const cents = Math.round(amount * 100);
+
+  if (mode === "amount") {
+    if (sum !== cents || parts.length === 0) {
+      throw new Error(
+        "Die Anteile müssen zusammen den Rechnungsbetrag ergeben.",
+      );
+    }
+    return parts.map((p) => ({
+      userId: p.userId,
+      amount: p.value / 100,
+      percent: null,
+    }));
+  }
+
+  if (sum !== 10000) {
+    throw new Error("Die Prozente müssen zusammen 100 ergeben.");
+  }
+  const shares = parts.map((p) => Math.floor((cents * p.value) / 10000));
+  let rest = cents - shares.reduce((total, s) => total + s, 0);
+  return parts.map((p, i) => ({
+    userId: p.userId,
+    amount: (shares[i] + (rest-- > 0 ? 1 : 0)) / 100,
+    percent: p.value / 100,
+  }));
+}
+
+export function rateFor(expense: Expense, currency: string) {
   return expense.currency === currency ? 1 : expense.exchangeRate;
 }
 
@@ -47,6 +124,8 @@ export interface Summary {
   shared: number;
   personal: number;
   byCategory: [string, number][];
+  /** Nur gemeinsame Ausgaben, für den Vergleich mit dem Plan. */
+  sharedByCategory: [string, number][];
   byDay: [string, number][];
   /** Je Person: was sie bezahlt hat und was auf sie entfällt. */
   byPerson: { userId: string; paid: number; owed: number }[];
@@ -58,6 +137,7 @@ export function summarize(expenses: Expense[], currency: string): Summary {
   let shared = 0;
   let personal = 0;
   const categories = new Map<string, number>();
+  const sharedCategories = new Map<string, number>();
   const days = new Map<string, number>();
   const people = new Map<string, { paid: number; owed: number }>();
   const unconverted: Expense[] = [];
@@ -70,6 +150,7 @@ export function summarize(expenses: Expense[], currency: string): Summary {
     map.set(key, (map.get(key) ?? 0) + value);
 
   for (const expense of expenses) {
+    if (expense.isRepayment) continue;
     const rate = rateFor(expense, currency);
     if (rate === null) {
       unconverted.push(expense);
@@ -83,6 +164,7 @@ export function summarize(expenses: Expense[], currency: string): Summary {
       continue;
     }
     shared += cents;
+    add(sharedCategories, expense.category, cents);
     if (expense.paidBy) person(expense.paidBy).paid += cents;
     for (const share of expense.shares) {
       person(share.userId).owed += Math.round(share.amount * rate * 100);
@@ -90,12 +172,15 @@ export function summarize(expenses: Expense[], currency: string): Summary {
   }
 
   const money = (cents: number) => cents / 100;
+  const ranked = (map: Map<string, number>): [string, number][] =>
+    [...map]
+      .sort((a, b) => b[1] - a[1])
+      .map(([key, value]) => [key, money(value)]);
   return {
     shared: money(shared),
     personal: money(personal),
-    byCategory: [...categories]
-      .sort((a, b) => b[1] - a[1])
-      .map(([key, value]) => [key, money(value)]),
+    byCategory: ranked(categories),
+    sharedByCategory: ranked(sharedCategories),
     byDay: [...days]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([key, value]) => [key, money(value)]),
