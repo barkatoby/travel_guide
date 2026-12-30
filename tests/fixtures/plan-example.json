@@ -1,0 +1,49 @@
+{
+  "format": "travel-guide-plan",
+  "version": 1,
+  "trip": {
+    "name": "Beispielreise",
+    "description": null,
+    "start_date": null,
+    "currency": "EUR",
+    "country_codes": ["XX"],
+    "route_profile": "scenic"
+  },
+  "places": [
+    { "ref": "start", "name": "Beispielstadt", "category": "transport" },
+    {
+      "ref": "see",
+      "name": "Beispielplatz am See",
+      "category": "camping",
+      "location": {
+        "lat": 50.0,
+        "lon": 10.0,
+        "source_url": "https://example.org/karte"
+      },
+      "country_code": "XX",
+      "summary": "Kurze Beschreibung in eigenen Worten.",
+      "researched_at": "2030-01-01",
+      "confidence": "medium",
+      "sources": [
+        {
+          "url": "https://example.org/platz",
+          "publisher": "Betreiber",
+          "retrieved_at": "2030-01-01",
+          "official": true
+        }
+      ]
+    },
+    { "ref": "fall", "name": "Beispielwasserfall", "category": "nature" }
+  ],
+  "days": [
+    {
+      "title": "Erste Etappe",
+      "start": "start",
+      "stops": ["fall"],
+      "end": "see",
+      "overnight": "see",
+      "route": { "avoid_ferries": true }
+    },
+    { "title": "Ruhetag", "overnight": "see" }
+  ]
+}
