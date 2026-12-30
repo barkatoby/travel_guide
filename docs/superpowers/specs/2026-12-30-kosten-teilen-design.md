@@ -38,7 +38,7 @@ Rechte durch RLS (ADR 0003): gemeinsame Ausgaben und den Plan ändern nur Owner 
 - Die Beträge eines Anteils stehen in der Währung der Ausgabe. Prozente müssen 100 ergeben, Beträge den Rechnungsbetrag.
 - Abrechnung: Wer bezahlt hat, bekommt die Summe der Anteile gut, jeder Anteil belastet seine Person. So geht die Rechnung immer auf.
 - Nicht abgerechnet und als Hinweis genannt: Ausgaben ohne Kurs, ohne Aufteilung, ohne zahlende Person oder mit Anteilen, die nicht zum Betrag passen.
-- Richtwert für Claude und die Anzeige: ab 1000 € je Person und Woche gilt ein Plan als teuer. Das Budget zeigt den geplanten Betrag je Person und Woche und sagt, wenn er darüber liegt.
+- Richtwerte (geändert von toby am 30.12.2026): Ziel 700 € je Person und Woche, unter 500 € günstig, über 1000 € teuer. Die App zeigt keine Richtbeträge, sondern das Preisniveau als € bis €€€.
 - Der Import und der Skill für Claude entstehen im Import-Zweig; hier nur Spalte, Prüfung und Oberfläche.
 
 ## Dem Bauenden überlassen

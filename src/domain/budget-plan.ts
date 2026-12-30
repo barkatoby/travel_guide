@@ -3,8 +3,18 @@ import { EXPENSE_CATEGORIES, type ExpenseCategory } from "./budget";
 /** Geplantes Budget je Kategorie in Euro, für alle und die ganze Reise. */
 export type BudgetPlan = Partial<Record<ExpenseCategory, number>>;
 
-/** Darüber gilt ein Plan als teuer, in Euro je Person und Woche. */
-export const EXPENSIVE_PER_PERSON_WEEK = 1000;
+/** Grenzen des Preisniveaus in Euro je Person und Woche. */
+const CHEAP_BELOW = 500;
+const EXPENSIVE_ABOVE = 1000;
+
+export const PRICE_LEVEL_LABELS = { 1: "günstig", 2: "mittel", 3: "teuer" };
+export type PriceLevel = keyof typeof PRICE_LEVEL_LABELS;
+
+/** Wie bei Restaurants: € günstig, €€ mittel, €€€ teuer. */
+export function priceLevel(weekly: number): PriceLevel {
+  if (weekly < CHEAP_BELOW) return 1;
+  return weekly > EXPENSIVE_ABOVE ? 3 : 2;
+}
 
 const categories = Object.keys(EXPENSE_CATEGORIES) as ExpenseCategory[];
 
