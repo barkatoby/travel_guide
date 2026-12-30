@@ -29,6 +29,11 @@ export const SEARCH_KINDS = {
     categories: "tourism.sights",
     categoryKey: "sight",
   },
+  indoor: {
+    label: "Drinnen (Museum, Therme, Aquarium)",
+    categories: "entertainment.museum,entertainment.aquarium,leisure.spa",
+    categoryKey: "sight",
+  },
 } as const;
 
 export type SearchKind = keyof typeof SEARCH_KINDS;

@@ -40,8 +40,12 @@ import {
 } from "@/services/data/itinerary";
 import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
+import { RainPlan } from "./rain-plan";
+import { useDayWeather } from "./use-day-weather";
 import { DrivenSummary } from "./driven";
 import { ProfilePicker, profileSummary } from "./profile-picker";
+import type { Place } from "@/services/data/places";
+import type { DayForecast } from "./use-day-weather";
 import { RouteAttribution } from "./route-attribution";
 import { useRouteUpdates } from "./use-route-updates";
 import { useStopDrag } from "./use-stop-drag";
@@ -72,6 +76,7 @@ export function DayPlan({
     canEdit,
     routing.data?.driven,
   );
+  const weather = useDayWeather(tripId, routing.data?.distances, localToday());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function run(action: () => Promise<void>) {
@@ -200,6 +205,8 @@ export function DayPlan({
             )}
             placeList={placeList}
             past={day.date <= today}
+            forecast={day.date >= today ? weather.get(day.id) : undefined}
+            tripPlaces={routing.data?.places ?? []}
             unlocated={[
               // Auch der vom Vortag geerbte Start.
               routing.data?.distances.find((d) => d.dayId === day.id)?.fromId,
@@ -243,6 +250,8 @@ function DayCard({
   suggestion,
   placeList,
   past,
+  forecast,
+  tripPlaces,
 }: {
   number: number;
   tripProfile: RouteProfile;
@@ -263,6 +272,8 @@ function DayCard({
   suggestion: string[];
   placeList: Stop[];
   past: boolean;
+  forecast: DayForecast | undefined;
+  tripPlaces: Place[];
 }) {
   const stops = places.filter((p) => p.dayId === day.id);
   const open = places.filter((p) => !p.dayId && p.status !== "discarded");
@@ -326,6 +337,7 @@ function DayCard({
                     ["start_place_id", "Start"],
                     ["end_place_id", "Ziel"],
                     ["overnight_place_id", "Übernachtung"],
+                    ["rain_place_id", "Plan B bei schlechtem Wetter"],
                   ] as const
                 ).map(([name, text]) => (
                   <Field key={name} label={text}>
@@ -354,6 +366,19 @@ function DayCard({
         label={label}
         distance={distance}
         unlocated={unlocated}
+        canEdit={canEdit}
+        busy={busy}
+        run={run}
+      />
+      <RainPlan
+        tripId={tripId}
+        dayId={day.id}
+        label={label}
+        planB={
+          day.rain_place_id ? (byPlace.get(day.rain_place_id) ?? null) : null
+        }
+        forecast={forecast}
+        places={tripPlaces}
         canEdit={canEdit}
         busy={busy}
         run={run}

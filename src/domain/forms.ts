@@ -162,6 +162,7 @@ export const daySchema = z.object({
   start_place_id: optionalId,
   end_place_id: optionalId,
   overnight_place_id: optionalId,
+  rain_place_id: optionalId,
   notes: optionalText(5000),
 });
 export type DayInput = z.output<typeof daySchema>;

@@ -99,6 +99,12 @@ export async function searchNearby(
         kind !== "waterfall" ||
         f.properties.datasource?.raw?.waterway === "waterfall",
     )
+    // Unter den Bädern stehen auch solche im Freien.
+    .filter(
+      (f) =>
+        kind !== "indoor" ||
+        !/strandbad|freibad|waldbad|liegewiese/i.test(f.properties.name ?? ""),
+    )
     .map((f) => toHit(f, center))
     .filter((hit) => hit.name)
     .sort((a, b) => a.distanceM - b.distanceM);

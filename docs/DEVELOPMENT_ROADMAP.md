@@ -37,12 +37,11 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ### Braucht vorher eine Entscheidung
 
-| Prio | Fehlt                                                                             | Quelle | Offene Frage                                 | Aufwand |
-| ---- | --------------------------------------------------------------------------------- | ------ | -------------------------------------------- | ------- |
-| P0   | Eigene Alternativen je Tag speichern (bisher nur die automatische Schotter-Route) | LH 3.5 | Ganze Tagesvariante oder nur andere Strecke? | mittel  |
-| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                           | LH 3.8 | Reicht das Gesamtbudget?                     | mittel  |
-| Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)                | LH 3.2 | Setzbar oder Abweichung festhalten?          | klein   |
-| Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort)     | LH 3.6 | Wo sollen sie stehen?                        | mittel  |
+| Prio | Fehlt                                                                         | Quelle | Offene Frage                        | Aufwand |
+| ---- | ----------------------------------------------------------------------------- | ------ | ----------------------------------- | ------- |
+| P3   | Geplante Einzelkosten und geplantes Budget je Kategorie                       | LH 3.8 | Reicht das Gesamtbudget?            | mittel  |
+| Rest | Status einer Reise selbst setzen (bisher aus den Daten abgeleitet)            | LH 3.2 | Setzbar oder Abweichung festhalten? | klein   |
+| Rest | Amtliche Regeln zum Freistehen je Land in der App (bisher nur Quellen je Ort) | LH 3.6 | Wo sollen sie stehen?               | mittel  |
 
 ### Entschieden am 29.12.2026
 
@@ -64,10 +63,9 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ## Empfohlene Reihenfolge
 
-1. Entscheidung zu den Alternativrouten, dann bauen.
-2. Anbindung an Claude entscheiden.
-3. Paket A und die übrigen P3- und Rest-Zeilen.
-4. Abnahme; die iPhone-Prüfungen, sobald die App online ist.
+1. Anbindung an Claude entscheiden.
+2. Paket A und die übrigen P3- und Rest-Zeilen.
+3. Abnahme; die iPhone-Prüfungen, sobald die App online ist.
 
 ## Größte Risiken
 
