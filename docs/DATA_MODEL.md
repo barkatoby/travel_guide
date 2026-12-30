@@ -145,7 +145,7 @@ Die Tests in `supabase/tests/` prüfen diese Regeln.
 
 - Fotos liegen im privaten Bucket `media` unter `<reise>/<id>.jpg`, höchstens 10 MB, nur JPEG. Lesen, Hochladen und Löschen richten sich nach der Zeile in `media`. Die App verkleinert Bilder vor dem Speichern und entfernt damit die Aufnahmedaten samt Standort.
 - Fotos eines Ortes (`media.place_id`) liegen in der Reise des Ortes. Eine Kopie des Ortes oder der Reise übernimmt sie nicht. `places.region` ist ein freier Name.
-- Wird ein Konto oder eine Reise endgültig gelöscht, verschwinden die Zeilen, die Dateien im Bucket bleiben liegen. Ein Aufräumlauf fehlt noch.
+- Wird ein Konto oder eine Reise endgültig gelöscht, verschwinden die Zeilen, die Dateien im Bucket bleiben liegen. `scripts/cleanup-storage.mjs` findet sie und löscht sie mit `--delete`; der Lauf wird von Hand gestartet. Die App selbst löscht Reisen nur mit Löschmarkierung.
 - `trip_regions` nennt eine Region frei mit `name`; der Verweis auf `regions` ist optional.
 - `duplicate_trip` entsteht mit den Reiseansichten.
 - Die App liest und schreibt über `pull_changes` und `apply_sync_operations`. Ohne die Migration `20261229100000_sync.sql` lädt sie keine Daten.

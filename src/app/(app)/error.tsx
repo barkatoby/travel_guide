@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { ErrorState } from "@/components/states";
+import { recordError } from "@/services/error-log";
 
 /** Fängt unerwartete Fehler einer Ansicht; die Navigation bleibt nutzbar. */
 export default function ViewError({
@@ -13,6 +14,7 @@ export default function ViewError({
 }) {
   useEffect(() => {
     console.error(error);
+    recordError(error);
   }, [error]);
   return (
     <ErrorState
