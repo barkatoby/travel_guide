@@ -138,12 +138,16 @@ export async function expectNoSideScroll(page: Page) {
 
 /** Nimmt das zweite Konto über eine Einladung in die Reise auf. */
 export async function addMember(tripId: string, owner: string, email: string) {
-  const invited = await (await clientFor(owner)).rpc("create_invitation", {
+  const invited = await (
+    await clientFor(owner)
+  ).rpc("create_invitation", {
     p_trip_id: tripId,
     p_role: "editor",
   });
   if (invited.error) throw invited.error;
-  const accepted = await (await clientFor(email)).rpc("accept_invitation", {
+  const accepted = await (
+    await clientFor(email)
+  ).rpc("accept_invitation", {
     p_token: invited.data[0].token,
   });
   if (accepted.error) throw accepted.error;

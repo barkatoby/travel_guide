@@ -17,5 +17,6 @@
 | [0014](0014-gefahrene-etappen.md)               | Gefahrene Etappen aus besuchten Orten       | angenommen    |
 | [0015](0015-routenwahl.md)                      | Sparsame und schöne Routen                  | angenommen    |
 | [0016](0016-schlechtwetter.md)                  | Plan B bei schlechtem Wetter                | angenommen    |
+| [0018](0018-kosten-teilen.md)                   | Kosten teilen und abrechnen                 | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.
