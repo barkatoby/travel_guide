@@ -26,31 +26,31 @@ export async function saveHit(
   tripId: string,
   hit: NearbyHit,
   categoryId: string | null,
-): Promise<void> {
-  await save(
-    newPlaceChanges(
-      {
-        name: hit.name,
-        categoryId,
-        coordinates: hit.coordinates,
-        address: hit.address,
-        countryCode: hit.countryCode,
-        website: hit.website,
-        openingHours: hit.openingHours,
-        sources: hit.sourceUrl
-          ? [
-              {
-                url: hit.sourceUrl,
-                publisher: "OpenStreetMap",
-                retrievedAt: localToday(),
-                official: false,
-                fields: ["location"],
-              },
-            ]
-          : [],
-      },
-      userId,
-      tripId,
-    ),
+): Promise<string> {
+  const changes = newPlaceChanges(
+    {
+      name: hit.name,
+      categoryId,
+      coordinates: hit.coordinates,
+      address: hit.address,
+      countryCode: hit.countryCode,
+      website: hit.website,
+      openingHours: hit.openingHours,
+      sources: hit.sourceUrl
+        ? [
+            {
+              url: hit.sourceUrl,
+              publisher: "OpenStreetMap",
+              retrievedAt: localToday(),
+              official: false,
+              fields: ["location"],
+            },
+          ]
+        : [],
+    },
+    userId,
+    tripId,
   );
+  await save(changes);
+  return changes[0].id;
 }

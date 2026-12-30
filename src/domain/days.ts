@@ -8,6 +8,7 @@ export interface DayContent {
   start_place_id: string | null;
   end_place_id: string | null;
   overnight_place_id: string | null;
+  rain_place_id: string | null;
   avoid_ferries: boolean;
   use_unpaved: boolean;
   route_profile: string | null;
@@ -22,6 +23,7 @@ export const emptyDay = (): DayContent => ({
   start_place_id: null,
   end_place_id: null,
   overnight_place_id: null,
+  rain_place_id: null,
   avoid_ferries: false,
   use_unpaved: false,
   route_profile: null,
@@ -78,6 +80,7 @@ export function mergeWithNext(days: DayContent[], index: number) {
     start_place_id: day.start_place_id ?? after.start_place_id,
     end_place_id: after.end_place_id ?? day.end_place_id,
     overnight_place_id: after.overnight_place_id ?? day.overnight_place_id,
+    rain_place_id: day.rain_place_id ?? after.rain_place_id,
     avoid_ferries: day.avoid_ferries || after.avoid_ferries,
     use_unpaved: day.use_unpaved || after.use_unpaved,
     route_profile: day.route_profile ?? after.route_profile,

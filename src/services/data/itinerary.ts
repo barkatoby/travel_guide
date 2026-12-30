@@ -53,6 +53,7 @@ export async function addDays(tripId: string, dates: string[]) {
     start_place_id: null,
     end_place_id: null,
     overnight_place_id: null,
+    rain_place_id: null,
   };
   await save(
     dates.map((date) => ({
@@ -120,6 +121,17 @@ export async function setTripProfile(tripId: string, profile: RouteProfile) {
   ]);
 }
 
+export async function setRainPlace(dayId: string, placeId: string | null) {
+  await save([
+    {
+      table: "trip_days",
+      id: dayId,
+      action: "update",
+      fields: { rain_place_id: placeId },
+    },
+  ]);
+}
+
 export async function deleteDay(dayId: string) {
   const db = await localDb();
   const links = (await db
@@ -158,6 +170,7 @@ export async function rearrangeDays(
     start_place_id: day.start_place_id,
     end_place_id: day.end_place_id,
     overnight_place_id: day.overnight_place_id,
+    rain_place_id: day.rain_place_id,
     avoid_ferries: day.avoid_ferries,
     use_unpaved: day.use_unpaved,
     route_profile: day.route_profile,

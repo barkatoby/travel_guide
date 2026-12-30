@@ -1460,6 +1460,7 @@ export type Database = {
           notes: string | null;
           overnight_place_id: string | null;
           position: number;
+          rain_place_id: string | null;
           route_profile: string | null;
           start_place_id: string | null;
           title: string | null;
@@ -1481,6 +1482,7 @@ export type Database = {
           notes?: string | null;
           overnight_place_id?: string | null;
           position?: number;
+          rain_place_id?: string | null;
           route_profile?: string | null;
           start_place_id?: string | null;
           title?: string | null;
@@ -1501,6 +1503,7 @@ export type Database = {
           notes?: string | null;
           overnight_place_id?: string | null;
           position?: number;
+          rain_place_id?: string | null;
           route_profile?: string | null;
           start_place_id?: string | null;
           title?: string | null;
@@ -1521,6 +1524,13 @@ export type Database = {
           {
             foreignKeyName: "trip_days_overnight_place_id_fkey";
             columns: ["overnight_place_id"];
+            isOneToOne: false;
+            referencedRelation: "places";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trip_days_rain_place_id_fkey";
+            columns: ["rain_place_id"];
             isOneToOne: false;
             referencedRelation: "places";
             referencedColumns: ["id"];
