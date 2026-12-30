@@ -29,7 +29,7 @@ const url = z
   .max(2000)
   .regex(/^https?:\/\/\S+$/, "Adresse mit http:// oder https://.");
 
-const entrySchema = z.object({
+export const entrySchema = z.object({
   id: z.string().nullable(),
   name: text(z.string().trim().min(1).max(300)),
   category: z.enum(RESEARCH_CATEGORIES),

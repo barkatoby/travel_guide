@@ -33,7 +33,7 @@ export function withinLimit(id: string, perHour: number, now = Date.now()) {
 export async function respond(
   request: Request,
   limit: { name: string; perHour: number },
-  action: () => Promise<Response>,
+  action: (user: string) => Promise<Response>,
 ): Promise<Response> {
   const user = await signedInUser(request);
   if (!user) {
@@ -43,7 +43,7 @@ export async function respond(
     return failure(429, "rate_limited", "Zu viele Anfragen, bitte später.");
   }
   try {
-    return await action();
+    return await action(user);
   } catch (error) {
     if (error instanceof ServiceError) {
       return failure(error.status, error.code, error.message);

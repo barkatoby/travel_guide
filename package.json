@@ -18,7 +18,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "test:e2e": "playwright test",
     "predev": "node scripts/copy-map-worker.mjs",
-    "prebuild": "node scripts/copy-map-worker.mjs"
+    "prebuild": "node scripts/copy-map-worker.mjs",
+    "plan:check": "node scripts/check-plan.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

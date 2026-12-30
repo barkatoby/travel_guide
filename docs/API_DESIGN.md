@@ -1,6 +1,6 @@
 # API-Design
 
-Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius`, `places_in_bounds`, `apply_sync_operations` und `pull_changes`. Von den Route Handlern sind `POST /api/routes/calculate`, `GET /api/geocode`, `GET /api/places/search` und `GET /api/rates` umgesetzt.
+Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `create_trip`, `create_invitation`, `accept_invitation`, `places_within_radius`, `places_in_bounds`, `apply_sync_operations` und `pull_changes` und `import_trip_plan`. Von den Route Handlern sind `POST /api/routes/calculate`, `GET /api/geocode`, `GET /api/places/search`, `GET /api/rates` und `POST /api/trips/import` umgesetzt.
 
 ## Drei Wege zum Server
 
@@ -18,6 +18,7 @@ Entwurf für die Aufträge 1 bis 5. Umgesetzt sind die Datenbankfunktionen `crea
 | `duplicate_trip`        | Reise als Vorlage kopieren, ohne private Daten und Buchungen |
 | `create_invitation`     | Einladung anlegen, Token einmalig zurückgeben                |
 | `accept_invitation`     | Token prüfen und Mitgliedschaft anlegen                      |
+| `import_trip_plan`      | Reiseplan in einer Transaktion speichern                     |
 | `places_within_radius`  | Orte im Umkreis eines Punktes                                |
 | `places_in_bounds`      | Orte im Kartenausschnitt                                     |
 | `apply_sync_operations` | Offline-Änderungen übernehmen, Konflikte melden              |
@@ -31,6 +32,7 @@ Funktionen laufen mit den Rechten des Aufrufers (`security invoker`). Wo `securi
 | -------------------------------------------- | ------------------------------------------------ | ------- |
 | `POST /api/invitations/{id}/email`           | Einladung per E-Mail senden                      | 1       |
 | `POST /api/routes/calculate`                 | Strecke und Fahrzeit berechnen                   | 3       |
+| `POST /api/trips/import`                     | Reiseplan-Datei prüfen und speichern             | Import  |
 | `GET /api/rates`                             | Euro-Referenzkurs der EZB zu Währung und Datum   | Euro    |
 | `GET /api/geocode`                           | Orte per Name oder Adresse suchen                | 3       |
 | `GET /api/places/search`                     | Orte einer Art im Umkreis suchen                 | 3       |
