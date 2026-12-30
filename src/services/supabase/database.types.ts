@@ -483,6 +483,7 @@ export type Database = {
           deleted_at: string | null;
           expense_id: string;
           id: string;
+          percent: number | null;
           trip_id: string;
           updated_at: string;
           updated_by: string | null;
@@ -497,6 +498,7 @@ export type Database = {
           deleted_at?: string | null;
           expense_id: string;
           id?: string;
+          percent?: number | null;
           trip_id: string;
           updated_at?: string;
           updated_by?: string | null;
@@ -510,6 +512,7 @@ export type Database = {
           deleted_at?: string | null;
           expense_id?: string;
           id?: string;
+          percent?: number | null;
           trip_id?: string;
           updated_at?: string;
           updated_by?: string | null;
@@ -552,6 +555,7 @@ export type Database = {
           description: string | null;
           exchange_rate: number | null;
           id: string;
+          is_repayment: boolean;
           paid_by: string | null;
           spent_on: string;
           trip_id: string;
@@ -572,6 +576,7 @@ export type Database = {
           description?: string | null;
           exchange_rate?: number | null;
           id?: string;
+          is_repayment?: boolean;
           paid_by?: string | null;
           spent_on: string;
           trip_id: string;
@@ -591,6 +596,7 @@ export type Database = {
           description?: string | null;
           exchange_rate?: number | null;
           id?: string;
+          is_repayment?: boolean;
           paid_by?: string | null;
           spent_on?: string;
           trip_id?: string;
@@ -1797,6 +1803,7 @@ export type Database = {
       trips: {
         Row: {
           budget: number | null;
+          budget_plan: Json | null;
           change_xid: unknown;
           country_codes: string[];
           cover_path: string | null;
@@ -1820,6 +1827,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           budget?: number | null;
+          budget_plan?: Json | null;
           change_xid?: unknown;
           country_codes?: string[];
           cover_path?: string | null;
@@ -1842,6 +1850,7 @@ export type Database = {
         };
         Update: {
           budget?: number | null;
+          budget_plan?: Json | null;
           change_xid?: unknown;
           country_codes?: string[];
           cover_path?: string | null;
@@ -1975,6 +1984,7 @@ export type Database = {
         };
         Returns: {
           budget: number | null;
+          budget_plan: Json | null;
           change_xid: unknown;
           country_codes: string[];
           cover_path: string | null;
