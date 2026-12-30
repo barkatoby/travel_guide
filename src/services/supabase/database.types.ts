@@ -2006,6 +2006,10 @@ export type Database = {
         Args: { p_name: string; p_start_date?: string; p_trip_id: string };
         Returns: string;
       };
+      import_trip_plan: {
+        Args: { p_new_trip: Json; p_operations: Json };
+        Returns: undefined;
+      };
       places_in_bounds: {
         Args: {
           p_east: number;

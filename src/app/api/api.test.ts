@@ -4,10 +4,16 @@ import { GET } from "./geocode/route";
 import { GET as searchPlaces } from "./places/search/route";
 import { GET as getRates } from "./rates/route";
 import { POST } from "./routes/calculate/route";
+import { POST as importTrip } from "./trips/import/route";
 
 const getUser = vi.fn();
+const rpc = vi.fn();
 vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({ auth: { getUser } }),
+  createClient: () => ({
+    auth: { getUser },
+    rpc,
+    from: () => ({ select: async () => ({ data: [], error: null }) }),
+  }),
 }));
 
 const points = [
@@ -118,5 +124,68 @@ describe("/api/rates", () => {
     );
     expect((await ask("currency=NOK")).status).toBe(503);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("POST /api/trips/import", () => {
+  const file = JSON.stringify({
+    format: "travel-guide-plan",
+    version: 1,
+    trip: { name: "Beispiel" },
+    days: [{ title: "Los" }],
+  });
+  const send = (body: unknown, token = "t") =>
+    importTrip(
+      new Request("http://app/api/trips/import", {
+        method: "POST",
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
+  const input = { file, today: "2030-01-01", startDate: "2031-05-01" };
+
+  beforeEach(() => {
+    rpc.mockReset();
+    rpc.mockResolvedValue({ data: { changes: {} }, error: null });
+  });
+
+  it("verlangt Sitzung und gültige Eingaben", async () => {
+    expect((await send(input, "")).status).toBe(401);
+    expect((await send("kein JSON")).status).toBe(400);
+    expect((await send({ ...input, file: "{" })).status).toBe(400);
+    expect((await send("x".repeat(2_200_001))).status).toBe(413);
+    const unknown = { ...input, tripId: crypto.randomUUID() };
+    expect((await send(unknown)).status).toBe(404);
+  });
+
+  it("liefert ohne Zustimmung nur die Vorschau", async () => {
+    const response = await send(input);
+    const { data } = await response.json();
+    expect(data).toMatchObject({ kind: "preview", startDate: "2031-05-01" });
+    expect(data.items).toHaveLength(1);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("fragt nach dem Datum, wenn keines feststeht", async () => {
+    const response = await send({ file, today: "2030-01-01" });
+    expect((await response.json()).data.startDate).toBeNull();
+  });
+
+  it("speichert nur mit passendem Stand", async () => {
+    const stale = await send({ ...input, approved: { "day:x": "1" } });
+    expect(stale.status).toBe(409);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    const saved = await send({ ...input, approved: {} });
+    expect((await saved.json()).data.kind).toBe("saved");
+    expect(rpc).toHaveBeenLastCalledWith("import_trip_plan", expect.anything());
+  });
+
+  it("meldet einen Konflikt der Datenbank als veraltet", async () => {
+    rpc.mockImplementation(async (name: string) =>
+      name === "pull_changes"
+        ? { data: { changes: {} }, error: null }
+        : { data: null, error: { message: "import_conflict" } },
+    );
+    expect((await send({ ...input, approved: {} })).status).toBe(409);
   });
 });

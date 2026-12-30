@@ -85,6 +85,8 @@ export function ResearchTransfer({
         user.id,
         categories,
       );
+      // Änderungen an Vorhandenem brauchen eine eigene Zustimmung.
+      setLeft(items.filter((i) => i.kind === "update").map((i) => i.key));
       setPreview({ items, problems: [...invalid, ...skipped] });
     } catch (e) {
       setError((e as Error).message);
