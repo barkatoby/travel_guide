@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Field, Select } from "@/components/field";
+import { useEffect, useRef } from "react";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
-import { Input } from "@/components/ui/input";
 import {
+  buildShares,
   categoryLabel,
-  EXPENSE_CATEGORIES,
-  splitEvenly,
   summarize,
+  type SplitMode,
 } from "@/domain/budget";
-import { expenseSchema, type FieldErrors } from "@/domain/forms";
+import { tripBudget } from "@/domain/budget-plan";
+import { expenseFormSchema, type FieldErrors } from "@/domain/forms";
 import { HOME_CURRENCY, keepRate } from "@/domain/rates";
+import type { Transfer } from "@/domain/settlement";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { useUser } from "@/features/auth/session";
 import { formatDate, formatInEuro, formatMoney } from "@/lib/format";
@@ -25,21 +25,24 @@ import {
   type TripExpense,
 } from "@/services/data/expenses";
 import { listMembers } from "@/services/data/members";
-import type { TripWithRole } from "@/services/data/trips";
+import { getTrip, type TripWithRole } from "@/services/data/trips";
 import { getRate } from "@/services/rates/client";
+import { ExpenseFields } from "./expense-fields";
+import { Plan } from "./plan-section";
+import { Settlement } from "./settlement-section";
 
-type Members = Awaited<ReturnType<typeof listMembers>>;
-
-export function Budget({ trip }: { trip: TripWithRole }) {
+export function Budget({ trip: initial }: { trip: TripWithRole }) {
   const user = useUser();
-  const data = useQuery(`budget:${trip.id}`, async () => ({
-    expenses: await listExpenses(trip.id),
-    members: await listMembers(trip.id),
+  const data = useQuery(`budget:${initial.id}`, async () => ({
+    // Neu gelesen, damit ein gespeicherter Plan sofort erscheint.
+    trip: (await getTrip(initial.id, user.id)) ?? initial,
+    expenses: await listExpenses(initial.id),
+    members: await listMembers(initial.id),
   }));
   useMissingRates(
     data.data?.expenses,
     user.id,
-    canOnTrip(trip.role, "trip:edit-content"),
+    canOnTrip(initial.role, "trip:edit-content"),
     data.reload,
   );
 
@@ -47,10 +50,12 @@ export function Budget({ trip }: { trip: TripWithRole }) {
     return <ErrorState error={data.error} onRetry={data.reload} />;
   }
   if (!data.data) return <Loading />;
-  const { expenses, members } = data.data;
+  const { trip, expenses, members } = data.data;
   const canShare = canOnTrip(trip.role, "trip:edit-content");
   const summary = summarize(expenses, HOME_CURRENCY);
   const money = (value: number) => formatMoney(value, HOME_CURRENCY);
+  const budget = tripBudget(trip);
+  const costs = expenses.filter((e) => !e.isRepayment);
   const name = (id: string | null) =>
     members.find((m) => m.userId === id)?.name ?? "Ehemaliges Mitglied";
 
@@ -63,46 +68,76 @@ export function Budget({ trip }: { trip: TripWithRole }) {
       errors={errors}
     />
   );
+  const rate = async (
+    input: { currency: string; spent_on: string; exchange_rate: number | null },
+    previous?: TripExpense,
+  ) =>
+    keepRate(input, previous) ??
+    (input.currency === HOME_CURRENCY
+      ? null
+      : await getRate(input.currency, input.spent_on));
+
   const submit =
     (expense?: TripExpense) =>
-    async (input: ReturnType<typeof expenseSchema.parse>) => {
-      // Die Ankreuzfelder stehen neben dem Schema: mehrere mit gleichem Namen.
-      const chosen = [
-        ...document.querySelectorAll<HTMLInputElement>(
-          "input[data-share]:checked",
-        ),
-      ].map((box) => box.value);
-      const exchange_rate =
-        keepRate(input, expense) ??
-        (input.currency === HOME_CURRENCY
-          ? null
-          : await getRate(input.currency, input.spent_on));
+    async ({ split, ...input }: ReturnType<typeof expenseFormSchema.parse>) => {
+      let shares: ReturnType<typeof buildShares> = [];
+      if (input.visibility === "shared") {
+        const { mode, entries } = JSON.parse(split) as {
+          mode: SplitMode;
+          entries: { userId: string; value: string }[];
+        };
+        shares = buildShares(mode, input.amount, entries);
+      }
       await saveExpense(
         trip.id,
         user.id,
-        { ...input, exchange_rate },
-        chosen.length ? splitEvenly(input.amount, chosen) : [],
+        { ...input, exchange_rate: await rate(input, expense) },
+        shares,
         expense?.id,
       );
       data.reload();
     };
+
+  const repay = async (
+    transfer: Transfer,
+    input: {
+      amount: number;
+      currency: string;
+      spent_on: string;
+      exchange_rate: number | null;
+    },
+  ) => {
+    await saveExpense(
+      trip.id,
+      user.id,
+      {
+        ...input,
+        exchange_rate: await rate(input),
+        category: "other",
+        description: null,
+        paid_by: transfer.from,
+        visibility: "shared",
+        is_repayment: true,
+      },
+      [{ userId: transfer.to, amount: input.amount, percent: null }],
+    );
+    data.reload();
+  };
 
   return (
     <>
       <section className="flex flex-col gap-3">
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
           <dt className="text-muted-foreground">Geplant</dt>
-          <dd>
-            {trip.budget === null ? "Nicht angegeben" : money(trip.budget)}
-          </dd>
+          <dd>{budget === null ? "Nicht angegeben" : money(budget)}</dd>
           <dt className="text-muted-foreground">Gemeinsam ausgegeben</dt>
           <dd>{money(summary.shared)}</dd>
-          {trip.budget !== null && (
+          {budget !== null && (
             <>
               <dt className="text-muted-foreground">
-                {summary.shared > trip.budget ? "Überschritten um" : "Übrig"}
+                {summary.shared > budget ? "Überschritten um" : "Übrig"}
               </dt>
-              <dd>{money(Math.abs(trip.budget - summary.shared))}</dd>
+              <dd>{money(Math.abs(budget - summary.shared))}</dd>
             </>
           )}
           <dt className="text-muted-foreground">Nur für dich</dt>
@@ -120,7 +155,7 @@ export function Budget({ trip }: { trip: TripWithRole }) {
           <FormDialog
             title="Neue Ausgabe"
             trigger="Neue Ausgabe"
-            schema={expenseSchema}
+            schema={expenseFormSchema}
             submitLabel="Ausgabe speichern"
             onSubmit={submit()}
           >
@@ -129,14 +164,32 @@ export function Budget({ trip }: { trip: TripWithRole }) {
         </div>
       </section>
 
-      {expenses.length === 0 ? (
+      {members.length > 1 && (
+        <Settlement
+          expenses={expenses}
+          name={name}
+          canShare={canShare}
+          onRepay={repay}
+          onChange={data.reload}
+        />
+      )}
+
+      <Plan
+        trip={trip}
+        persons={members.length}
+        spent={summary.sharedByCategory}
+        canEdit={canShare}
+        onChange={data.reload}
+      />
+
+      {costs.length === 0 ? (
         <p className="text-muted-foreground">Noch keine Ausgaben erfasst.</p>
       ) : (
         <>
           <section className="flex flex-col gap-3">
             <h2>Ausgaben</h2>
             <ul className="divide-y rounded-xl border bg-card">
-              {expenses.map((expense) => {
+              {costs.map((expense) => {
                 const editable =
                   expense.visibility === "shared"
                     ? canShare
@@ -171,7 +224,7 @@ export function Budget({ trip }: { trip: TripWithRole }) {
                           trigger="Bearbeiten"
                           triggerLabel={`${title} bearbeiten`}
                           triggerProps={{ variant: "outline" }}
-                          schema={expenseSchema}
+                          schema={expenseFormSchema}
                           submitLabel="Änderungen speichern"
                           onSubmit={submit(expense)}
                         >
@@ -196,13 +249,6 @@ export function Budget({ trip }: { trip: TripWithRole }) {
               })}
             </ul>
           </section>
-          <Breakdown
-            title="Je Kategorie"
-            rows={summary.byCategory.map(([key, value]) => [
-              categoryLabel(key),
-              money(value),
-            ])}
-          />
           <Breakdown
             title="Je Tag"
             rows={summary.byDay.map(([day, value]) => [
@@ -282,144 +328,5 @@ function Breakdown({
         </tbody>
       </table>
     </section>
-  );
-}
-
-const today = () => new Date().toLocaleDateString("sv");
-
-function ExpenseFields({
-  userId,
-  members,
-  canShare,
-  expense,
-  errors,
-}: {
-  userId: string;
-  members: Members;
-  canShare: boolean;
-  expense?: TripExpense;
-  errors: FieldErrors;
-}) {
-  // Geteiltes bleibt geteilt, die Datenbank lässt kein Zurück zu.
-  const locked = expense?.visibility === "shared";
-  const mayChangeVisibility =
-    !expense || (!locked && expense.createdBy === userId);
-  const [visibility, setVisibility] = useState(
-    expense?.visibility ?? (canShare ? "shared" : "private"),
-  );
-  const [currency, setCurrency] = useState(expense?.currency ?? HOME_CURRENCY);
-  const code = currency.trim().toUpperCase();
-  const foreign = code !== HOME_CURRENCY;
-  return (
-    <>
-      <div className="grid grid-cols-[1fr_6rem] gap-3">
-        <Field label="Betrag" error={errors.amount}>
-          <Input
-            name="amount"
-            inputMode="decimal"
-            defaultValue={expense?.amount}
-          />
-        </Field>
-        <Field label="Währung" error={errors.currency}>
-          <Input
-            name="currency"
-            maxLength={3}
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-          />
-        </Field>
-      </div>
-      {foreign ? (
-        <Field
-          label={`Kurs in ${HOME_CURRENCY}`}
-          hint={`Wert einer Einheit ${code} in Euro. Leer lassen für den Kurs der Europäischen Zentralbank.`}
-          error={errors.exchange_rate}
-        >
-          <Input
-            name="exchange_rate"
-            inputMode="decimal"
-            defaultValue={expense?.exchangeRate ?? ""}
-          />
-        </Field>
-      ) : (
-        <input type="hidden" name="exchange_rate" value="" />
-      )}
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Kategorie" error={errors.category}>
-          <Select name="category" defaultValue={expense?.category ?? "other"}>
-            {Object.entries(EXPENSE_CATEGORIES).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Datum" error={errors.spent_on}>
-          <Input
-            name="spent_on"
-            type="date"
-            defaultValue={expense?.date ?? today()}
-          />
-        </Field>
-      </div>
-      <Field label="Wofür" error={errors.description}>
-        <Input name="description" defaultValue={expense?.description ?? ""} />
-      </Field>
-      {mayChangeVisibility && canShare ? (
-        <Field label="Sichtbar für">
-          <Select
-            name="visibility"
-            value={visibility}
-            onChange={(e) =>
-              setVisibility(e.target.value as "shared" | "private")
-            }
-          >
-            <option value="shared">Alle Mitglieder</option>
-            <option value="private">Nur mich</option>
-          </Select>
-        </Field>
-      ) : (
-        <input type="hidden" name="visibility" value={visibility} />
-      )}
-      {visibility === "shared" ? (
-        <>
-          <Field label="Bezahlt von">
-            <Select name="paid_by" defaultValue={expense?.paidBy ?? userId}>
-              {members.map((m) => (
-                <option key={m.userId} value={m.userId}>
-                  {m.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <fieldset>
-            <legend className="text-sm font-medium">
-              Gleich aufteilen auf
-            </legend>
-            {members.map((m) => (
-              <label
-                key={m.userId}
-                className="flex min-h-11 items-center gap-2.5 text-sm md:min-h-9"
-              >
-                <input
-                  type="checkbox"
-                  data-share
-                  value={m.userId}
-                  defaultChecked={
-                    expense
-                      ? expense.shares.some((s) => s.userId === m.userId)
-                      : true
-                  }
-                  className="size-5 accent-primary"
-                />
-                {m.name}
-              </label>
-            ))}
-          </fieldset>
-        </>
-      ) : (
-        <input type="hidden" name="paid_by" value={userId} />
-      )}
-    </>
   );
 }

@@ -39,13 +39,14 @@ export interface Share {
 }
 
 /** Teilt einen Betrag; übrige Cent gehen an die ersten Beteiligten. */
-export function splitEvenly(amount: number, userIds: string[]) {
+export function splitEvenly(amount: number, userIds: string[]): Share[] {
   const cents = Math.round(amount * 100);
   const base = Math.floor(cents / userIds.length);
   const rest = cents - base * userIds.length;
   return userIds.map((userId, i) => ({
     userId,
     amount: (base + (i < rest ? 1 : 0)) / 100,
+    percent: null,
   }));
 }
 
@@ -73,7 +74,7 @@ export function buildShares(
     return splitEvenly(
       amount,
       entries.map((e) => e.userId),
-    ).map((s) => ({ ...s, percent: null }));
+    );
   }
 
   // Cent beziehungsweise Hundertstel Prozent.
@@ -123,6 +124,8 @@ export interface Summary {
   shared: number;
   personal: number;
   byCategory: [string, number][];
+  /** Nur gemeinsame Ausgaben, für den Vergleich mit dem Plan. */
+  sharedByCategory: [string, number][];
   byDay: [string, number][];
   /** Je Person: was sie bezahlt hat und was auf sie entfällt. */
   byPerson: { userId: string; paid: number; owed: number }[];
@@ -134,6 +137,7 @@ export function summarize(expenses: Expense[], currency: string): Summary {
   let shared = 0;
   let personal = 0;
   const categories = new Map<string, number>();
+  const sharedCategories = new Map<string, number>();
   const days = new Map<string, number>();
   const people = new Map<string, { paid: number; owed: number }>();
   const unconverted: Expense[] = [];
@@ -160,6 +164,7 @@ export function summarize(expenses: Expense[], currency: string): Summary {
       continue;
     }
     shared += cents;
+    add(sharedCategories, expense.category, cents);
     if (expense.paidBy) person(expense.paidBy).paid += cents;
     for (const share of expense.shares) {
       person(share.userId).owed += Math.round(share.amount * rate * 100);
@@ -167,12 +172,15 @@ export function summarize(expenses: Expense[], currency: string): Summary {
   }
 
   const money = (cents: number) => cents / 100;
+  const ranked = (map: Map<string, number>): [string, number][] =>
+    [...map]
+      .sort((a, b) => b[1] - a[1])
+      .map(([key, value]) => [key, money(value)]);
   return {
     shared: money(shared),
     personal: money(personal),
-    byCategory: [...categories]
-      .sort((a, b) => b[1] - a[1])
-      .map(([key, value]) => [key, money(value)]),
+    byCategory: ranked(categories),
+    sharedByCategory: ranked(sharedCategories),
     byDay: [...days]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([key, value]) => [key, money(value)]),

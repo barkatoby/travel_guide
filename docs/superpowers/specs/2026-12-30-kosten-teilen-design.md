@@ -25,11 +25,11 @@ Rechte durch RLS (ADR 0003): gemeinsame Ausgaben und den Plan ändern nur Owner 
 
 ## Ansätze
 
-| Frage         | Gewählt                                                | Verworfen                                                                             |
-| ------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Rückzahlungen | Ausgabe mit Kennzeichen `is_repayment` und einem Anteil | eigene Tabelle: eigene Rechte, eigener Abgleich, Währung und Kurs ein zweites Mal     |
-| Plan          | Spalte `trips.budget_plan` (Kategorie → Euro)          | eigene Tabelle: mehr Abgleich, ohne Nutzen für acht feste Kategorien                  |
-| Prozent       | Beträge speichern, Prozentsatz je Anteil dazu          | nur Beträge: die Eingabe wäre beim Bearbeiten weg; nur Prozent: Beträge gingen nicht  |
+| Frage         | Gewählt                                                 | Verworfen                                                                            |
+| ------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Rückzahlungen | Ausgabe mit Kennzeichen `is_repayment` und einem Anteil | eigene Tabelle: eigene Rechte, eigener Abgleich, Währung und Kurs ein zweites Mal    |
+| Plan          | Spalte `trips.budget_plan` (Kategorie → Euro)           | eigene Tabelle: mehr Abgleich, ohne Nutzen für acht feste Kategorien                 |
+| Prozent       | Beträge speichern, Prozentsatz je Anteil dazu           | nur Beträge: die Eingabe wäre beim Bearbeiten weg; nur Prozent: Beträge gingen nicht |
 
 ## Festlegungen
 

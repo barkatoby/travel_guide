@@ -28,6 +28,17 @@ export function plannedTotal(
   return amounts.reduce((sum, a) => sum + Math.round(a * 100), 0) / 100;
 }
 
+/** Das geplante Budget einer Reise, wie es überall angezeigt wird. */
+export function tripBudget(trip: {
+  budget: number | null;
+  budget_plan?: unknown;
+}) {
+  return plannedTotal(
+    trip.budget === null ? null : Number(trip.budget),
+    readBudgetPlan(trip.budget_plan),
+  );
+}
+
 export function comparePlan(plan: BudgetPlan, spent: [string, number][]) {
   const actual = new Map(spent);
   const keys = [

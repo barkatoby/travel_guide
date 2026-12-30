@@ -50,7 +50,11 @@ export function TripFields({
       <Field label="Regionen" hint="Mit Komma trennen" error={errors.regions}>
         <Input name="regions" defaultValue={trip?.regions.join(", ")} />
       </Field>
-      <Field label="Budget in Euro" error={errors.budget}>
+      <Field
+        label="Budget in Euro"
+        hint="Gilt, solange im Reiter „Budget“ nichts je Kategorie geplant ist."
+        error={errors.budget}
+      >
         <Input
           name="budget"
           inputMode="decimal"

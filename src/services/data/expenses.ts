@@ -1,4 +1,4 @@
-import type { Expense } from "@/domain/budget";
+import type { Expense, Share } from "@/domain/budget";
 import type { ExpenseInput } from "@/domain/forms";
 import type { Row } from "../local-db/db";
 import type { Change } from "../sync/engine";
@@ -42,11 +42,14 @@ export async function listExpenses(tripId: string): Promise<TripExpense[]> {
       date: e.spent_on,
       visibility: e.visibility,
       paidBy: e.paid_by,
+      // Zeilen, die vor dieser Spalte geladen wurden, haben sie noch nicht.
+      isRepayment: e.is_repayment ?? false,
       description: e.description,
       createdBy: e.created_by,
       shares: (shares.get(e.id) ?? []).map((s) => ({
         userId: s.user_id,
         amount: Number(s.amount),
+        percent: s.percent == null ? null : Number(s.percent),
       })),
     }));
 }
@@ -58,8 +61,8 @@ export async function listExpenses(tripId: string): Promise<TripExpense[]> {
 export async function saveExpense(
   tripId: string,
   userId: string,
-  input: ExpenseInput,
-  shares: { userId: string; amount: number }[],
+  input: ExpenseInput & { is_repayment?: boolean },
+  shares: Share[],
   existingId?: string,
 ) {
   const id = existingId ?? crypto.randomUUID();
@@ -77,31 +80,36 @@ export async function saveExpense(
   ];
 
   const wanted = new Map(
-    (input.visibility === "shared" ? shares : []).map((s) => [
-      s.userId,
-      s.amount,
-    ]),
+    (input.visibility === "shared" ? shares : []).map((s) => [s.userId, s]),
   );
   for (const row of existingId ? await shareRows(id) : []) {
-    const amount = wanted.get(row.user_id);
+    const share = wanted.get(row.user_id);
     wanted.delete(row.user_id);
-    if (amount === Number(row.amount)) continue;
+    const percent = row.percent == null ? null : Number(row.percent);
+    if (share?.amount === Number(row.amount) && share.percent === percent) {
+      continue;
+    }
     changes.push({
       table: "expense_shares",
       id: row.id,
       action: "update",
-      fields:
-        amount === undefined
-          ? { deleted_at: new Date().toISOString() }
-          : { amount },
+      fields: share
+        ? { amount: share.amount, percent: share.percent }
+        : { deleted_at: new Date().toISOString() },
     });
   }
-  for (const [user, amount] of wanted) {
+  for (const { userId: user, amount, percent } of wanted.values()) {
     changes.push({
       table: "expense_shares",
       id: crypto.randomUUID(),
       action: "insert",
-      fields: { trip_id: tripId, expense_id: id, user_id: user, amount },
+      fields: {
+        trip_id: tripId,
+        expense_id: id,
+        user_id: user,
+        amount,
+        percent,
+      },
     });
   }
   await save(changes);

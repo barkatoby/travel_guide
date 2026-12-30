@@ -1,3 +1,4 @@
+import type { BudgetPlan } from "@/domain/budget-plan";
 import type { DuplicateInput, TripInput } from "@/domain/forms";
 import type { TripRole } from "@/domain/trip-permissions";
 import type { Row } from "../local-db/db";
@@ -110,6 +111,17 @@ export async function updateTrip(trip: Trip, input: TripInput) {
   const { regions, ...fields } = input;
   await save([{ table: "trips", id: trip.id, action: "update", fields }]);
   await saveRegions(trip.id, regions);
+}
+
+export async function setBudgetPlan(tripId: string, plan: BudgetPlan | null) {
+  await save([
+    {
+      table: "trips",
+      id: tripId,
+      action: "update",
+      fields: { budget_plan: plan },
+    },
+  ]);
 }
 
 /** Löschmarkierung. Die Daten bleiben in der Datenbank erhalten. */
