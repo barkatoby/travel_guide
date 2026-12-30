@@ -9,18 +9,15 @@ import { ErrorState, Loading, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { profileSchema } from "@/domain/forms";
+import { clearDeviceData } from "@/features/auth/device-data";
 import { useUser } from "@/features/auth/session";
 import { useSyncStatus } from "@/features/offline/use-sync-status";
-import { cancelDownload } from "@/features/offline-maps/manager";
-import { clearDismissals } from "@/features/offline-maps/prompt";
 import { ErrorLogSection } from "./error-log-section";
 import { OfflineMapsSection } from "@/features/offline-maps/settings-section";
 import { useQuery } from "@/lib/use-query";
 import { VehiclesSection } from "./vehicles-section";
 import { signOut, updatePassword } from "@/services/data/auth";
 import { getProfile, updateProfile } from "@/services/data/profile";
-import { offlineStore } from "@/services/maps/offline/store";
-import { deleteLocalData } from "@/services/sync/session";
 
 export function Settings() {
   const user = useUser();
@@ -65,6 +62,10 @@ export function Settings() {
       </section>
       <section className="flex max-w-sm flex-col gap-3">
         <h2>Passwort</h2>
+        <p className="text-sm text-muted-foreground">
+          Beim Ändern werden andere Geräte abgemeldet und löschen ihre
+          Reisedaten.
+        </p>
         <NewPasswordForm
           email={user.email}
           onDone={() => setSaved("Passwort geändert.")}
@@ -85,10 +86,10 @@ export function Settings() {
             title="Trotz offener Änderungen abmelden?"
             description={`${open} Änderungen oder Fotos sind noch nicht übertragen. Beim Abmelden werden die Daten auf diesem Gerät gelöscht, diese Änderungen gehen verloren.`}
             confirmLabel="Abmelden und verwerfen"
-            onConfirm={() => leave()}
+            onConfirm={() => leave(user.id)}
           />
         ) : (
-          <Button variant="outline" onClick={() => leave()}>
+          <Button variant="outline" onClick={() => leave(user.id)}>
             Abmelden
           </Button>
         )}
@@ -96,13 +97,13 @@ export function Settings() {
           trigger="Auf allen Geräten abmelden"
           triggerProps={{ variant: "ghost" }}
           title="Alle Sitzungen beenden?"
-          description={`Andere Geräte werden spätestens nach einer Stunde abgemeldet.${
+          description={`Andere Geräte werden spätestens nach einer Stunde abgemeldet, sobald sie online sind, und löschen dann ihre Reisedaten. Dort noch nicht übertragene Änderungen gehen verloren.${
             open > 0
               ? ` ${open} noch nicht übertragene Änderungen auf diesem Gerät gehen verloren.`
               : ""
           }`}
           confirmLabel="Überall abmelden"
-          onConfirm={() => leave("global")}
+          onConfirm={() => leave(user.id, "global")}
         />
         <p className="text-sm text-muted-foreground">
           Beim Abmelden werden die Reisedaten von diesem Gerät gelöscht.
@@ -112,16 +113,12 @@ export function Settings() {
   );
 }
 
-async function leave(scope: "local" | "global" = "local") {
+async function leave(userId: string, scope: "local" | "global" = "local") {
   // Vor dem Löschen prüfen: Ohne Netz lässt sich nichts anderes abmelden.
   if (scope === "global" && !navigator.onLine) {
     throw new Error("Dafür brauchst du eine Verbindung.");
   }
-  await cancelDownload();
-  clearDismissals();
-  // Die Karten bleiben auf dem Gerät, ihre Namen nicht.
-  await offlineStore().clearNames();
-  await deleteLocalData();
+  await clearDeviceData(userId);
   await signOut(scope);
 }
 

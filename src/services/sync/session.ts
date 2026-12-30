@@ -127,10 +127,10 @@ export function stopSession() {
 }
 
 /** Beim Abmelden werden die Daten auf dem Gerät gelöscht. */
-export async function deleteLocalData() {
-  const db = engine?.db;
-  stopSession();
-  await db?.delete();
+export async function deleteLocalData(userId: string) {
+  const db = new LocalDb(userId);
+  if (engine?.db.name === db.name) stopSession();
+  await db.delete();
 }
 
 function current(): SyncEngine {

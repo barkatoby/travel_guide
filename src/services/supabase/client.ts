@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import { watchRevocation } from "./revocation";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -14,6 +15,8 @@ let client: SupabaseClient<Database> | null = null;
  */
 export function supabase(): SupabaseClient<Database> {
   if (!url || !key) throw new Error("Supabase ist nicht eingerichtet.");
-  client ??= createClient<Database>(url, key);
+  client ??= createClient<Database>(url, key, {
+    global: { fetch: watchRevocation((input, init) => fetch(input, init)) },
+  });
   return client;
 }

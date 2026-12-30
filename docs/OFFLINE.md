@@ -29,7 +29,7 @@ Fotos anderer sind offline nur sichtbar, wenn sie vorher einmal angezeigt wurden
 
 Der Service Worker speichert nur Programmdateien. Schlägt der Aufruf einer Seite fehl, liefert er `/offline`; diese zeigt anhand der Adresse die passende Ansicht aus den lokalen Daten. Eine neue Route muss deshalb auch in `offline-router.tsx` stehen.
 
-Beim Abmelden werden die lokalen Daten gelöscht. Offline-Karten bleiben, ihre Namen werden entfernt. Stehen noch Änderungen an, fragt die App vorher.
+Beim Abmelden werden die lokalen Daten gelöscht. Offline-Karten bleiben, ihre Namen werden entfernt. Stehen noch Änderungen an, fragt die App vorher. Beendet der Server die Sitzung, löscht das Gerät die Daten ohne Rückfrage (ADR 0019).
 
 ## Grenzen des Browsers
 

@@ -54,7 +54,7 @@ Next.js speichert mit `cacheComponents` nur, was ausdrücklich mit `use cache` m
 - Route Handler arbeiten mit der Sitzung des Benutzers, nicht mit dem Secret Key. Ausnahmen, etwa der Versand von Einladungen, werden einzeln begründet.
 - Die Identität auf dem Server kommt aus `supabase.auth.getClaims()`, das die Signatur prüft. `getSession()` ist dafür nicht geeignet.
 - Jede Eingabe an einem Route Handler wird gegen ein Schema geprüft.
-- Beim Abmelden werden lokale Reisedaten gelöscht. Vorher warnt die App, falls noch Änderungen auf die Übertragung warten.
+- Beim Abmelden werden lokale Reisedaten gelöscht. Vorher warnt die App, falls noch Änderungen auf die Übertragung warten. Dasselbe gilt, wenn der Server die Sitzung beendet, dann ohne Rückfrage (ADR 0019).
 - Alle Antworten tragen Schutz-Header, darunter eine Content-Security-Policy (`src/lib/security-headers.ts`). Ein neuer externer Dienst muss dort eingetragen werden, sonst blockiert ihn der Browser.
 - Lokale Daten sind nur durch die Gerätesperre geschützt. Das gehört in die Hinweise für Benutzer.
 

@@ -111,3 +111,96 @@ test("Das Fehlerprotokoll bleibt auf dem Gerät", async ({ page }) => {
   await page.getByRole("button", { name: "Protokoll leeren" }).click();
   await expect(page.getByText("Keine Fehler festgehalten.")).toBeVisible();
 });
+
+const travelDatabases = (page: Page) =>
+  page.evaluate(async () =>
+    (await indexedDB.databases())
+      .map((db) => db.name)
+      .filter((name) => name?.startsWith("travel-")),
+  );
+
+/** Meldet ein zweites Gerät an und lässt dort einen Fehler protokollieren. */
+async function signedInDevice(page: Page, name: string) {
+  await page.goto("/");
+  const email = await createAccount(name);
+  await signIn(page, email);
+  await expect.poll(() => travelDatabases(page)).toHaveLength(1);
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error("Probefehler");
+    });
+  });
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("error-log")))
+    .toContain("Probefehler");
+  return email;
+}
+
+/** Als wäre eine Stunde vergangen: Die App muss die Sitzung erneuern. */
+const expireToken = (page: Page) =>
+  page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      /^sb-.+-auth-token$/.test(k),
+    )!;
+    const session = JSON.parse(localStorage.getItem(key)!);
+    session.expires_at = Math.floor(Date.now() / 1000) - 60;
+    localStorage.setItem(key, JSON.stringify(session));
+  });
+
+test("Überall abgemeldet: Das andere Gerät löscht seine Daten", async ({
+  page,
+}) => {
+  const email = await signedInDevice(page, "Kim");
+  const elsewhere = await clientFor(email);
+  expect((await elsewhere.auth.signOut({ scope: "global" })).error).toBeNull();
+
+  await expireToken(page);
+  await page.reload();
+
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect.poll(() => travelDatabases(page)).toEqual([]);
+  expect(
+    await page.evaluate(() => localStorage.getItem("error-log")),
+  ).toBeNull();
+});
+
+test("Ein gestörter Anmeldedienst löscht keine Daten", async ({ page }) => {
+  await signedInDevice(page, "Noa");
+  await page.route("**/auth/v1/token**", (route) =>
+    route.fulfill({ status: 540, json: { message: "Project paused" } }),
+  );
+
+  await expireToken(page);
+  await page.reload();
+
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  expect(await travelDatabases(page)).toHaveLength(1);
+});
+
+test("Abmelden leert auch das Fehlerprotokoll", async ({ page }) => {
+  await signedInDevice(page, "Mika");
+  await page.goto("/einstellungen");
+  await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("error-log")),
+  ).toBeNull();
+});
+
+test("Passwort geändert: Das andere Gerät löscht seine Daten", async ({
+  page,
+}) => {
+  const email = await signedInDevice(page, "Ari");
+  const elsewhere = await clientFor(email);
+  const { error } = await elsewhere.auth.updateUser({
+    password: "noch-ein-passwort-9",
+    current_password: "test-passwort-123",
+  });
+  expect(error).toBeNull();
+
+  await expireToken(page);
+  await page.reload();
+
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect.poll(() => travelDatabases(page)).toEqual([]);
+});

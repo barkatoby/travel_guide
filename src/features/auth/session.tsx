@@ -2,12 +2,14 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import {
+  forgetRevokedUser,
   onSessionChange,
   rememberedUser,
   type SessionUser,
 } from "@/services/data/auth";
 import { isSupabaseConfigured } from "@/services/supabase/client";
 import { startSession } from "@/services/sync/session";
+import { clearDeviceData } from "./device-data";
 
 /** undefined: noch unbekannt, null: nicht angemeldet. */
 const SessionContext = createContext<SessionUser | null | undefined>(undefined);
@@ -25,7 +27,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     // Ohne Verbindung nicht auf den Versuch warten, das Token zu erneuern.
     const offline = navigator.onLine ? null : rememberedUser();
     if (offline) queueMicrotask(() => update(offline));
-    return onSessionChange(update);
+    return onSessionChange(update, async (userId) => {
+      await clearDeviceData(userId);
+      forgetRevokedUser();
+    });
   }, []);
 
   return <SessionContext value={user}>{children}</SessionContext>;

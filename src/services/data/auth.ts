@@ -1,4 +1,5 @@
 import { supabase } from "../supabase/client";
+import { isRevoked } from "../supabase/revocation";
 import { toDataError } from "./errors";
 
 export interface SessionUser {
@@ -8,24 +9,48 @@ export interface SessionUser {
 
 const REMEMBERED = "last-user";
 
+const hasSession = () =>
+  Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key));
+
+const remembered = (): SessionUser | null => {
+  const value = localStorage.getItem(REMEMBERED);
+  return value ? (JSON.parse(value) as SessionUser) : null;
+};
+
 /**
  * Wer zuletzt angemeldet war, solange supabase-js dessen Sitzung noch hält.
  * So öffnet die App ihre Daten auch offline mit abgelaufenem Token.
  */
 export function rememberedUser(): SessionUser | null {
-  const stored = Object.keys(localStorage).some((key) =>
-    /^sb-.+-auth-token$/.test(key),
-  );
-  const value = stored ? localStorage.getItem(REMEMBERED) : null;
-  return value ? (JSON.parse(value) as SessionUser) : null;
+  return hasSession() ? remembered() : null;
 }
 
-export function onSessionChange(listener: (user: SessionUser | null) => void) {
+/** Konto, dessen Sitzung der Server beendet hat und dessen Daten noch da sind. */
+export function revokedUser(): string | null {
+  return !hasSession() && isRevoked() ? (remembered()?.id ?? null) : null;
+}
+
+/** Nach dem Löschen der Daten; eine neue Anmeldung bleibt gemerkt. */
+export function forgetRevokedUser() {
+  if (!hasSession()) localStorage.removeItem(REMEMBERED);
+}
+
+export function onSessionChange(
+  listener: (user: SessionUser | null) => void,
+  onRevoked: (userId: string) => void,
+) {
   const { data } = supabase().auth.onAuthStateChange((event, session) => {
     if (session) {
       const user = { id: session.user.id, email: session.user.email ?? "" };
       localStorage.setItem(REMEMBERED, JSON.stringify(user));
       listener(user);
+      return;
+    }
+    // Auch beim Start: Die Sitzung kann schon davor verworfen worden sein.
+    const revoked = revokedUser();
+    if (revoked) {
+      onRevoked(revoked);
+      listener(null);
     } else if (event === "SIGNED_OUT") {
       localStorage.removeItem(REMEMBERED);
       listener(null);
