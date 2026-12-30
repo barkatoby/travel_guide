@@ -21,6 +21,7 @@
 - Offline-Prüfung in den Einstellungen und Fotos gezielt offline speichern.
 - Passwortänderung mit altem Passwort, Abmelden auf allen Geräten, Fehlerseite.
 - Offline-Daten, Abgleich mit Konfliktlösung, installierbare App und Offline-Karten ([Offline-Betrieb](OFFLINE.md), [ADR 0010](adr/0010-offline-kacheln.md)).
+- Import ganzer Reisen und Routen aus Claude als Datei, mit Vorschau und Zustimmung ([Importformat](IMPORTFORMAT.md), [ADR 0017](adr/0017-reiseplan-import.md)).
 - Fehlerprotokoll auf dem Gerät und ein Aufräumskript für verwaiste Fotodateien.
 - Wanderungen mit Start, Ziel, Saison, Sicherheitshinweisen, Höhenprofil und GPX-Export (die Originaldatei wird nicht aufbewahrt).
 - Budget, Journal mit Fotos, Aktivitäten mit GPX-Import, Buchungen, Packliste, offene Punkte, Wetter und Regenradar ([ADR 0008](adr/0008-wetter-und-regenradar.md)).
