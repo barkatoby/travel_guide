@@ -322,4 +322,52 @@ describe("Bestehende Reise", () => {
       into(changed, { approved: { [stale.key]: stale.stamp } }),
     ).toThrow(StaleError);
   });
+
+  it("überschreibt eine gewählte Routenart nicht von selbst", () => {
+    const snapshot = existing();
+    Object.assign(snapshot.trip_days[0], {
+      title: null,
+      route_profile: "scenic",
+    });
+    snapshot.trip_places[0].trip_day_id = null;
+    const item = byKey(into(snapshot), "day:2031-05-01:route");
+    expect(item.kind).toBe("change");
+  });
+
+  const fall = (status: string) => {
+    const snapshot = existing();
+    snapshot.places.push(row("fall", { name: "Beispielwasserfall" }));
+    snapshot.trip_places.push(
+      row("l-fall", {
+        trip_id: "t1",
+        place_id: "fall",
+        trip_day_id: null,
+        planning_status: status,
+      }),
+    );
+    return snapshot;
+  };
+
+  it("fragt vor dem Einplanen eines besuchten Ortes ohne Tag", () => {
+    const result = into(fall("visited"));
+    expect(byKey(result, "move:fall").completed).toBe(true);
+    expect(byKey(result, "day:2031-05-01:stops").completed).toBe(true);
+    expect(result.ops.find((o) => o.record_id === "l-fall")).toBeUndefined();
+  });
+
+  it("plant einen verworfenen Ort nur auf Wunsch wieder ein", () => {
+    const preview = into(fall("discarded"));
+    expect(preselected(byKey(preview, "revive:fall"))).toBe(false);
+    expect(preview.problems.join()).toContain("nicht mehr relevant");
+    expect(
+      all(fall("discarded")).ops.find((o) => o.record_id === "l-fall")!.fields,
+    ).toMatchObject({ planning_status: "planned", trip_day_id: "d1" });
+  });
+
+  it("legt gleichnamige Orte ohne Lage nicht zusammen", () => {
+    const file = structuredClone(example);
+    file.places.push({ ...file.places[2], ref: "fall2" });
+    const result = run(nothing, {}, file);
+    expect(of(result.ops, "places")).toHaveLength(4);
+  });
 });

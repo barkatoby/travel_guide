@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { PLAN_MAX_BYTES } from "@/domain/plan-file";
 import { preselected, type PlanItem } from "@/domain/plan-import";
 import { requestImport } from "@/services/import/client";
+import { RequestError } from "@/services/routing/client";
 
 interface Preview {
   startDate: string | null;
@@ -52,6 +53,8 @@ export function PlanImport({ tripId }: { tripId?: string }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [newTripId, setNewTripId] = useState("");
+  const [date, setDate] = useState("");
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -68,6 +71,7 @@ export function PlanImport({ tripId }: { tripId?: string }) {
     const answer = await requestImport({ file: content, tripId, startDate });
     if (answer.kind !== "preview") return;
     setPreview(answer);
+    setDate(answer.startDate ?? "");
     setChosen(answer.items.filter(preselected).map((i) => i.key));
   }
 
@@ -85,6 +89,7 @@ export function PlanImport({ tripId }: { tripId?: string }) {
       }
       const content = await selected.text();
       setFile(content);
+      setNewTripId(crypto.randomUUID());
       await load(content);
     });
   }
@@ -101,6 +106,7 @@ export function PlanImport({ tripId }: { tripId?: string }) {
           file: file!,
           tripId,
           startDate: preview!.startDate!,
+          newTripId,
           approved,
         });
         if (answer.kind !== "saved") return;
@@ -108,7 +114,10 @@ export function PlanImport({ tripId }: { tripId?: string }) {
         router.push(`/reisen/${answer.tripId}/planung`);
       } catch (e) {
         // Bei geändertem Stand zeigt eine neue Vorschau, was jetzt gilt.
-        await load(file!, preview!.startDate!);
+        // Sonst bleibt die Auswahl stehen.
+        if (e instanceof RequestError && e.status === 409) {
+          await load(file!, preview!.startDate!);
+        }
         throw e;
       }
     });
@@ -161,17 +170,25 @@ export function PlanImport({ tripId }: { tripId?: string }) {
       )}
       {preview && (
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-3">
-          <Field label="Erster Tag der Datei" className="max-w-52">
-            <Input
-              type="date"
-              value={preview.startDate ?? ""}
-              disabled={busy}
-              onChange={(event) => {
-                const date = event.target.value;
-                if (date) run(() => load(file!, date));
-              }}
-            />
-          </Field>
+          {/* Erst auf Knopfdruck: Beim Tippen ist das Jahr halb fertig. */}
+          <div className="flex flex-wrap items-end gap-2">
+            <Field label="Erster Tag der Datei" className="max-w-52">
+              <Input
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+              />
+            </Field>
+            {date !== (preview.startDate ?? "") && (
+              <Button
+                variant="outline"
+                disabled={busy || !(date >= "1900" && date < "2200")}
+                onClick={() => run(() => load(file!, date))}
+              >
+                Vorschau zeigen
+              </Button>
+            )}
+          </div>
           {preview.startDate === null && (
             <p>Wähle das Datum, dann erscheint die Vorschau.</p>
           )}
@@ -201,7 +218,14 @@ export function PlanImport({ tripId }: { tripId?: string }) {
             </ul>
           )}
           <div className="flex gap-2">
-            <Button disabled={busy || chosen.length === 0} onClick={confirm}>
+            <Button
+              disabled={
+                busy ||
+                chosen.length === 0 ||
+                date !== (preview.startDate ?? "")
+              }
+              onClick={confirm}
+            >
               Übernehmen
             </Button>
             <Button variant="ghost" onClick={close}>

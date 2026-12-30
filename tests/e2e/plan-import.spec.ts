@@ -28,6 +28,7 @@ test("Reise importieren und später nur mit Zustimmung ändern", async ({
 
   await choose(page, "Reise importieren", example);
   await page.getByLabel("Erster Tag der Datei").fill("2031-05-01");
+  await page.getByRole("button", { name: "Vorschau zeigen" }).click();
   await expect(
     page.getByLabel("Ort: Beispielplatz am See", { exact: true }),
   ).toBeChecked();

@@ -17,6 +17,7 @@ export async function requestImport(input: {
   file: string;
   tripId?: string;
   startDate?: string;
+  newTripId?: string;
   approved?: Record<string, string>;
 }): Promise<ImportAnswer> {
   // Der Server vergleicht mit seinem Stand: erst Offenes übertragen.
@@ -32,6 +33,7 @@ export async function requestImport(input: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...input, today: localToday() }),
   });
-  if (answer.kind === "saved") await syncNow({ full: true });
+  // Gespeichert ist gespeichert: Ein Fehler beim Abholen zählt hier nicht.
+  if (answer.kind === "saved") await syncNow({ full: true }).catch(() => {});
   return answer;
 }

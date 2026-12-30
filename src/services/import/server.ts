@@ -17,6 +17,8 @@ export const importRequestSchema = z.object({
   file: z.string(),
   tripId: z.uuid().optional(),
   startDate: day.optional(),
+  /** Kennung einer neuen Reise, je geladener Datei gleich. */
+  newTripId: z.uuid().optional(),
   /** Heute beim Benutzer; entscheidet, was vergangen ist. */
   today: day,
   /** Ohne Angabe gibt es nur die Vorschau. */
@@ -84,6 +86,17 @@ export async function importPlan(
     }
   }
 
+  // Schon gespeichert, nur die Antwort ging verloren.
+  if (
+    !tripId &&
+    input.approved &&
+    snapshot.trips.some((t) => t.id === input.newTripId)
+  ) {
+    return Response.json({
+      data: { kind: "saved", tripId: input.newTripId },
+    });
+  }
+
   const startDate =
     input.startDate ??
     file.trip.start_date ??
@@ -107,6 +120,7 @@ export async function importPlan(
       categories: categories.data,
       approved: input.approved ?? null,
       newId: () => crypto.randomUUID(),
+      newTripId: input.newTripId,
     });
   } catch (error) {
     if (error instanceof StaleError) return stale();

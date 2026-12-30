@@ -61,6 +61,7 @@ export interface ImportOptions {
   /** Schlüssel und Stempel; null ist die Vorauswahl. */
   approved: Record<string, string> | null;
   newId: () => string;
+  newTripId?: string;
 }
 
 /** Die Vorschau, der zugestimmt wurde, gilt nicht mehr. */
@@ -186,7 +187,7 @@ export function buildImport(
   const trip = tripId
     ? live(snapshot.trips).find((t) => t.id === tripId)!
     : null;
-  const id = trip?.id ?? newId();
+  const id = trip?.id ?? options.newTripId ?? newId();
   const tripDone = ["completed", "archived"].includes(trip?.status as string);
   const dates = file.days.map((_, i) => addDays(startDate, i));
   const lastDate = dates.at(-1)!;
@@ -337,6 +338,7 @@ export function buildImport(
       "location",
     );
 
+  const matched = new Set<string>();
   for (const place of file.places) {
     const candidate = { name: place.name, coordinates: coordinates(place) };
     const match = place.id
@@ -347,7 +349,13 @@ export function buildImport(
       resolved.set(place.ref, null);
       continue;
     }
+    if (match && matched.has(match.id)) {
+      resolved.set(place.ref, match.id);
+      problems.push(`${place.name}: doppelt in der Datei, der erste gilt.`);
+      continue;
+    }
     if (match) {
+      matched.add(match.id);
       resolved.set(place.ref, match.id);
       const current = places.get(match.id)!;
       const completed =
@@ -416,9 +424,15 @@ export function buildImport(
       }
       continue;
     }
-    const twin = findSame(candidate, added);
+    const twin = candidate.coordinates
+      ? findSame(
+          candidate,
+          added.filter((a) => a.coordinates),
+        )
+      : null;
     if (twin) {
       resolved.set(place.ref, twin.id);
+      problems.push(`${place.name}: doppelt in der Datei, der erste gilt.`);
       continue;
     }
     const wanted = offer({
@@ -492,6 +506,10 @@ export function buildImport(
       });
     }
   };
+  const skipped = (ref: string, date: string) =>
+    problems.push(
+      `${refNames.get(ref)}: schon an einem anderen Tag, fehlt am ${date}.`,
+    );
   /** Orte, die durch die neue Liste ihren Tag verlieren könnten. */
   const released = new Set<string>();
   const placed = new Set<string>();
@@ -570,7 +588,8 @@ export function buildImport(
       insert("days", "trip_days", dayId, fields);
       entry.stops.forEach((ref) => {
         const placeId = resolved.get(ref);
-        if (!placeId || placed.has(placeId)) return;
+        if (!placeId) return;
+        if (placed.has(placeId)) return void skipped(ref, date);
         if (refused.has(ref)) return;
         placed.add(placeId);
         assign(placeId, dayId, placed.size);
@@ -583,12 +602,14 @@ export function buildImport(
       DAY_FIELDS.some(([, column]) => !empty(day[column])) ||
       current.length > 0;
     const usable = inRange(date);
+    if (!usable) problems.push(`${date}: außerhalb des Zeitraums der Reise.`);
     const offerDay = (
       field: string,
       label: string,
       before: string | null,
       after: string,
       isFilled: boolean,
+      done = completed,
     ) =>
       offer(
         {
@@ -597,7 +618,7 @@ export function buildImport(
           label: `${date}: ${label}`,
           before,
           after,
-          completed,
+          completed: done,
         },
         day.version,
       ) && usable;
@@ -620,7 +641,18 @@ export function buildImport(
     const route = routeFields(entry);
     const next = { ...day, ...route };
     if (routeText(next) !== routeText(day)) {
-      if (offerDay("route", "Route", routeText(day), routeText(next), filled)) {
+      if (
+        offerDay(
+          "route",
+          "Route",
+          routeText(day),
+          routeText(next),
+          filled ||
+            !!day.route_profile ||
+            !!day.avoid_ferries ||
+            !!day.use_unpaved,
+        )
+      ) {
         update("days", "trip_days", day.id, day.version, route);
       }
     }
@@ -640,13 +672,21 @@ export function buildImport(
       before.length ? before.map((p) => names.get(p)).join(", ") : null,
       nameList(entry.stops),
       before.length > 0,
+      completed ||
+        [...before, ...target].some(
+          (p) => linkOf.get(p)?.planning_status === "visited",
+        ),
     );
     const refused = refusedMoves(entry, day.id, date, completed);
     if (!wanted) return;
     let position = 0;
     for (const ref of entry.stops) {
       const placeId = resolved.get(ref);
-      if (!placeId || placed.has(placeId)) continue;
+      if (!placeId) continue;
+      if (placed.has(placeId)) {
+        skipped(ref, date);
+        continue;
+      }
       if (refused.has(ref)) continue;
       placed.add(placeId);
       assign(placeId, day.id, ++position);
@@ -664,12 +704,41 @@ export function buildImport(
     return new Set(
       entry.stops.filter((ref) => {
         const placeId = resolved.get(ref);
-        const from = placeId && linkOf.get(placeId)?.trip_day_id;
-        return (
-          !!from && from !== dayId && !move(ref, placeId, date, targetDone)
-        );
+        const link = placeId ? linkOf.get(placeId) : undefined;
+        if (!placeId || !link) return false;
+        if (link.planning_status === "discarded") {
+          return !revive(ref, link, date);
+        }
+        if (dayId && link.trip_day_id === dayId) return false;
+        const asks = link.trip_day_id || link.planning_status === "visited";
+        return !!asks && !move(ref, placeId, date, targetDone);
       }),
     );
+  }
+
+  /** „Nicht mehr relevant“ wird nur auf Wunsch wieder eingeplant. */
+  function revive(ref: string, link: Row, date: string): boolean {
+    const wanted = offer(
+      {
+        key: `revive:${ref}`,
+        kind: "change",
+        label: `${refNames.get(ref)}: wieder einplanen`,
+        before: "Nicht mehr relevant",
+        after: `Geplant am ${date}`,
+        completed: tripDone,
+      },
+      link.version,
+    );
+    if (wanted) {
+      update("assign", "trip_places", link.id, link.version, {
+        planning_status: "planned",
+      });
+    } else {
+      problems.push(
+        `${refNames.get(ref)}: nicht mehr relevant, fehlt am ${date}.`,
+      );
+    }
+    return wanted;
   }
 
   function move(
@@ -685,7 +754,7 @@ export function buildImport(
         key: `move:${ref}`,
         kind: "change",
         label: `${refNames.get(ref)}: auf anderen Tag`,
-        before: (source?.date as string) ?? null,
+        before: (source?.date as string) ?? "ohne Tag",
         after: date,
         completed:
           targetDone ||
