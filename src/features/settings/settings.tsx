@@ -13,6 +13,7 @@ import { useUser } from "@/features/auth/session";
 import { useSyncStatus } from "@/features/offline/use-sync-status";
 import { cancelDownload } from "@/features/offline-maps/manager";
 import { clearDismissals } from "@/features/offline-maps/prompt";
+import { ErrorLogSection } from "./error-log-section";
 import { OfflineMapsSection } from "@/features/offline-maps/settings-section";
 import { useQuery } from "@/lib/use-query";
 import { VehiclesSection } from "./vehicles-section";
@@ -71,6 +72,7 @@ export function Settings() {
       </section>
       <VehiclesSection />
       <OfflineMapsSection />
+      <ErrorLogSection />
       <section className="flex flex-col items-start gap-2">
         <h2>Gerät</h2>
         <Link href="/abgleich" className="py-2 underline">

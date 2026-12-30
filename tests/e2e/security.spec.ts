@@ -94,3 +94,20 @@ test("Passwort ändern verlangt das alte; überall abmelden", async ({
     .poll(async () => !!(await other.auth.refreshSession()).error)
     .toBe(true);
 });
+
+test("Das Fehlerprotokoll bleibt auf dem Gerät", async ({ page }) => {
+  await page.goto("/");
+  await signIn(page, await createAccount("Lou"));
+  await page.goto("/einstellungen");
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error("Probefehler");
+    });
+  });
+  await page.getByRole("button", { name: "Protokoll anzeigen" }).click();
+  await expect(page.getByLabel("Protokoll", { exact: true })).toHaveValue(
+    /Probefehler/,
+  );
+  await page.getByRole("button", { name: "Protokoll leeren" }).click();
+  await expect(page.getByText("Keine Fehler festgehalten.")).toBeVisible();
+});
