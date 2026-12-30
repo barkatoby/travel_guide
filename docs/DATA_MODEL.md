@@ -85,6 +85,8 @@ erDiagram
 | `sync_operations`  | Vom Client vergebene Vorgangs-ID, Benutzer, Tabelle, Datensatz, Basisversion, Ergebnis                                                                                                                                          |
 | `ai_research_jobs` | `trip_id`, Benutzer, Auftrag, Status, Ergebnis, Tokenverbrauch. Nur für den Auftraggeber sichtbar                                                                                                                               |
 
+Gefahrene Etappen liegen als `routes` mit Art „tatsächlich“ und den besuchten Orten in `route_stops` vor, höchstens eine je Reisetag (ADR 0014).
+
 ## Ergänzte Tabellen
 
 | Tabelle               | Warum sie nötig ist                                                                |

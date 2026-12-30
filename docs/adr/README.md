@@ -14,5 +14,6 @@
 | [0010](0010-offline-kacheln.md)                 | Offline-Karten als einzelne Kacheln         | vorgeschlagen |
 | [0011](0011-routing-und-adresssuche.md)         | Straßenrouten und Adresssuche               | angenommen    |
 | [0013](0013-recherche-im-projekt.md)            | Orte aus OpenStreetMap, Recherche außen     | angenommen    |
+| [0014](0014-gefahrene-etappen.md)               | Gefahrene Etappen aus besuchten Orten       | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.

@@ -126,6 +126,7 @@ export function visibleLines(
   routes: StoredRoute[],
   tripId: string,
   layers: LineLayer[],
+  driven: { tripId: string; path: Coordinates[]; meters: number }[] = [],
 ): Line[] {
   const lines: (Line & { tripId: string })[] = [
     ...days.map((d) => ({
@@ -147,6 +148,7 @@ export function visibleLines(
           ]
         : [],
     ),
+    ...driven.map((d) => ({ ...d, layer: "actual" as const })),
     // Berechnete Routen stecken schon in den Tagen; veraltete bleiben weg.
     ...routes
       .filter((r) => r.source !== ROUTE_SOURCE)

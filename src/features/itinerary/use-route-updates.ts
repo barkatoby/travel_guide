@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import type { DrivenDay } from "@/domain/driven";
 import type { DayDistance } from "@/domain/routing";
 import { useUser } from "@/features/auth/session";
 import { updateTripRoutes } from "@/services/data/route-calculation";
@@ -13,11 +14,17 @@ export function useRouteUpdates(
   tripId: string,
   distances: DayDistance[] | undefined,
   canEdit: boolean,
+  driven: DrivenDay[] = [],
 ) {
   const user = useUser();
-  const signature = distances
-    ?.map((d) => `${d.dayId}:${d.key}:${d.road}:${d.alternativeChecked}`)
-    .join(" ");
+  const signature =
+    distances &&
+    [
+      ...distances.map(
+        (d) => `${d.dayId}:${d.key}:${d.road}:${d.alternativeChecked}`,
+      ),
+      ...driven.map((d) => `${d.dayId}:${d.key}:${d.road}`),
+    ].join(" ");
 
   useEffect(() => {
     if (!tripId || !canEdit || signature === undefined) return;

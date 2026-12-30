@@ -43,10 +43,10 @@ async function loadMapData(userId: string) {
     listRoutes(),
   ]);
   const plans = await Promise.all(
-    trips.map(async (t) => ({
-      tripId: t.id,
-      distances: (await getTripDistances(userId, t.id)).distances,
-    })),
+    trips.map(async (t) => {
+      const { distances, driven } = await getTripDistances(userId, t.id);
+      return { tripId: t.id, distances, driven };
+    }),
   );
   const keys = new Map(categories.map((c) => [c.id, c.key]));
   const mapped = places.map((p) => ({
@@ -60,6 +60,9 @@ async function loadMapData(userId: string) {
     routes,
     plans,
     days: plans.flatMap((p) => dayLines(p.distances, p.tripId)),
+    driven: plans.flatMap((p) =>
+      p.driven.map(({ path, meters }) => ({ tripId: p.tripId, path, meters })),
+    ),
   };
 }
 
@@ -103,7 +106,13 @@ export function MapScreen() {
   const lines = useMemo(
     () =>
       data.data
-        ? visibleLines(data.data.days, data.data.routes, tripId, layers)
+        ? visibleLines(
+            data.data.days,
+            data.data.routes,
+            tripId,
+            layers,
+            data.data.driven,
+          )
         : [],
     [data.data, tripId, layers],
   );
@@ -113,6 +122,7 @@ export function MapScreen() {
     tripId,
     data.data?.plans.find((p) => p.tripId === tripId)?.distances,
     !!selectedTrip && canOnTrip(selectedTrip.role, "trip:edit-content"),
+    data.data?.plans.find((p) => p.tripId === tripId)?.driven,
   );
 
   if (data.error && !data.data) {
@@ -122,9 +132,12 @@ export function MapScreen() {
   const { categories, trips } = data.data;
   const selected = places.find((p) => p.id === selectedId);
   const unlocated = data.data.places.filter((p) => !p.coordinates).length;
-  const total = lines
-    .filter((line) => line.layer !== "alternative")
-    .reduce((sum, line) => sum + line.meters, 0);
+  const sum = (included: typeof lines) =>
+    included.reduce((meters, line) => meters + line.meters, 0);
+  const total = sum(
+    lines.filter((l) => l.layer !== "alternative" && l.layer !== "actual"),
+  );
+  const drivenTotal = sum(lines.filter((l) => l.layer === "actual"));
 
   function locate() {
     setPositionError(null);
@@ -278,11 +291,14 @@ export function MapScreen() {
           {lines.length > 0 && (
             <p className="text-sm text-muted-foreground">
               Angezeigte Linien zusammen: {formatDistance(total)}.
+              {drivenTotal > 0 && ` Gefahren: ${formatDistance(drivenTotal)}.`}
               {lines.some((l) => l.layer === "days") &&
                 " Etappen ohne Route sind Luftlinien, die Fahrstrecke ist länger."}
             </p>
           )}
-          {lines.some((l) => l.layer === "planned") && <RouteAttribution />}
+          {lines.some((l) => l.layer === "planned" || l.layer === "actual") && (
+            <RouteAttribution />
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-3">
           {selected && (

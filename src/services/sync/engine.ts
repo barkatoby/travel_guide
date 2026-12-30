@@ -203,7 +203,9 @@ export class SyncEngine {
         if (
           result.status === "conflict" &&
           sent.table === "routes" &&
-          result.server?.calculation_source === ROUTE_SOURCE
+          result.server?.calculation_source === ROUTE_SOURCE &&
+          // Eine gelöschte Aufzeichnung ist eine eigene Entscheidung.
+          !(result.server.kind === "actual" && op.fields.deleted_at)
         ) {
           await this.db.outbox
             .where("record_id")
