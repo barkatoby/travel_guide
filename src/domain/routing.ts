@@ -3,6 +3,8 @@ import { formatDistance } from "./geo";
 import { formatDuration } from "./gpx";
 import type { Coordinates } from "./places";
 import { dayLegs, type Leg, type RouteDay } from "./overview";
+import type { Highlight, ProfileInfo, RouteProfile } from "./route-profile";
+import { alongPath } from "./scenery";
 import type { TripVehicle } from "./vehicle";
 
 export const ROUTE_SOURCE = "valhalla";
@@ -10,6 +12,9 @@ export const ROUTE_SOURCE = "valhalla";
 export const MAX_WAYPOINTS = 20;
 /** Ab diesem Mehr an Schotter lohnt sich die Alternative. */
 export const UNPAVED_GAIN_M = 2000;
+/** So nah muss ein eigener Ort an der Luftlinie liegen, um mitzuzählen. */
+const HIGHLIGHT_NEAR_M = 15_000;
+const MAX_HIGHLIGHTS = 30;
 
 /** Kennung der Schotter-Alternative, aus der des Reisetags abgeleitet. */
 export function alternativeId(dayId: string): string {
@@ -21,6 +26,9 @@ export interface RouteOptions {
   avoidFerries: boolean;
   unpaved: boolean;
   vehicle: TripVehicle | null;
+  /** Ohne Angabe die schnellste Route. */
+  profile?: RouteProfile;
+  highlights?: Highlight[];
 }
 
 export interface ComputedRoute {
@@ -32,11 +40,14 @@ export interface ComputedRoute {
   unpavedM?: number | null;
   source: string | null;
   inputKey: string | null;
+  info?: ProfileInfo | null;
 }
 
 export type PlanDay = RouteDay & {
   avoid_ferries?: boolean;
   use_unpaved?: boolean;
+  /** Null: die Wahl der Reise gilt. */
+  route_profile?: string | null;
 };
 
 export interface DayDistance extends Leg {
@@ -56,9 +67,21 @@ export interface DayDistance extends Leg {
   /** Schon berechnet, auch wenn sie sich nicht lohnt. */
   alternativeChecked: boolean;
   alternative: ComputedRoute | null;
+  profile: RouteProfile;
+  info: ProfileInfo | null;
 }
 
 const point = (p: Coordinates) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+
+/** Kurzform einer Liste, damit der Schlüssel klein bleibt. */
+function hash(text: string): string {
+  if (!text) return "";
+  let value = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    value = Math.imul(value ^ text.charCodeAt(i), 16777619) >>> 0;
+  }
+  return `:${value.toString(16)}`;
+}
 
 /** Alles, was in eine Route einfließt. Ändert es sich, ist sie veraltet. */
 export function routeKey(points: Coordinates[], o: RouteOptions): string {
@@ -68,6 +91,10 @@ export function routeKey(points: Coordinates[], o: RouteOptions): string {
     o.avoidFerries ? "f" : "",
     o.unpaved ? "u" : "",
     v ? `${v.height}x${v.width}@${v.topSpeed ?? ""}` : "",
+    // Nur angehängt, wo gewählt: Gespeicherte Routen bleiben gültig.
+    ...(o.profile && o.profile !== "fast"
+      ? [o.profile + hash(o.highlights?.map(point).sort().join(";") ?? "")]
+      : []),
   ].join("|");
 }
 
@@ -81,16 +108,31 @@ export function dayDistances(
   coordinates: Map<string, Coordinates | null>,
   routes: ComputedRoute[],
   vehicle: TripVehicle | null,
+  tripProfile: RouteProfile = "fast",
+  highlights: Highlight[] = [],
 ): DayDistance[] {
   const byId = new Map(routes.map((r) => [r.id, r]));
   return dayLegs(days, stops, coordinates).map((leg, i) => {
     const waypoints = leg.points.filter(
       (p, n) => n === 0 || point(p) !== point(leg.points[n - 1]),
     );
+    const profile =
+      (days[i].route_profile as RouteProfile | null) ?? tripProfile;
+    const taken = new Set(waypoints.map(point));
     const options = {
       avoidFerries: !!days[i].avoid_ferries,
-      unpaved: !!days[i].use_unpaved,
+      // Die Schotter-Wahl gehört zur schnellsten Route.
+      unpaved: profile === "fast" && !!days[i].use_unpaved,
       vehicle,
+      profile,
+      highlights:
+        profile === "scenic"
+          ? alongPath(
+              highlights.filter((h) => !taken.has(point(h))),
+              waypoints,
+              HIGHLIGHT_NEAR_M,
+            ).slice(0, MAX_HIGHLIGHTS)
+          : [],
     };
     const key = waypoints.length > 1 ? routeKey(waypoints, options) : null;
     const fits = (r: ComputedRoute | undefined) =>
@@ -105,7 +147,7 @@ export function dayDistances(
     ].find(fits);
     const road = !!route;
     const alternativeKey =
-      key && !options.unpaved
+      key && profile === "fast" && !options.unpaved
         ? routeKey(waypoints, { ...options, unpaved: true })
         : null;
     const other = alternativeKey
@@ -133,6 +175,8 @@ export function dayDistances(
       alternativeKey,
       alternativeChecked: checked,
       alternative: worthIt ? other! : null,
+      profile,
+      info: road ? (route!.info ?? null) : null,
     };
   });
 }

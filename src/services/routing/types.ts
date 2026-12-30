@@ -1,4 +1,9 @@
 import type { Coordinates } from "@/domain/places";
+import type {
+  Highlight,
+  ProfileInfo,
+  RouteProfile,
+} from "@/domain/route-profile";
 
 /** Austausch zwischen Browser und eigenen Route Handlern. */
 export interface RouteRequest {
@@ -9,6 +14,9 @@ export interface RouteRequest {
   height?: number;
   width?: number;
   topSpeed?: number;
+  profile?: RouteProfile;
+  /** Eigene Orte, die eine schöne Route mitnehmen darf. */
+  highlights?: Highlight[];
 }
 
 export interface RouteResult {
@@ -18,6 +26,8 @@ export interface RouteResult {
   hasFerry: boolean;
   /** Unbefestigte Meter; null, wenn der Dienst sie nicht nennt. */
   unpavedM: number | null;
+  /** Nur bei sparsamen und schönen Routen. */
+  info?: ProfileInfo;
 }
 
 export interface AddressHit {

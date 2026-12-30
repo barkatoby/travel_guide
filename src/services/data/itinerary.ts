@@ -1,5 +1,6 @@
 import type { DayContent } from "@/domain/days";
 import type { DayInput } from "@/domain/forms";
+import type { RouteProfile } from "@/domain/route-profile";
 import { addDays as addDaysToDate } from "@/domain/trips";
 import type { Row } from "../local-db/db";
 import type { Change } from "../sync/engine";
@@ -48,6 +49,7 @@ export async function addDays(tripId: string, dates: string[]) {
     position: 0,
     avoid_ferries: false,
     use_unpaved: false,
+    route_profile: null,
     start_place_id: null,
     end_place_id: null,
     overnight_place_id: null,
@@ -87,6 +89,33 @@ export async function setUseUnpaved(dayId: string, unpaved: boolean) {
       id: dayId,
       action: "update",
       fields: { use_unpaved: unpaved },
+    },
+  ]);
+}
+
+/** Wahl des Tages; null folgt wieder der Reise. */
+export async function setDayProfile(
+  dayId: string,
+  profile: RouteProfile | null,
+) {
+  await save([
+    {
+      table: "trip_days",
+      id: dayId,
+      action: "update",
+      // Ein anderes Ziel als „schnell“ ersetzt die Schotter-Wahl.
+      fields: { route_profile: profile, use_unpaved: false },
+    },
+  ]);
+}
+
+export async function setTripProfile(tripId: string, profile: RouteProfile) {
+  await save([
+    {
+      table: "trips",
+      id: tripId,
+      action: "update",
+      fields: { route_profile: profile },
     },
   ]);
 }
@@ -131,6 +160,7 @@ export async function rearrangeDays(
     overnight_place_id: day.overnight_place_id,
     avoid_ferries: day.avoid_ferries,
     use_unpaved: day.use_unpaved,
+    route_profile: day.route_profile,
     stops: places.filter((p) => p.dayId === day.id).map((p) => p.linkId),
     activities: activities
       .filter((a) => a.trip_day_id === day.id)

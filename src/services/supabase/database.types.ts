@@ -1277,6 +1277,7 @@ export type Database = {
           input_key: string | null;
           kind: Database["public"]["Enums"]["route_kind"];
           path: unknown;
+          profile_info: Json | null;
           trip_day_id: string | null;
           trip_id: string;
           unpaved_m: number | null;
@@ -1298,6 +1299,7 @@ export type Database = {
           input_key?: string | null;
           kind?: Database["public"]["Enums"]["route_kind"];
           path?: unknown;
+          profile_info?: Json | null;
           trip_day_id?: string | null;
           trip_id: string;
           unpaved_m?: number | null;
@@ -1318,6 +1320,7 @@ export type Database = {
           input_key?: string | null;
           kind?: Database["public"]["Enums"]["route_kind"];
           path?: unknown;
+          profile_info?: Json | null;
           trip_day_id?: string | null;
           trip_id?: string;
           unpaved_m?: number | null;
@@ -1457,6 +1460,7 @@ export type Database = {
           notes: string | null;
           overnight_place_id: string | null;
           position: number;
+          route_profile: string | null;
           start_place_id: string | null;
           title: string | null;
           trip_id: string;
@@ -1477,6 +1481,7 @@ export type Database = {
           notes?: string | null;
           overnight_place_id?: string | null;
           position?: number;
+          route_profile?: string | null;
           start_place_id?: string | null;
           title?: string | null;
           trip_id: string;
@@ -1496,6 +1501,7 @@ export type Database = {
           notes?: string | null;
           overnight_place_id?: string | null;
           position?: number;
+          route_profile?: string | null;
           start_place_id?: string | null;
           title?: string | null;
           trip_id?: string;
@@ -1792,6 +1798,7 @@ export type Database = {
           end_date: string | null;
           id: string;
           name: string;
+          route_profile: string;
           start_date: string | null;
           status: Database["public"]["Enums"]["trip_status"];
           travel_type: string | null;
@@ -1814,6 +1821,7 @@ export type Database = {
           end_date?: string | null;
           id?: string;
           name: string;
+          route_profile?: string;
           start_date?: string | null;
           status?: Database["public"]["Enums"]["trip_status"];
           travel_type?: string | null;
@@ -1835,6 +1843,7 @@ export type Database = {
           end_date?: string | null;
           id?: string;
           name?: string;
+          route_profile?: string;
           start_date?: string | null;
           status?: Database["public"]["Enums"]["trip_status"];
           travel_type?: string | null;
@@ -1967,6 +1976,7 @@ export type Database = {
           end_date: string | null;
           id: string;
           name: string;
+          route_profile: string;
           start_date: string | null;
           status: Database["public"]["Enums"]["trip_status"];
           travel_type: string | null;

@@ -10,6 +10,7 @@ export interface DayContent {
   overnight_place_id: string | null;
   avoid_ferries: boolean;
   use_unpaved: boolean;
+  route_profile: string | null;
   /** Zwischenstopps in ihrer Reihenfolge. */
   stops: string[];
   activities: string[];
@@ -23,6 +24,7 @@ export const emptyDay = (): DayContent => ({
   overnight_place_id: null,
   avoid_ferries: false,
   use_unpaved: false,
+  route_profile: null,
   stops: [],
   activities: [],
 });
@@ -54,6 +56,7 @@ export function splitDay(days: DayContent[], index: number, stop: number) {
     ...emptyDay(),
     avoid_ferries: day.avoid_ferries,
     use_unpaved: day.use_unpaved,
+    route_profile: day.route_profile,
     end_place_id: day.end_place_id,
     overnight_place_id: day.overnight_place_id,
     stops: day.stops.slice(stop),
@@ -77,6 +80,7 @@ export function mergeWithNext(days: DayContent[], index: number) {
     overnight_place_id: after.overnight_place_id ?? day.overnight_place_id,
     avoid_ferries: day.avoid_ferries || after.avoid_ferries,
     use_unpaved: day.use_unpaved || after.use_unpaved,
+    route_profile: day.route_profile ?? after.route_profile,
     stops: [...day.stops, ...after.stops],
     activities: [...day.activities, ...after.activities],
   };

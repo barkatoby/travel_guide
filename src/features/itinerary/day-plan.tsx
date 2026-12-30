@@ -18,6 +18,7 @@ import {
   localToday,
   moveItem,
 } from "@/domain/trips";
+import type { RouteProfile } from "@/domain/route-profile";
 import { daySummary, type DayDistance } from "@/domain/routing";
 import { dropStop } from "@/domain/stop-order";
 import { useUser } from "@/features/auth/session";
@@ -31,6 +32,7 @@ import {
   getItinerary,
   rearrangeDays,
   setAvoidFerries,
+  setDayProfile,
   setDayStops,
   setUseUnpaved,
   updateDay,
@@ -39,6 +41,7 @@ import {
 import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
 import { DrivenSummary } from "./driven";
+import { ProfilePicker, profileSummary } from "./profile-picker";
 import { RouteAttribution } from "./route-attribution";
 import { useRouteUpdates } from "./use-route-updates";
 import { useStopDrag } from "./use-stop-drag";
@@ -169,6 +172,7 @@ export function DayPlan({
           <DayCard
             key={day.id}
             number={index + 1}
+            tripProfile={routing.data?.profile ?? "fast"}
             last={index === days.length - 1}
             tripId={tripId}
             day={day}
@@ -210,13 +214,18 @@ export function DayPlan({
           />
         ))}
       </ol>
-      {routing.data?.distances.some((d) => d.road) && <RouteAttribution />}
+      {routing.data?.distances.some((d) => d.road) && (
+        <RouteAttribution
+          scenic={routing.data.distances.some((d) => d.profile === "scenic")}
+        />
+      )}
     </div>
   );
 }
 
 function DayCard({
   number,
+  tripProfile,
   last,
   tripId,
   day,
@@ -236,6 +245,7 @@ function DayCard({
   past,
 }: {
   number: number;
+  tripProfile: RouteProfile;
   last: boolean;
   tripId: string;
   day: TripDay;
@@ -339,6 +349,7 @@ function DayCard({
       </div>
 
       <DayRoute
+        tripProfile={tripProfile}
         day={day}
         label={label}
         distance={distance}
@@ -529,6 +540,7 @@ function DayCard({
 
 /** Kilometer, Fahrzeit und Schalter der Route eines Tages. */
 function DayRoute({
+  tripProfile,
   day,
   label,
   distance,
@@ -537,6 +549,7 @@ function DayRoute({
   busy,
   run,
 }: {
+  tripProfile: RouteProfile;
   day: TripDay;
   label: string;
   distance: DayDistance | undefined;
@@ -550,8 +563,23 @@ function DayRoute({
   const problem = distance.road ? null : routeProblem(distance.key);
   return (
     <div className="mt-2 flex flex-col gap-1 text-sm">
+      {distance.key && (
+        <ProfilePicker
+          label={`Route ${label}`}
+          value={distance.profile}
+          disabled={busy || !canEdit}
+          onChange={(profile) =>
+            run(() =>
+              setDayProfile(day.id, profile === tripProfile ? null : profile),
+            )
+          }
+        />
+      )}
       {distance.meters > 0 && (
         <p className="font-medium">{daySummary(distance)}</p>
+      )}
+      {distance.road && distance.profile !== "fast" && distance.info && (
+        <p>{profileSummary(distance.profile, distance.info)}</p>
       )}
       {distance.road && (
         <p className="text-muted-foreground">

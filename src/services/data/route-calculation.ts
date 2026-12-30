@@ -101,6 +101,7 @@ function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
 async function store(tripId: string, job: Job, result: RouteResult) {
   const line = result.path.map((p) => [p.lng, p.lat]);
   const fields = {
+    profile_info: result.info ? { ...result.info } : null,
     trip_day_id: job.day.dayId,
     kind: job.kind,
     distance_m: result.distanceM,
@@ -165,12 +166,14 @@ async function calculate(tripId: string, job: Job) {
     emitDataChanged();
     return;
   }
-  const { avoidFerries, vehicle } = day.options;
+  const { avoidFerries, vehicle, profile, highlights } = day.options;
   try {
     const result = await requestRoute({
       points: day.waypoints,
       avoidFerries,
       ...(job.unpaved && { unpaved: true }),
+      ...(profile && profile !== "fast" && { profile }),
+      ...(highlights?.length && { highlights }),
       ...(vehicle && {
         height: vehicle.height,
         width: vehicle.width,
