@@ -5,10 +5,18 @@ import { DayPlaceFields, TimeFields } from "@/components/trip-fields";
 import { Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { activitySchema, type FieldErrors } from "@/domain/forms";
 import { formatDistance } from "@/domain/geo";
-import { formatDuration, parseGpx, type GpxTrack } from "@/domain/gpx";
+import {
+  formatDuration,
+  parseGpx,
+  toGpx,
+  type GpxTrack,
+  type TrackPoint,
+} from "@/domain/gpx";
 import { ACTIVITY_KINDS, label } from "@/domain/travel-modules";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { formatDateTime, formatDay } from "@/lib/format";
@@ -23,6 +31,7 @@ import {
   type Activity,
 } from "@/services/data/modules";
 import type { TripWithRole } from "@/services/data/trips";
+import { ElevationProfile } from "./elevation-profile";
 
 export function Activities({ trip }: { trip: TripWithRole }) {
   const data = useQuery(`activities:${trip.id}`, async () => ({
@@ -84,6 +93,7 @@ export function Activities({ trip }: { trip: TripWithRole }) {
                     .join(", ")}
                 </p>
               )}
+              <Details activity={a} />
               {editable && (
                 <div className="mt-2 flex gap-2">
                   {dialog(a)}
@@ -137,6 +147,52 @@ export function Activities({ trip }: { trip: TripWithRole }) {
             ))}
           </ul>
         </section>
+      )}
+    </>
+  );
+}
+
+function Details({ activity: a }: { activity: Activity }) {
+  const facts = [
+    ["Start", a.start_point],
+    ["Ziel", a.end_point],
+    ["Saison", a.season],
+    ["Sicherheit", a.safety_notes],
+  ].filter(([, value]) => value);
+  const track = a.track as TrackPoint[] | null;
+
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([toGpx(a.title, track!)], { type: "application/gpx+xml" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${a.title.replace(/[^\p{L}\p{N} _-]/gu, "") || "Strecke"}.gpx`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <>
+      {facts.length > 0 && (
+        <dl className="mt-1 text-sm">
+          {facts.map(([term, value]) => (
+            <div key={term}>
+              <dt className="inline text-muted-foreground">{term}: </dt>
+              <dd className="inline break-words whitespace-pre-line">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {track && (
+        <div className="mt-2 flex flex-col items-start gap-2">
+          <ElevationProfile title={a.title} track={track} />
+          <Button variant="outline" onClick={download}>
+            GPX-Datei herunterladen
+          </Button>
+        </div>
       )}
     </>
   );
@@ -215,6 +271,29 @@ function ActivityDialog({
               />
             </Field>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Startpunkt">
+              <Input
+                name="start_point"
+                defaultValue={activity?.start_point ?? ""}
+              />
+            </Field>
+            <Field label="Zielpunkt">
+              <Input
+                name="end_point"
+                defaultValue={activity?.end_point ?? ""}
+              />
+            </Field>
+          </div>
+          <Field label="Saison" hint="z. B. Juni bis September">
+            <Input name="season" defaultValue={activity?.season ?? ""} />
+          </Field>
+          <Field label="Sicherheitshinweise" error={errors.safety_notes}>
+            <Textarea
+              name="safety_notes"
+              defaultValue={activity?.safety_notes ?? ""}
+            />
+          </Field>
           <Field
             label="GPX-Datei"
             error={fileError}

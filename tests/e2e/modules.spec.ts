@@ -65,6 +65,10 @@ test("Aktivität mit GPX, Buchung und Stellplatz, auch ohne Verbindung", async (
   await save(page, "Aktivität speichern");
   await expect(page.getByText("120 Hm aufwärts, 40 Hm abwärts")).toBeVisible();
   await expect(page.getByText("Importierte Strecken")).toBeVisible();
+  await expect(page.getByText("Höhenprofil: 400 m bis 520 m")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "GPX-Datei herunterladen" }).click();
+  expect((await download).suggestedFilename()).toBe("Gratweg.gpx");
   await expectNoSideScroll(page);
 
   await page.getByRole("link", { name: "Buchungen", exact: true }).click();

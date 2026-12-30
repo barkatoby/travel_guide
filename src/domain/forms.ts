@@ -289,6 +289,10 @@ export const activitySchema = z
     ends_at: optionalDateTime,
     difficulty: optionalText(50),
     difficulty_scale: optionalText(50),
+    start_point: optionalText(200),
+    end_point: optionalText(200),
+    season: optionalText(200),
+    safety_notes: optionalText(2000),
   })
   .refine(endsAfterStart, endError);
 export type ActivityInput = z.output<typeof activitySchema>;

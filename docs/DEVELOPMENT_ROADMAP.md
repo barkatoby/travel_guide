@@ -21,6 +21,7 @@
 - Offline-Prüfung in den Einstellungen und Fotos gezielt offline speichern.
 - Passwortänderung mit altem Passwort, Abmelden auf allen Geräten, Fehlerseite.
 - Offline-Daten, Abgleich mit Konfliktlösung, installierbare App und Offline-Karten ([Offline-Betrieb](OFFLINE.md), [ADR 0010](adr/0010-offline-kacheln.md)).
+- Wanderungen mit Start, Ziel, Saison, Sicherheitshinweisen, Höhenprofil und GPX-Export (die Originaldatei wird nicht aufbewahrt).
 - Budget, Journal mit Fotos, Aktivitäten mit GPX-Import, Buchungen, Packliste, offene Punkte, Wetter und Regenradar ([ADR 0008](adr/0008-wetter-und-regenradar.md)).
 
 ## Was fehlt
@@ -29,12 +30,10 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ### Paket A: eindeutig, ohne Entscheidung baubar
 
-| Prio | Fehlt                                                                                                 | Quelle      | Aufwand |
-| ---- | ----------------------------------------------------------------------------------------------------- | ----------- | ------- |
-| P3   | Wanderungen: Start und Ziel, Saison, Sicherheitshinweise, GPX-Datei aufbewahren, Strecke an Aktivität | LH 3.7      | mittel  |
-| P3   | Höhenprofil (braucht gespeicherte Höhen)                                                              | LH 3.7      | mittel  |
-| Rest | Fehlerprotokoll (Fehlerseite ist da)                                                                  | LH 9        | klein   |
-| Rest | Dateien im Speicher aufräumen, wenn Reise oder Konto gelöscht wird                                    | Datenmodell | mittel  |
+| Prio | Fehlt                                                              | Quelle      | Aufwand |
+| ---- | ------------------------------------------------------------------ | ----------- | ------- |
+| Rest | Fehlerprotokoll (Fehlerseite ist da)                               | LH 9        | klein   |
+| Rest | Dateien im Speicher aufräumen, wenn Reise oder Konto gelöscht wird | Datenmodell | mittel  |
 
 ### Braucht vorher eine Entscheidung
 
