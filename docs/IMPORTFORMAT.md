@@ -11,8 +11,13 @@ Prüfen: `npm run plan:check -- <datei.json>`
 | `format`, `version`                                                            | `"travel-guide-plan"`, `1`                                 |
 | `trip.name`                                                                    | Pflicht, bis 200 Zeichen                                   |
 | `trip.description`, `start_date`, `currency`, `country_codes`, `route_profile` | wahlweise; `route_profile` ist `fast`, `eco` oder `scenic` |
+| `trip.budget_plan`                                                             | wahlweise: geplantes Budget je Kategorie in Euro           |
 | `places[]`                                                                     | Orte, die die Tage nennen                                  |
 | `days[]`                                                                       | 1 bis 100 Tage in Reihenfolge, ohne Datum                  |
+
+### Budget
+
+`trip.budget_plan` ist ein Objekt wie `{"fuel": 400, "camping": 250}` mit den Schlüsseln `fuel`, `ferry`, `toll`, `camping`, `accommodation`, `food`, `activity`, `other`. Die Werte sind Zahlen ab 0 in Euro. Die App zeigt die Summe als Budget der Reise, je Kategorie bleibt es in der App bearbeitbar. In einer bestehenden Reise ist ein abweichender Plan oder ein Ersatz für das Gesamtbudget eine Änderung; Kategorien, die die Datei nicht nennt, bleiben.
 
 ### Ort
 

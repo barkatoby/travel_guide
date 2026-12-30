@@ -34,6 +34,11 @@ describe("Reiseplan-Datei", () => {
       "erlaubt ist ein Mal",
     ],
     [
+      "unbekannte Budgetkategorie",
+      (f) => (f.trip.budget_plan = { taxi: 1 }),
+      "trip.budget_plan",
+    ],
+    [
       "Koordinate ohne Quelle",
       (f) => delete f.places[1].location.source_url,
       "places.1.location.source_url",

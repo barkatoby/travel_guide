@@ -277,6 +277,7 @@ describe("Bestehende Reise", () => {
 
   it("bietet bei gleichem Stand nichts an", () => {
     const snapshot = existing();
+    snapshot.trips[0].budget_plan = example.trip.budget_plan;
     const places = snapshot.places;
     places[1].research_summary = example.places[1].summary;
     places[1].country_code = "XX";
@@ -369,5 +370,45 @@ describe("Bestehende Reise", () => {
     file.places.push({ ...file.places[2], ref: "fall2" });
     const result = run(nothing, {}, file);
     expect(of(result.ops, "places")).toHaveLength(4);
+  });
+
+  const withBudget = {
+    ...example,
+    trip: { ...example.trip, budget_plan: { fuel: 200, food: 150 } },
+  };
+
+  it("füllt das Budget einer neuen Reise vor", () => {
+    const result = run(nothing, {}, withBudget);
+    expect(preselected(byKey(result, "trip:budget_plan"))).toBe(true);
+    expect(byKey(result, "trip:budget_plan").after).toContain("350 €");
+    expect(of(result.ops, "trips")[0].fields.budget_plan).toEqual({
+      fuel: 200,
+      food: 150,
+    });
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ["vorhandener Plan", { budget_plan: { fuel: 90, camping: 50 } }],
+    ["vorhandenes Gesamtbudget", { budget: 800 }],
+  ])("ändert das Budget nicht von selbst: %s", (_, fields) => {
+    const snapshot = existing();
+    Object.assign(snapshot.trips[0], fields);
+    const result = run(snapshot, { tripId: "t1" }, withBudget);
+    expect(byKey(result, "trip:budget_plan").kind).toBe("change");
+    expect(of(result.ops, "trips")).toHaveLength(0);
+  });
+
+  it("behält Kategorien, die die Datei nicht nennt", () => {
+    const snapshot = existing();
+    snapshot.trips[0].budget_plan = { camping: 50 };
+    const preview = run(snapshot, { tripId: "t1" }, withBudget);
+    const item = byKey(preview, "trip:budget_plan");
+    const approved = { [item.key]: item.stamp };
+    const result = run(snapshot, { tripId: "t1", approved }, withBudget);
+    expect(of(result.ops, "trips")[0].fields.budget_plan).toEqual({
+      camping: 50,
+      fuel: 200,
+      food: 150,
+    });
   });
 });

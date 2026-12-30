@@ -1,5 +1,6 @@
 /** Dateiformat für Reisen und Routen aus Claude (docs/IMPORTFORMAT.md). */
 import { z } from "zod";
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from "./budget";
 import { entrySchema } from "./research-file";
 import { ROUTE_PROFILES } from "./route-profile";
 import { MAX_WAYPOINTS } from "./routing";
@@ -61,6 +62,11 @@ const daySchema = z.object({
     .transform((v) => v ?? null),
 });
 
+const budgetPlan = z.partialRecord(
+  z.enum(Object.keys(EXPENSE_CATEGORIES) as ExpenseCategory[]),
+  z.number().min(0).max(1_000_000),
+);
+
 export const planFileSchema = z.object({
   format: z.literal(PLAN_FORMAT),
   version: z.literal(1),
@@ -77,6 +83,8 @@ export const planFileSchema = z.object({
       .max(50)
       .default([]),
     route_profile: z.enum(ROUTE_PROFILES).optional(),
+    /** Euro für alle Personen und die ganze Reise. */
+    budget_plan: budgetPlan.optional(),
   }),
   places: z.array(placeSchema).max(MAX_PLACES).default([]),
   days: z.array(daySchema).min(1).max(MAX_DAYS),
