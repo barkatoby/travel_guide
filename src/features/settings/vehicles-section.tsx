@@ -8,7 +8,7 @@ import { ErrorState, Loading } from "@/components/states";
 import { Input } from "@/components/ui/input";
 import { vehicleSchema, type FieldErrors } from "@/domain/forms";
 import { tripVehicle } from "@/domain/vehicle";
-import { VEHICLE_MODELS, vehicleModel } from "@/domain/vehicle-models";
+import { TYRES, VEHICLE_MODELS, vehicleModel } from "@/domain/vehicle-models";
 import { useUser } from "@/features/auth/session";
 import { formatMeters } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
@@ -42,6 +42,9 @@ function VehicleFields({
     </Field>
   );
   const [modelKey, setModelKey] = useState(vehicle?.model ?? "");
+  // Früher frei eingetragene Reifen bleiben wählbar und gehen nicht verloren.
+  const own = vehicle?.tyre_size;
+  const tyres = own && !TYRES.includes(own) ? [...TYRES, own] : TYRES;
 
   /** Trägt die Maße des Modells in die Felder ein; sie bleiben änderbar. */
   function selectModel(event: React.ChangeEvent<HTMLSelectElement>) {
@@ -93,7 +96,14 @@ function VehicleFields({
       <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
         <legend className="px-1 text-sm font-medium">Reifen</legend>
         <Field label="Reifen (Marke und Größe)" error={errors.tyre_size}>
-          <Input name="tyre_size" defaultValue={vehicle?.tyre_size ?? ""} />
+          <Select name="tyre_size" defaultValue={vehicle?.tyre_size ?? ""}>
+            <option value="">Keine Angabe</option>
+            {tyres.map((tyre) => (
+              <option key={tyre} value={tyre}>
+                {tyre}
+              </option>
+            ))}
+          </Select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
           {field("tyre_front_bar", "Druck vorn (bar)")}

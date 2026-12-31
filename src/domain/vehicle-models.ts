@@ -110,6 +110,9 @@ export const VEHICLE_MODELS: VehicleModel[] = [
 export const vehicleModel = (key: string | null | undefined) =>
   VEHICLE_MODELS.find((model) => model.key === key) ?? null;
 
+/** Reifen zur Auswahl; gespeichert wird die Bezeichnung. */
+export const TYRES = ["Goodyear Wrangler 255/65 R19"];
+
 /** Allgemeine Richtwerte für Reisefahrzeuge von etwa 2,5 bis 3 t. */
 export const TERRAIN_PRESSURES: [terrain: string, bar: string][] = [
   ["Guter Schotter", "1,8 bis 2,0 bar"],

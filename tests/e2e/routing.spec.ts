@@ -87,7 +87,9 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
   await expect(
     dialog(page).getByLabel("Breite (m)", { exact: true }),
   ).toHaveValue("2,11");
-  await dialog(page).getByLabel("Reifen (Marke und Größe)").fill("AT 19 Zoll");
+  await dialog(page)
+    .getByLabel("Reifen (Marke und Größe)")
+    .selectOption("Goodyear Wrangler 255/65 R19");
   await dialog(page).getByLabel("Druck vorn (bar)").fill("2,4");
   await dialog(page)
     .getByRole("button", { name: "Fahrzeug speichern" })
@@ -101,6 +103,7 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
   const sheet = page.getByRole("article", { name: /Defender/ });
   await expect(sheet.getByText("3.500 kg / 3.495 kg")).toBeVisible();
   await expect(sheet.getByText("2,4 bar")).toBeVisible();
+  await expect(sheet.getByText("Goodyear Wrangler 255/65 R19")).toBeVisible();
   await expect(sheet.getByText("1,0 bis 1,3 bar")).toBeVisible();
   await expect(sheet.getByText(/weicher Sand 1,0 bis 1,1 bar/)).toBeVisible();
   await expectNoSideScroll(page);
