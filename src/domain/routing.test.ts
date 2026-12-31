@@ -6,6 +6,7 @@ import {
   routeKey,
   simplify,
   type ComputedRoute,
+  isOffroad,
 } from "./routing";
 
 const a = { lat: 60, lng: 10 };
@@ -139,6 +140,15 @@ describe("Schotter-Alternative", () => {
     const id = alternativeId(days[0].id);
     expect(id).not.toBe(days[0].id);
     expect(id).toMatch(/^[0-9a-f]{8}-0000-0000-0000-000000000001$/);
+  });
+});
+
+describe("isOffroad", () => {
+  it("gilt nur für Straßenrouten ab 100 m unbefestigt", () => {
+    expect(isOffroad({ road: true, unpavedM: 100 })).toBe(true);
+    expect(isOffroad({ road: true, unpavedM: 99 })).toBe(false);
+    expect(isOffroad({ road: true, unpavedM: null })).toBe(false);
+    expect(isOffroad({ road: false, unpavedM: 5000 })).toBe(false);
   });
 });
 

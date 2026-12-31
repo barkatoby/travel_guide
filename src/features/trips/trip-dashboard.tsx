@@ -46,6 +46,7 @@ import {
 } from "@/services/data/modules";
 import { listCategories } from "@/services/data/places";
 import { getTripDistances } from "@/services/data/trip-distances";
+import { OffroadHint } from "@/features/itinerary/offroad-hint";
 import type { TripWithRole } from "@/services/data/trips";
 
 async function load(userId: string, tripId: string) {
@@ -180,6 +181,7 @@ function Today({
           {leg.meters > 0 && ` (${daySummary(leg)})`}
         </p>
       )}
+      {leg && <OffroadHint day={leg} />}
       {appointments.length > 0 && (
         <ul>
           {appointments.map((e) => (

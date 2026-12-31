@@ -77,6 +77,34 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
   await expect(page.getByText("Höhe 2,85 m")).toBeVisible();
   await expectNoSideScroll(page);
 
+  await page.getByRole("button", { name: "Fahrzeug hinzufügen" }).click();
+  await dialog(page)
+    .getByLabel("Modell")
+    .selectOption("Land Rover Defender 110 D300 (L663)");
+  await expect(
+    dialog(page).getByLabel("Höhe (m)", { exact: true }),
+  ).toHaveValue("1,97");
+  await expect(
+    dialog(page).getByLabel("Breite (m)", { exact: true }),
+  ).toHaveValue("2,11");
+  await dialog(page).getByLabel("Reifen (Marke und Größe)").fill("AT 19 Zoll");
+  await dialog(page).getByLabel("Druck vorn (bar)").fill("2,4");
+  await dialog(page)
+    .getByRole("button", { name: "Fahrzeug speichern" })
+    .click();
+  await expect(dialog(page)).toBeHidden();
+
+  await page
+    .getByRole("link", { name: "Fahrzeuginformationen" })
+    .first()
+    .click();
+  const sheet = page.getByRole("article", { name: /Defender/ });
+  await expect(sheet.getByText("3.500 kg / 3.495 kg")).toBeVisible();
+  await expect(sheet.getByText("2,4 bar")).toBeVisible();
+  await expect(sheet.getByText("1,0 bis 1,3 bar")).toBeVisible();
+  await expect(sheet.getByText(/weicher Sand 1,0 bis 1,1 bar/)).toBeVisible();
+  await expectNoSideScroll(page);
+
   await page.goto("/");
   await page.getByRole("button", { name: "Neue Reise" }).click();
   await dialog(page).getByLabel("Name").fill("Routentour");
@@ -115,6 +143,9 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
   await page.getByLabel("Schotter-Alternative nehmen, Tag 1").click();
   await expect(
     page.getByText("111 km · ca. 1:30 h · mit Fähre · 9 km Schotter"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Offroad-Abschnitt: Reifendruck anpassen" }),
   ).toBeVisible();
   const count = requests.length;
 

@@ -40,6 +40,7 @@ import {
 } from "@/services/data/itinerary";
 import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
+import { OffroadHint } from "./offroad-hint";
 import { RainPlan } from "./rain-plan";
 import { useDayWeather } from "./use-day-weather";
 import { DrivenSummary } from "./driven";
@@ -603,6 +604,7 @@ function DayRoute({
       {distance.meters > 0 && (
         <p className="font-medium">{daySummary(distance)}</p>
       )}
+      <OffroadHint day={distance} />
       {distance.road && distance.profile !== "fast" && distance.info && (
         <p>{profileSummary(distance.profile, distance.info)}</p>
       )}

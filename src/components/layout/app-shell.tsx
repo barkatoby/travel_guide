@@ -29,6 +29,7 @@ const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
 
 function activeHref(pathname: string) {
   if (pathname.endsWith("/planung")) return "/planung";
+  if (pathname === "/fahrzeug") return "/einstellungen";
   return ITEMS.findLast((item) => pathname.startsWith(item.href))?.href;
 }
 
