@@ -1,0 +1,8 @@
+# Netlify erkennt Next.js bei Uploads nicht von selbst: Ohne das Plugin werden
+# keine Server-Funktionen erzeugt und jede Seite antwortet mit 404.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -13,7 +13,7 @@ flowchart LR
     Karte[MapLibre] --> Pakete[(Kartenkacheln in IndexedDB)]
     SW[Service Worker]
   end
-  subgraph Vercel
+  subgraph Netlify
     API[Next.js Route Handler]
   end
   subgraph Supabase
@@ -74,10 +74,10 @@ Claude läuft nur auf dem Server und sieht Daten nur über festgelegte Werkzeuge
 
 ## Umgebungen
 
-| Umgebung   | App            | Datenbank                |
-| ---------- | -------------- | ------------------------ |
-| Lokal      | `npm run dev`  | Supabase CLI             |
-| Vorschau   | Vercel Preview | eigenes Supabase-Projekt |
-| Produktion | Vercel         | eigenes Supabase-Projekt |
+| Umgebung   | App             | Datenbank                |
+| ---------- | --------------- | ------------------------ |
+| Lokal      | `npm run dev`   | Supabase CLI             |
+| Vorschau   | Netlify Preview | eigenes Supabase-Projekt |
+| Produktion | Netlify         | eigenes Supabase-Projekt |
 
-Vorschau und Produktion teilen sich nie eine Datenbank. Hosting-Projekte sind noch nicht angelegt.
+Vorschau und Produktion teilen sich nie eine Datenbank. Bisher gibt es nur die Produktion bei Netlify ([ADR 0020](adr/0020-hosting-netlify.md)), die Trennung ist noch offen.

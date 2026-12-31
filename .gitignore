@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Aus node_modules kopierter Karten-Worker
 /public/maplibre/
+
+# Netlify CLI
+.netlify

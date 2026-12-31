@@ -19,5 +19,6 @@
 | [0016](0016-schlechtwetter.md)                  | Plan B bei schlechtem Wetter                | angenommen    |
 | [0018](0018-kosten-teilen.md)                   | Kosten teilen und abrechnen                 | angenommen    |
 | [0019](0019-daten-bei-beendeter-sitzung.md)     | Daten löschen bei beendeter Sitzung         | angenommen    |
+| [0020](0020-hosting-netlify.md)                 | Hosting bei Netlify                         | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.
