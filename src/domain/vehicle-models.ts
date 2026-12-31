@@ -116,7 +116,40 @@ export const TERRAIN_PRESSURES: [terrain: string, bar: string][] = [
   ["Fels, grober Untergrund", "1,6 bis 1,8 bar"],
   ["Schlamm", "1,4 bis 1,6 bar"],
   ["Sand", "1,0 bis 1,3 bar"],
-  ["Schnee und Eis", "kein Richtwert in den Quellen"],
+  ["Schnee und Eis", "kein Richtwert, siehe Community"],
+];
+
+/**
+ * Einzelne Forenberichte zu AT-Reifen, aus psi gerundet. Bewusst getrennt
+ * nach Forum, weil sie sich teils widersprechen.
+ */
+export const COMMUNITY_PRESSURES: [terrain: string, reports: string][] = [
+  ["Asphalt", "Pickup-Forum: 2,2 bis 2,8 bar, teils 3,0 bar"],
+  [
+    "Schotter und Piste",
+    "Pickup-Forum: 1,6 bis 2,0 bar. Defender-Forum (Wellblech): etwa 1,4 bar",
+  ],
+  [
+    "Fels",
+    "Defender-Forum: etwa 1,5 bar. Pickup-Forum: bei scharfem Gestein eher 3,0 bis 3,5 bar",
+  ],
+  ["Schlamm", "Defender-Forum: etwa 1,7 bar. Pickup-Forum: etwa 1,4 bar"],
+  [
+    "Sand",
+    "Defender-Forum: etwa 1,2 bar, weicher Sand 1,0 bis 1,1 bar. Pickup-Forum: 1,4 bis 1,8 bar",
+  ],
+  ["Schnee", "Defender-Forum: 1,2 bis 1,5 bar. Pickup-Forum: etwa 1,4 bar"],
+];
+
+export const COMMUNITY_SOURCES: Source[] = [
+  {
+    label: "Land Rover Forums (Defender, englisch)",
+    url: "https://landroverforums.com/forum/2020-defender-60/offroad-tyre-pressure-122166/",
+  },
+  {
+    label: "Pickup-Forum (deutsch, 2016)",
+    url: "https://www.pickuptrucks.de/forum/125-technik-und-anleitungen-allgemein/16036-absenkung-des-reifendrucks-luftdrucks-im-gelaende?start=10",
+  },
 ];
 
 export const TERRAIN_WARNINGS = [

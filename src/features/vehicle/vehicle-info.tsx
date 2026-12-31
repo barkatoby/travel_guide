@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ErrorState, Loading, PageHeader } from "@/components/states";
 import {
+  COMMUNITY_PRESSURES,
+  COMMUNITY_SOURCES,
   TERRAIN_PRESSURES,
   TERRAIN_SOURCES,
   TERRAIN_WARNINGS,
@@ -120,6 +122,16 @@ function VehicleSheet({ vehicle }: { vehicle: Vehicle }) {
           ))}
         </ul>
         <Sources sources={TERRAIN_SOURCES} />
+      </Card>
+
+      <Card title="AT-Reifen: Berichte aus der Offroad-Community">
+        <p className="text-sm text-muted-foreground">
+          Erfahrungen einzelner Fahrer, nicht geprüft und nicht speziell für
+          deine Reifen. Die Warnhinweise oben gelten auch hier; ein Fahrer im
+          Defender-Forum verlor bei etwa 0,8 bar zwei Reifen von der Felge.
+        </p>
+        <Rows rows={COMMUNITY_PRESSURES} />
+        <Sources sources={COMMUNITY_SOURCES} />
       </Card>
 
       {model ? (
