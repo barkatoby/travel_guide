@@ -144,6 +144,9 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
   await expect(
     page.getByText("111 km · ca. 1:30 h · mit Fähre · 9 km Schotter"),
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Offroad-Abschnitt: Reifendruck anpassen" }),
+  ).toBeVisible();
   const count = requests.length;
 
   await page.goto(tripUrl);

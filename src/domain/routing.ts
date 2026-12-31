@@ -181,6 +181,13 @@ export function dayDistances(
   });
 }
 
+/** Darunter sind es meist Hofzufahrten und Parkplätze. */
+const OFFROAD_FROM_M = 100;
+
+/** Führt die berechnete Straßenroute über unbefestigten Untergrund? */
+export const isOffroad = (day: Pick<DayDistance, "road" | "unpavedM">) =>
+  day.road && (day.unpavedM ?? 0) >= OFFROAD_FROM_M;
+
 /** Kilometer und Zeit eines Tages, Luftlinie immer als solche benannt. */
 export function daySummary(day: DayDistance): string {
   if (day.meters <= 0) return "";
@@ -190,9 +197,7 @@ export function daySummary(day: DayDistance): string {
     km,
     day.durationS !== null && `ca. ${formatDuration(day.durationS)}`,
     day.hasFerry && "mit Fähre",
-    !!day.unpavedM &&
-      day.unpavedM >= 100 &&
-      `${formatDistance(day.unpavedM)} Schotter`,
+    isOffroad(day) && `${formatDistance(day.unpavedM!)} Schotter`,
   ]
     .filter(Boolean)
     .join(" · ");
