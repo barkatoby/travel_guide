@@ -21,6 +21,7 @@
 - Offline-Prüfung in den Einstellungen und Fotos gezielt offline speichern.
 - Passwortänderung mit altem Passwort, Abmelden auf allen Geräten, Fehlerseite.
 - Offline-Daten, Abgleich mit Konfliktlösung, installierbare App und Offline-Karten ([Offline-Betrieb](OFFLINE.md), [ADR 0010](adr/0010-offline-kacheln.md)).
+- Claude-Anbindung über einen eigenen Connector: lesen und vorschlagen, Bestätigung in der App ([ADR 0021](adr/0021-claude-connector.md)).
 - Import ganzer Reisen und Routen aus Claude als Datei, mit Vorschau und Zustimmung ([Importformat](IMPORTFORMAT.md), [ADR 0017](adr/0017-reiseplan-import.md)).
 - Fehlerprotokoll auf dem Gerät und ein Aufräumskript für verwaiste Fotodateien.
 - Wanderungen mit Start, Ziel, Saison, Sicherheitshinweisen, Höhenprofil und GPX-Export (die Originaldatei wird nicht aufbewahrt).
@@ -43,7 +44,6 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 - **Kein Mailversand.** Einladungen bleiben ein Link zum Weitergeben, „Passwort vergessen“ per E-Mail wird nicht gebraucht. Ohne eigenen Mailversand stellt Supabase solche Mails nur an das eigene Projektteam zu ([Supabase](https://supabase.com/docs/guides/auth/auth-smtp)).
 - **Kein KI-Assistent in der App, solange er Geld kostet** (Lastenheft 4, Auftrag 5, Abnahmekriterien 13 bis 15). Der Anthropic-Schlüssel hat kein kostenloses Kontingent ([Preise](https://platform.claude.com/docs/en/about-claude/pricing)).
-- Noch offen: eine kostenlose Anbindung, bei der Claude über einen eigenen Connector auf die Reisen zugreift ([Claude-Hilfe](https://support.claude.com/en/articles/11175166-custom-connectors)). Schreibende Aktionen würden in der App bestätigt. Braucht eine öffentlich erreichbare Adresse und eine Anmeldung für den Connector.
 
 ### Abnahme (Auftrag 7)
 
@@ -59,7 +59,7 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ## Empfohlene Reihenfolge
 
-1. Anbindung an Claude entscheiden.
+1. Claude-Anbindung in Supabase einschalten und am Telefon erproben ([Anleitung](CLAUDE_ANBINDUNG.md)).
 2. Die übrigen P3- und Rest-Zeilen.
 3. Abnahme; dazu die iPhone-Prüfungen.
 

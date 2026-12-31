@@ -20,5 +20,6 @@
 | [0018](0018-kosten-teilen.md)                   | Kosten teilen und abrechnen                 | angenommen    |
 | [0019](0019-daten-bei-beendeter-sitzung.md)     | Daten löschen bei beendeter Sitzung         | angenommen    |
 | [0020](0020-hosting-netlify.md)                 | Hosting bei Netlify                         | angenommen    |
+| [0021](0021-claude-connector.md)                | Claude über eigenen Connector               | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.

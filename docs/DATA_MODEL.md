@@ -89,16 +89,16 @@ Gefahrene Etappen liegen als `routes` mit Art „tatsächlich“ und den besucht
 
 ## Ergänzte Tabellen
 
-| Tabelle               | Warum sie nötig ist                                                                |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| `checklist_items`     | Packliste und offene Punkte je Reise: Art, Gruppe, Titel, erledigt                 |
-| `trip_regions`        | Eine Reise kann mehrere Regionen haben und umgekehrt                               |
-| `place_user_data`     | Private Notiz, Favorit und Bewertung je Benutzer, getrennt vom gemeinsamen Ort     |
-| `notes`               | Gemeinsame und private Notizen zu Reise, Tag oder Ort                              |
-| `expense_shares`      | Anteil je Teilnehmer, bei Aufteilung in Prozent auch der Prozentsatz               |
-| `media`               | Fotos, GPX-Dateien und Dokumente mit Speicherpfad und Upload-Status                |
-| `ai_action_proposals` | Vorschläge der KI, die auf Bestätigung warten. Nur für den Auftraggeber sichtbar   |
-| `audit_log`           | Änderungen an Mitgliedern und Einladungen (Lastenheft 7). Nur für den Owner lesbar |
+| Tabelle               | Warum sie nötig ist                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `checklist_items`     | Packliste und offene Punkte je Reise: Art, Gruppe, Titel, erledigt                                                                                                                                     |
+| `trip_regions`        | Eine Reise kann mehrere Regionen haben und umgekehrt                                                                                                                                                   |
+| `place_user_data`     | Private Notiz, Favorit und Bewertung je Benutzer, getrennt vom gemeinsamen Ort                                                                                                                         |
+| `notes`               | Gemeinsame und private Notizen zu Reise, Tag oder Ort                                                                                                                                                  |
+| `expense_shares`      | Anteil je Teilnehmer, bei Aufteilung in Prozent auch der Prozentsatz                                                                                                                                   |
+| `media`               | Fotos, GPX-Dateien und Dokumente mit Speicherpfad und Upload-Status                                                                                                                                    |
+| `ai_action_proposals` | Vorschläge der KI, die auf Bestätigung warten; für neue Reisen ohne `trip_id`. Nur für den Auftraggeber sichtbar. Verbundene Apps ([ADR 0021](adr/0021-claude-connector.md)) dürfen nur hier schreiben |
+| `audit_log`           | Änderungen an Mitgliedern und Einladungen (Lastenheft 7). Nur für den Owner lesbar                                                                                                                     |
 
 Verweise zwischen Reisedaten (Reisetag, Route, Ausgabe, Journaleintrag) laufen über zusammengesetzte Fremdschlüssel mit `trip_id`. Ein Datensatz kann so nicht auf Daten einer anderen Reise zeigen.
 

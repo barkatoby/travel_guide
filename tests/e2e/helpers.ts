@@ -152,3 +152,9 @@ export async function addMember(tripId: string, owner: string, email: string) {
   });
   if (accepted.error) throw accepted.error;
 }
+
+/** Adresse und öffentlicher Schlüssel der lokalen Datenbank. */
+export function localApi() {
+  const { url, read } = supabase();
+  return { url, publishableKey: read("PUBLISHABLE_KEY") };
+}

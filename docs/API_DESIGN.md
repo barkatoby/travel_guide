@@ -66,7 +66,16 @@ Erfolg liefert `{ "data": ... }`. Fehler liefern einen passenden HTTP-Status und
 
 Fehlermeldungen und Logs enthalten keine Reiseinhalte, Tokens oder Schlüssel.
 
-## Werkzeuge des KI-Assistenten
+## Connector für Claude
+
+| Methode und Pfad                             | Zweck                                    |
+| -------------------------------------------- | ---------------------------------------- |
+| `POST /api/mcp`                              | MCP, nur mit Token einer verbundenen App |
+| `GET /.well-known/oauth-protected-resource…` | Wo sich Claude anmeldet                  |
+
+Werkzeuge: `list_trips`, `get_trip`, `propose_plan` ([ADR 0021](adr/0021-claude-connector.md), [Einrichtung](CLAUDE_ANBINDUNG.md)).
+
+## Werkzeuge des KI-Assistenten (nicht gebaut, siehe ADR 0021)
 
 | Werkzeug               | Art       | Zweck                                     |
 | ---------------------- | --------- | ----------------------------------------- |
