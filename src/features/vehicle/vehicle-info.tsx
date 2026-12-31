@@ -11,10 +11,40 @@ import {
   vehicleModel,
   type Source,
 } from "@/domain/vehicle-models";
+import { hasTrailer, tripVehicle } from "@/domain/vehicle";
 import { useUser } from "@/features/auth/session";
-import { formatNumber } from "@/lib/format";
+import { formatMeters, formatNumber } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { listVehicles, type Vehicle } from "@/services/data/vehicles";
+
+const meters = (value: number | null) =>
+  value === null ? "nicht eingetragen" : formatMeters(Number(value));
+
+/** Die selbst eingetragenen Maße und womit die Route rechnet. */
+function ownRows(vehicle: Vehicle): [string, string][] {
+  const route = tripVehicle(vehicle);
+  const rows: [string, string][] = [
+    ["Höhe", meters(vehicle.height_m)],
+    ["Dachaufbau, zusätzlich", meters(vehicle.roof_height_m)],
+    ["Breite", meters(vehicle.width_m)],
+    ["Länge", meters(vehicle.length_m)],
+  ];
+  if (hasTrailer(vehicle)) {
+    rows.push(
+      ["Anhängerhöhe", meters(vehicle.trailer_height_m)],
+      ["Anhängerbreite", meters(vehicle.trailer_width_m)],
+      ["Anhängerlänge", meters(vehicle.trailer_length_m)],
+    );
+  }
+  rows.push(
+    ["Route rechnet mit Höhe", `${meters(route.height)} inkl. Reserve`],
+    ["Route rechnet mit Breite", meters(route.width)],
+  );
+  if (route.topSpeed) {
+    rows.push(["Höchsttempo mit Anhänger", `${route.topSpeed} km/h`]);
+  }
+  return rows;
+}
 
 const bar = (value: number | null) =>
   value === null ? "nicht eingetragen" : `${formatNumber(Number(value))} bar`;
@@ -78,6 +108,10 @@ function VehicleSheet({ vehicle }: { vehicle: Vehicle }) {
           <p className="text-sm text-muted-foreground">{model.label}</p>
         )}
       </div>
+
+      <Card title="Deine Angaben">
+        <Rows rows={ownRows(vehicle)} />
+      </Card>
 
       <Card title="Reifen und Luftdruck auf der Straße">
         <Rows
@@ -145,8 +179,11 @@ function VehicleSheet({ vehicle }: { vehicle: Vehicle }) {
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Herstellerangaben erscheinen, wenn beim Fahrzeug ein Modell gewählt
-          ist.
+          Motor, Gewichte und Verbrauch erscheinen, wenn beim Fahrzeug ein
+          Modell gewählt ist.{" "}
+          <Link href="/einstellungen" className="underline">
+            In den Einstellungen wählen
+          </Link>
         </p>
       )}
     </article>
