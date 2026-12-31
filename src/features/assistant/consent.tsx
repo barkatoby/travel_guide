@@ -65,7 +65,8 @@ export function Consent() {
           </p>
           <ul className="list-disc pl-5">
             <li>
-              Liest Reisen, Tage, Orte, Routenwahl und geplantes Budget. Diese
+              Liest Reisen, Tage samt Tagesnotizen, Orte, Routen mit den
+              gefahrenen Etappen, Fahrzeugangaben und geplantes Budget. Diese
               Angaben werden an Claude übertragen.
             </li>
             <li>
@@ -73,7 +74,7 @@ export function Consent() {
               App.
             </li>
             <li>
-              Sieht keine Buchungen, Ausgaben, Notizen, Fotos oder
+              Sieht keine Buchungen, Ausgaben, Notizeinträge, Fotos oder
               Journaleinträge.
             </li>
           </ul>

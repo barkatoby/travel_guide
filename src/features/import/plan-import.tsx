@@ -231,8 +231,29 @@ export function PlanImport({
             <p>Wähle das Datum, dann erscheint die Vorschau.</p>
           )}
           {preview.startDate !== null && preview.items.length === 0 && (
-            <p>Die Datei enthält nichts Neues.</p>
+            <p>
+              {proposal
+                ? "Alles aus diesem Vorschlag steht schon in der Reise."
+                : "Die Datei enthält nichts Neues."}
+            </p>
           )}
+          {proposal &&
+            preview.startDate !== null &&
+            preview.items.length === 0 && (
+              <Button
+                variant="outline"
+                className="self-start"
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    await onSaved?.();
+                    close();
+                  })
+                }
+              >
+                Als erledigt ablegen
+              </Button>
+            )}
           {list(
             "Neu",
             preview.items.filter((i) => i.kind === "new"),

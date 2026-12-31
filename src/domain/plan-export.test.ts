@@ -104,6 +104,13 @@ describe("exportPlan", () => {
     ]);
   });
 
+  it("schlägt für Tage ohne Eintrag im Zeitraum nichts vor", () => {
+    const { snapshot, tripId } = imported();
+    snapshot.trip_days = [];
+    snapshot.trip_places.forEach((l) => (l.trip_day_id = null));
+    expect(reimport(snapshot, tripId).items).toEqual([]);
+  });
+
   it("kennt fremde oder gelöschte Reisen nicht", () => {
     const { snapshot, tripId } = imported();
     expect(exportPlan(snapshot, "unbekannt", categories)).toBeNull();

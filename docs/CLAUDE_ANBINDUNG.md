@@ -19,6 +19,6 @@ Danach gilt der Connector auch in der Claude-App am Telefon.
 
 ## Was Claude sieht
 
-Reisen, Tage, Orte mit Quellen, Routenwahl, geplantes Budget, Fahrzeugangaben der Reise und die eigene Rolle. Keine Buchungen, Ausgaben, Notizen, Fotos, Journaleinträge oder Angaben zu Mitreisenden.
+Reisen, Tage samt Tagesnotizen, Orte mit Quellen, Routen mit den gefahrenen Etappen, geplantes Budget, Fahrzeugangaben der Reise und die eigene Rolle. Keine Buchungen, Ausgaben, Notizeinträge, Fotos, Journaleinträge oder Angaben zu Mitreisenden.
 
 Freitexte an Reisen, Tagen und Orten werden mit übertragen.

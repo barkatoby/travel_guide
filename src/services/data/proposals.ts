@@ -23,6 +23,9 @@ export async function listProposals(
     .eq("tool", "propose_plan")
     .order("created_at");
   if (tripId) query = query.eq("trip_id", tripId);
+  // Eine verbundene App kann auch Ungeprüftes ablegen: nur Text anzeigen.
+  const text = (value: unknown, fallback: string) =>
+    typeof value === "string" && value ? value : fallback;
   return unwrap(await query).map((row) => {
     const payload = row.payload as {
       plan?: { trip?: { name?: string } };
@@ -32,10 +35,10 @@ export async function listProposals(
     return {
       id: row.id,
       tripId: row.trip_id,
-      summary: payload.summary ?? "",
-      tripName: payload.plan?.trip?.name ?? "Reiseplan",
-      startDate: payload.startDate ?? "",
-      content: JSON.stringify(payload.plan),
+      summary: text(payload.summary, ""),
+      tripName: text(payload.plan?.trip?.name, "Reiseplan"),
+      startDate: text(payload.startDate, ""),
+      content: JSON.stringify(payload.plan ?? null),
       createdAt: row.created_at,
     };
   });

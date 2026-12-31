@@ -4,6 +4,7 @@ import { z } from "zod";
 import { exportPlan } from "@/domain/plan-export";
 import { parsePlanFile } from "@/domain/plan-file";
 import { buildImport, type Snapshot } from "@/domain/plan-import";
+import { addDays } from "@/domain/trips";
 
 export interface TravelState {
   snapshot: Snapshot;
@@ -146,12 +147,24 @@ export function createTravelServer(data: TravelData): McpServer {
       if (tripId && roles[tripId] !== "owner" && roles[tripId] !== "editor") {
         return refuse("Der Benutzer darf diese Reise nur lesen.");
       }
+      // Die Importprüfung kennt kein Datum am Tag, get_trip liefert eines.
+      const dates = (plan.days as { date?: unknown }[]).map((d) => d.date);
       const first =
         startDate ??
+        (typeof dates[0] === "string" ? dates[0] : undefined) ??
         file.trip.start_date ??
         (trip?.start_date as string | null | undefined);
-      if (!first)
+      if (!first || !z.iso.date().safeParse(first).success) {
         return refuse("Das Datum des ersten Tages (startDate) fehlt.");
+      }
+      const wrong = dates.findIndex(
+        (date, i) => date !== undefined && date !== addDays(first, i),
+      );
+      if (wrong >= 0) {
+        return refuse(
+          `Tag ${wrong + 1} nennt ${String(dates[wrong])}, ab ${first} wäre es ${addDays(first, wrong)}. days sind aufeinanderfolgende Tage; Lücken als {} angeben.`,
+        );
+      }
 
       let next = 0;
       const { items, problems } = buildImport(file, snapshot, {

@@ -118,6 +118,27 @@ describe("Werkzeuge des Connectors", () => {
     expect(saved[0].tripId).toBeNull();
   });
 
+  it("liest den Beginn aus dem Datum am Tag und prüft die Folge", async () => {
+    const { data, saved } = fake();
+    const dated = (...dates: string[]) => ({
+      ...plan("Anderer Name"),
+      days: dates.map((date) => ({ date, title: "Neu" })),
+    });
+    await call(data, "propose_plan", {
+      tripId: TRIP,
+      summary: "Tag 3",
+      plan: dated("2031-05-03"),
+    });
+    expect(saved[0].payload.startDate).toBe("2031-05-03");
+    const gap = await call(data, "propose_plan", {
+      tripId: TRIP,
+      summary: "Lücke",
+      plan: dated("2031-05-01", "2031-05-03"),
+    });
+    expect(gap.text).toContain("2031-05-02");
+    expect(saved).toHaveLength(1);
+  });
+
   it.each([
     ["eine ungültige Datei", "owner", 0, { plan: { format: "x" } }, "Format"],
     [
