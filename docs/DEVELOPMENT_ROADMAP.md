@@ -47,21 +47,21 @@ Stand des Abgleichs: 29.12.2026, Lastenheft und Aufträge gegen den Code auf `ma
 
 ### Abnahme (Auftrag 7)
 
-| Fehlt                                                                                          | Jetzt möglich?                |
-| ---------------------------------------------------------------------------------------------- | ----------------------------- |
-| Abnahmebericht, Sicherheitsprüfung des Endstands                                               | ja, nach den Funktionen       |
-| Leistung mit mehreren tausend Orten messen                                                     | ja                            |
-| Browsertests zusätzlich in WebKit (die iPhone-Maße laufen bisher in Chromium)                  | ja                            |
-| Backup- und Wiederherstellungskonzept                                                          | ja                            |
-| Deployment-Anleitung; ADR, warum Netlify statt Vercel                                          | ja                            |
-| Test auf echtem iPhone (Installation, Flugmodus, Offline-Karte einer langen Route, Standort)   | erst, wenn die App online ist |
-| Adresssuche, Ortssuche, Routen, Wetter und Regenradar mit echten Diensten durch die Oberfläche | erst, wenn die App online ist |
+| Fehlt                                                                                          | Jetzt möglich?          |
+| ---------------------------------------------------------------------------------------------- | ----------------------- |
+| Abnahmebericht, Sicherheitsprüfung des Endstands                                               | ja, nach den Funktionen |
+| Leistung mit mehreren tausend Orten messen                                                     | ja                      |
+| Browsertests zusätzlich in WebKit (die iPhone-Maße laufen bisher in Chromium)                  | ja                      |
+| Backup- und Wiederherstellungskonzept                                                          | ja                      |
+| Deployment-Anleitung (Hosting: ADR 0020)                                                       | ja                      |
+| Test auf echtem iPhone (Installation, Flugmodus, Offline-Karte einer langen Route, Standort)   | ja, die App ist online  |
+| Adresssuche, Ortssuche, Routen, Wetter und Regenradar mit echten Diensten durch die Oberfläche | ja, die App ist online  |
 
 ## Empfohlene Reihenfolge
 
 1. Anbindung an Claude entscheiden.
 2. Die übrigen P3- und Rest-Zeilen.
-3. Abnahme; die iPhone-Prüfungen, sobald die App online ist.
+3. Abnahme; dazu die iPhone-Prüfungen.
 
 ## Größte Risiken
 
