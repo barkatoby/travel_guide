@@ -1,11 +1,14 @@
 "use client";
 
-import { Field } from "@/components/field";
+import Link from "next/link";
+import { useState } from "react";
+import { Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
 import { Input } from "@/components/ui/input";
 import { vehicleSchema, type FieldErrors } from "@/domain/forms";
 import { tripVehicle } from "@/domain/vehicle";
+import { VEHICLE_MODELS, vehicleModel } from "@/domain/vehicle-models";
 import { useUser } from "@/features/auth/session";
 import { formatMeters } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
@@ -38,8 +41,42 @@ function VehicleFields({
       />
     </Field>
   );
+  const [modelKey, setModelKey] = useState(vehicle?.model ?? "");
+
+  /** Trägt die Maße des Modells in die Felder ein; sie bleiben änderbar. */
+  function selectModel(event: React.ChangeEvent<HTMLSelectElement>) {
+    const { value, form } = event.currentTarget;
+    setModelKey(value);
+    const model = vehicleModel(value);
+    if (!model || !form) return;
+    const input = (name: string) =>
+      form.elements.namedItem(name) as HTMLInputElement;
+    for (const [name, meters] of Object.entries(model.dimensions)) {
+      input(name).value = String(meters).replace(".", ",");
+    }
+    if (!input("name").value.trim()) input("name").value = model.label;
+  }
+
   return (
     <>
+      <Field
+        label="Modell"
+        error={errors.model}
+        hint={
+          modelKey
+            ? "Maße laut Hersteller eingetragen, Breite mit Spiegeln. Du kannst sie ändern."
+            : undefined
+        }
+      >
+        <Select name="model" value={modelKey} onChange={selectModel}>
+          <option value="">Eigenes Fahrzeug</option>
+          {VEHICLE_MODELS.map((model) => (
+            <option key={model.key} value={model.key}>
+              {model.label}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <Field label="Name" error={errors.name}>
         <Input name="name" defaultValue={vehicle?.name} />
       </Field>
@@ -53,6 +90,19 @@ function VehicleFields({
         "Länge (m)",
         "Wird gespeichert, ändert aber die Route nicht.",
       )}
+      <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
+        <legend className="px-1 text-sm font-medium">Reifen</legend>
+        <Field label="Reifen (Marke und Größe)" error={errors.tyre_size}>
+          <Input name="tyre_size" defaultValue={vehicle?.tyre_size ?? ""} />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          {field("tyre_front_bar", "Druck vorn (bar)")}
+          {field("tyre_rear_bar", "Druck hinten (bar)")}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Werte vom Aufkleber in der Fahrertür.
+        </p>
+      </fieldset>
       <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
         <legend className="px-1 text-sm font-medium">
           Anhänger (falls vorhanden)
@@ -101,6 +151,12 @@ export function VehiclesSection() {
                 Reserve), Breite {formatMeters(effective.width)}
                 {effective.topSpeed && `, höchstens ${effective.topSpeed} km/h`}
               </p>
+              <Link
+                href="/fahrzeug"
+                className="flex min-h-11 items-center text-sm underline md:min-h-9"
+              >
+                Fahrzeuginformationen
+              </Link>
               <div className="flex gap-2">
                 <FormDialog
                   title="Fahrzeug bearbeiten"

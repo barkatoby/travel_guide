@@ -1889,6 +1889,7 @@ export type Database = {
           height_m: number;
           id: string;
           length_m: number | null;
+          model: string | null;
           name: string;
           owner_id: string;
           roof_height_m: number;
@@ -1896,6 +1897,9 @@ export type Database = {
           trailer_length_m: number | null;
           trailer_max_speed_kmh: number | null;
           trailer_width_m: number | null;
+          tyre_front_bar: number | null;
+          tyre_rear_bar: number | null;
+          tyre_size: string | null;
           updated_at: string;
           updated_by: string | null;
           version: number;
@@ -1909,6 +1913,7 @@ export type Database = {
           height_m: number;
           id?: string;
           length_m?: number | null;
+          model?: string | null;
           name: string;
           owner_id?: string;
           roof_height_m?: number;
@@ -1916,6 +1921,9 @@ export type Database = {
           trailer_length_m?: number | null;
           trailer_max_speed_kmh?: number | null;
           trailer_width_m?: number | null;
+          tyre_front_bar?: number | null;
+          tyre_rear_bar?: number | null;
+          tyre_size?: string | null;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;
@@ -1928,6 +1936,7 @@ export type Database = {
           height_m?: number;
           id?: string;
           length_m?: number | null;
+          model?: string | null;
           name?: string;
           owner_id?: string;
           roof_height_m?: number;
@@ -1935,6 +1944,9 @@ export type Database = {
           trailer_length_m?: number | null;
           trailer_max_speed_kmh?: number | null;
           trailer_width_m?: number | null;
+          tyre_front_bar?: number | null;
+          tyre_rear_bar?: number | null;
+          tyre_size?: string | null;
           updated_at?: string;
           updated_by?: string | null;
           version?: number;

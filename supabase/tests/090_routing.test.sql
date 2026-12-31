@@ -1,6 +1,6 @@
 -- Fahrzeuge gehören ihrem Besitzer; Angaben zur Route ändern nur Owner und Editor.
 begin;
-select plan(8);
+select plan(10);
 
 select tests.create_user(tests.uid(n), n || '@example.com')
 from unnest(array['owner', 'editor', 'viewer', 'stranger']) n;
@@ -23,6 +23,14 @@ select results_eq(
   $$ select owner_id from public.vehicles $$, $$ select tests.uid('owner') $$,
   'Besitzer ist das eigene Konto');
 select ok((select public.pull_changes() -> 'changes' ? 'vehicles'), 'Abgleich liefert Fahrzeuge');
+
+select lives_ok(
+  $$ update public.vehicles set model = 'defender-110-d300', tyre_size = '255/65 R19',
+       tyre_front_bar = 2.3, tyre_rear_bar = 2.5 $$,
+  'Modell und Reifenangaben speichern');
+select throws_ok(
+  $$ update public.vehicles set tyre_front_bar = 9 $$,
+  '23514', null, 'Unmöglicher Reifendruck wird abgelehnt');
 
 select tests.login('editor');
 select is_empty($$ select 1 from public.vehicles $$, 'Fremde Fahrzeuge bleiben unsichtbar');

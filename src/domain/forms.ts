@@ -8,6 +8,7 @@ import {
   STAY_KINDS,
 } from "./travel-modules";
 import type { BudgetPlan } from "./budget-plan";
+import { vehicleModel } from "./vehicle-models";
 
 /** Prüfung der Formulareingaben. Die Datenbank prüft zusätzlich selbst. */
 const optionalText = (max: number) =>
@@ -399,6 +400,9 @@ const required = (min: number, max: number) =>
     .refine((v) => v !== null, "Bitte ausfüllen.")
     .transform((v) => v!);
 
+/** Reifendruck in bar; das Feld darf fehlen. */
+const pressure = z.preprocess((value) => value ?? "", measure(0.5, 6));
+
 export const vehicleSchema = z.object({
   name: requiredText(100),
   height_m: required(0.5, 6),
@@ -411,5 +415,13 @@ export const vehicleSchema = z.object({
   trailer_max_speed_kmh: measure(20, 130).transform((v) =>
     v === null ? null : Math.round(v),
   ),
+  model: z
+    .string()
+    .optional()
+    .transform((v) => v || null)
+    .refine((v) => v === null || vehicleModel(v), "Unbekanntes Modell."),
+  tyre_size: z.preprocess((value) => value ?? "", optionalText(40)),
+  tyre_front_bar: pressure,
+  tyre_rear_bar: pressure,
 });
 export type VehicleInput = z.output<typeof vehicleSchema>;

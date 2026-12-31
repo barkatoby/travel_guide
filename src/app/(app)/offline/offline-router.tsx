@@ -18,6 +18,7 @@ import { TripList } from "@/features/trips/trip-list";
 import { TripOverview } from "@/features/trips/trip-overview";
 import { TripPlaces } from "@/features/trips/trip-places";
 import { TripPlan } from "@/features/trips/trip-plan";
+import { VehicleInfo } from "@/features/vehicle/vehicle-info";
 
 const noSubscription = () => () => {};
 
@@ -67,6 +68,8 @@ function view(path: string) {
       return <CurrentPlan />;
     case "abgleich":
       return <SyncScreen />;
+    case "fahrzeug":
+      return <VehicleInfo />;
     case "einstellungen":
       return <Settings />;
     default:
