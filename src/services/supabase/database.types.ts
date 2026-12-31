@@ -191,7 +191,7 @@ export type Database = {
           payload: NonNullable<Json>;
           status: Database["public"]["Enums"]["proposal_status"];
           tool: string;
-          trip_id: string;
+          trip_id: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -203,7 +203,7 @@ export type Database = {
           payload: NonNullable<Json>;
           status?: Database["public"]["Enums"]["proposal_status"];
           tool: string;
-          trip_id: string;
+          trip_id?: string | null;
           user_id?: string;
         };
         Update: {
@@ -214,7 +214,7 @@ export type Database = {
           payload?: NonNullable<Json>;
           status?: Database["public"]["Enums"]["proposal_status"];
           tool?: string;
-          trip_id?: string;
+          trip_id?: string | null;
           user_id?: string;
         };
         Relationships: [

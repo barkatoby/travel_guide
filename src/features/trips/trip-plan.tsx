@@ -2,6 +2,7 @@
 
 import { canOnTrip } from "@/domain/trip-permissions";
 import { PlanImport } from "@/features/import/plan-import";
+import { Proposals } from "@/features/import/proposals";
 import { DayPlan } from "@/features/itinerary/day-plan";
 import { TripFrame } from "./trip-frame";
 
@@ -18,6 +19,7 @@ export function TripPlan({ tripId }: { tripId: string }) {
               end={trip.end_date}
               canEdit={canEdit}
             />
+            {canEdit && <Proposals tripId={trip.id} />}
             {canEdit && <PlanImport tripId={trip.id} />}
           </>
         );

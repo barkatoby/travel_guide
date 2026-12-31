@@ -1,5 +1,6 @@
 /** Gemeinsames der Route Handler: Sitzung prüfen und Antworten formen. */
 import { createClient } from "@supabase/supabase-js";
+import { oauthClientId } from "../ai/token";
 import { ServiceError } from "./errors";
 
 export const failure = (status: number, code: string, message: string) =>
@@ -10,7 +11,8 @@ export async function signedInUser(request: Request): Promise<string | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
-  if (!url || !key || !token) return null;
+  // Diese Endpunkte sind für die App selbst, nicht für verbundene Apps.
+  if (!url || !key || !token || oauthClientId(token)) return null;
   const client = createClient(url, key, { auth: { persistSession: false } });
   const { data, error } = await client.auth.getUser(token);
   return error ? null : (data.user?.id ?? null);

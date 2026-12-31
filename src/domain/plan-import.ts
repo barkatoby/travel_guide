@@ -586,6 +586,14 @@ export function buildImport(
       refs.map((r) => refNames.get(r)!).join(", ");
 
     if (!day) {
+      // Ein leerer Tag im Zeitraum der Reise steht dort schon.
+      const blank =
+        !entry.stops.length &&
+        !entry.route &&
+        DAY_FIELDS.every(([field]) => !dayValue(entry, field));
+      const from = str(trip?.start_date);
+      const to = str(trip?.end_date) ?? from;
+      if (blank && from && date >= from && date <= to!) return;
       const summary = [
         entry.title,
         entry.start && `Start ${nameList([entry.start])}`,

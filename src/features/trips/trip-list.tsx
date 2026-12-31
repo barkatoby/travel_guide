@@ -20,6 +20,7 @@ import {
 } from "@/domain/trips";
 import { useUser } from "@/features/auth/session";
 import { PlanImport } from "@/features/import/plan-import";
+import { Proposals } from "@/features/import/proposals";
 import { formatRange } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import {
@@ -101,6 +102,7 @@ export function TripList() {
       <PageHeader title="Meine Reisen">
         <NewTripButton />
       </PageHeader>
+      <Proposals />
       <PlanImport />
       {trips.error && <ErrorState error={trips.error} onRetry={trips.reload} />}
       {!trips.data && !trips.error && <Loading />}
