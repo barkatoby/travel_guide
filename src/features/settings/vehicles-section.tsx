@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { vehicleSchema, type FieldErrors } from "@/domain/forms";
 import { tripVehicle } from "@/domain/vehicle";
@@ -163,9 +164,12 @@ export function VehiclesSection() {
               </p>
               <Link
                 href="/fahrzeug"
-                className="flex min-h-11 items-center text-sm underline md:min-h-9"
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "my-2 w-full",
+                })}
               >
-                Fahrzeuginformationen
+                Alle Fahrzeugdetails
               </Link>
               <div className="flex gap-2">
                 <FormDialog

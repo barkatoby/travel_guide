@@ -64,6 +64,14 @@ export function TripVehicleChoice({
         <Link href="/einstellungen" className="underline">
           Fahrzeuge verwalten
         </Link>
+        {own.length > 0 && (
+          <>
+            {" · "}
+            <Link href="/fahrzeug" className="underline">
+              Alle Fahrzeugdetails
+            </Link>
+          </>
+        )}
       </p>
       {error && (
         <p role="alert" className="text-sm text-destructive">
