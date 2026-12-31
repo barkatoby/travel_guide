@@ -1,5 +1,6 @@
 "use client";
 
+import { Proposals } from "@/features/import/proposals";
 import Link from "next/link";
 import { tripBudget } from "@/domain/budget-plan";
 import {
@@ -100,6 +101,7 @@ export function Dashboard() {
       <PageHeader title="Übersicht">
         <NewTripButton />
       </PageHeader>
+      <Proposals />
       <section className="flex flex-col gap-3">
         <h2>Aktuelle und kommende Reisen</h2>
         {current.length ? (

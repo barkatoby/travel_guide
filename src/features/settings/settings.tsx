@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 import { Field } from "@/components/field";
+import { Connections } from "@/features/assistant/connections";
 import { ConfirmButton, Form } from "@/components/form-dialog";
 import { ErrorState, Loading, PageHeader } from "@/components/states";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,7 @@ export function Settings() {
         />
       </section>
       <VehiclesSection />
+      <Connections />
       <OfflineMapsSection />
       <ErrorLogSection />
       <section className="flex flex-col items-start gap-2">

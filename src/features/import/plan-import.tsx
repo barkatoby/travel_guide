@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Checkbox, Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,8 +45,25 @@ function Item({
   );
 }
 
+/** Ein Vorschlag von Claude; er ersetzt die Dateiauswahl. */
+export interface ProposedPlan {
+  id: string;
+  content: string;
+  startDate: string;
+}
+
 /** Reiseplan aus Claude übernehmen: in eine neue Reise oder in diese. */
-export function PlanImport({ tripId }: { tripId?: string }) {
+export function PlanImport({
+  tripId,
+  proposal,
+  onSaved,
+  onClose,
+}: {
+  tripId?: string;
+  proposal?: ProposedPlan;
+  onSaved?: () => Promise<void>;
+  onClose?: () => void;
+}) {
   const router = useRouter();
   const [file, setFile] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -81,6 +98,19 @@ export function PlanImport({ tripId }: { tripId?: string }) {
     setError(null);
   }
 
+  // Je Vorschlag einmal laden. Seine Kennung ist auch die der neuen Reise, so
+  // entsteht sie bei einem zweiten Versuch nicht doppelt.
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!proposal || loaded.current) return;
+    loaded.current = true;
+    queueMicrotask(() => {
+      setFile(proposal.content);
+      setNewTripId(proposal.id);
+      run(() => load(proposal.content, proposal.startDate));
+    });
+  });
+
   async function read(selected: File) {
     close();
     await run(async () => {
@@ -110,6 +140,7 @@ export function PlanImport({ tripId }: { tripId?: string }) {
           approved,
         });
         if (answer.kind !== "saved") return;
+        await onSaved?.();
         close();
         router.push(`/reisen/${answer.tripId}/planung`);
       } catch (e) {
@@ -147,26 +178,33 @@ export function PlanImport({ tripId }: { tripId?: string }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <Field
-        label={tripId ? "Plan importieren" : "Reise importieren"}
-        className="max-w-72"
-      >
-        <Input
-          type="file"
-          accept=".json,application/json"
-          disabled={busy}
-          onChange={(event) => {
-            const selected = event.target.files?.[0];
-            // Dieselbe Datei soll sich erneut wählen lassen.
-            event.target.value = "";
-            if (selected) read(selected);
-          }}
-        />
-      </Field>
+      {!proposal && (
+        <Field
+          label={tripId ? "Plan importieren" : "Reise importieren"}
+          className="max-w-72"
+        >
+          <Input
+            type="file"
+            accept=".json,application/json"
+            disabled={busy}
+            onChange={(event) => {
+              const selected = event.target.files?.[0];
+              // Dieselbe Datei soll sich erneut wählen lassen.
+              event.target.value = "";
+              if (selected) read(selected);
+            }}
+          />
+        </Field>
+      )}
       {error && (
         <p role="alert" className="text-destructive">
           {error}
         </p>
+      )}
+      {proposal && !preview && (
+        <Button variant="ghost" className="self-start" onClick={onClose}>
+          Schließen
+        </Button>
       )}
       {preview && (
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-3">
@@ -228,7 +266,13 @@ export function PlanImport({ tripId }: { tripId?: string }) {
             >
               Übernehmen
             </Button>
-            <Button variant="ghost" onClick={close}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                close();
+                onClose?.();
+              }}
+            >
               Abbrechen
             </Button>
           </div>
