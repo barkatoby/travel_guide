@@ -1,5 +1,7 @@
 /** Fahrzeug und die Werte, mit denen eine Route berechnet wird. */
 
+import { vehicleModel } from "./vehicle-models";
+
 /** Zuschlag auf die Höhe, weil Karten und Messungen ungenau sind. */
 export const HEIGHT_RESERVE_M = 0.1;
 export const DEFAULT_TRAILER_SPEED_KMH = 80;
@@ -17,6 +19,7 @@ export interface VehicleSpec {
   trailer_max_speed_kmh: number | null;
   consumption_l_100km?: number | null;
   tank_l?: number | null;
+  model?: string | null;
 }
 
 /** Kopie an der Reise, damit alle Mitglieder gleich rechnen. */
@@ -58,7 +61,8 @@ export function tripVehicle(v: VehicleSpec): TripVehicle {
       ? (v.trailer_max_speed_kmh ?? DEFAULT_TRAILER_SPEED_KMH)
       : null,
     consumption: positive(v.consumption_l_100km),
-    tankL: positive(v.tank_l),
+    // Beim bekannten Modell zählt die Herstellerangabe.
+    tankL: vehicleModel(v.model)?.tankL ?? positive(v.tank_l),
   };
 }
 

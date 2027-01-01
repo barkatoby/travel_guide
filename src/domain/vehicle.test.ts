@@ -49,6 +49,13 @@ describe("Verbrauch und Tank", () => {
     });
   });
 
+  it("nimmt die Tankgröße vom Modell, auch bei alten Einträgen", () => {
+    const defender = { ...car, model: "defender-110-d300" };
+    expect(tripVehicle(defender).tankL).toBe(89);
+    expect(tripVehicle({ ...defender, tank_l: 50 }).tankL).toBe(89);
+    expect(tripVehicle({ ...car, tank_l: 50 }).tankL).toBe(50);
+  });
+
   it("fehlen bei alten Kopien", () => {
     expect(
       parseTripVehicle({ vehicleId: "v1", height: 2, width: 2 }),
