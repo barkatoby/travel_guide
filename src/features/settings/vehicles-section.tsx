@@ -43,6 +43,7 @@ function VehicleFields({
     </Field>
   );
   const [modelKey, setModelKey] = useState(vehicle?.model ?? "");
+  const model = vehicleModel(modelKey);
   // Früher frei eingetragene Reifen bleiben wählbar und gehen nicht verloren.
   const own = vehicle?.tyre_size;
   const tyres = own && !TYRES.includes(own) ? [...TYRES, own] : TYRES;
@@ -68,7 +69,7 @@ function VehicleFields({
         error={errors.model}
         hint={
           modelKey
-            ? "Maße und Tankgröße laut Hersteller eingetragen, Breite mit Spiegeln. Du kannst sie ändern."
+            ? "Maße laut Hersteller eingetragen, Breite mit Spiegeln. Du kannst sie ändern."
             : undefined
         }
       >
@@ -98,9 +99,10 @@ function VehicleFields({
         <legend className="px-1 text-sm font-medium">Tank</legend>
         <div className="grid grid-cols-2 gap-3">
           {field("consumption_l_100km", "Verbrauch (l/100 km)")}
-          {field("tank_l", "Tankgröße (l)")}
+          {!model && field("tank_l", "Tankgröße (l)")}
         </div>
         <p className="text-xs text-muted-foreground">
+          {model && `Tankgröße laut Hersteller: ${model.tankL} l. `}
           Daraus berechnet die Tagesplanung die Tankstopps.
         </p>
       </fieldset>

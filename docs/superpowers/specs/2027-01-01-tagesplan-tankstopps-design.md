@@ -13,7 +13,7 @@ Der Tagesplan zeigt, was an einem Tag geplant ist, und wann nach der Route getan
 ## Regeln
 
 - Programm: Notiz des Tages, dazu Aktivitäten und Buchungen nach Zuordnung zum Tag, sonst nach Datum; stornierte fehlen.
-- Verbrauch und Tankgröße stehen beim Fahrzeug und wandern als Kopie an die Reise.
+- Der Verbrauch steht beim Fahrzeug; die Tankgröße kommt beim bekannten Modell vom Hersteller, sonst aus dem Fahrzeug. Beides wandert als Kopie an die Reise.
 - Die Reise beginnt mit vollem Tank. Getankt wird spätestens bei einem Viertel Rest und immer voll.
 - Gefahrene Tage zählen mit ihren gefahrenen Kilometern.
 - Tankstellen: vorhandene Ortssuche (Geoapify), 25 km um den Punkt, nur mit Netz.

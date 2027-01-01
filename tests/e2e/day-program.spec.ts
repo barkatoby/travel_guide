@@ -70,7 +70,10 @@ test("Programm des Tages und Tankstopp", async ({ page }) => {
   await dialog(page)
     .getByLabel("Modell")
     .selectOption("Land Rover Defender 110 D300 (L663)");
-  await expect(dialog(page).getByLabel("Tankgröße (l)")).toHaveValue("89");
+  await expect(dialog(page).getByLabel("Tankgröße (l)")).toBeHidden();
+  await expect(
+    dialog(page).getByText("Tankgröße laut Hersteller: 89 l"),
+  ).toBeVisible();
   await dialog(page).getByLabel("Verbrauch (l/100 km)").fill("10,2");
   await dialog(page)
     .getByRole("button", { name: "Fahrzeug speichern" })
