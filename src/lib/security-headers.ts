@@ -13,6 +13,10 @@ const SERVICES = [
   "https://api.open-meteo.com",
   "https://api.rainviewer.com",
   "https://tilecache.rainviewer.com",
+  // Fotos der Sehenswürdigkeiten.
+  "https://www.wikidata.org",
+  "https://commons.wikimedia.org",
+  "https://upload.wikimedia.org",
 ];
 
 /** Kartenquelle der Offline-Karten, nur dieser eine Speicherbereich. */

@@ -12,6 +12,7 @@ const TABS = [
   { key: "overview", path: "", label: "Überblick" },
   { key: "plan", path: "/planung", label: "Tagesplan" },
   { key: "places", path: "/orte", label: "Orte" },
+  { key: "sights", path: "/sehenswuerdigkeiten", label: "Sehenswürdigkeiten" },
   { key: "budget", path: "/budget", label: "Budget" },
   { key: "journal", path: "/journal", label: "Journal" },
   { key: "activities", path: "/aktivitaeten", label: "Aktivitäten" },

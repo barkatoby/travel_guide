@@ -1,6 +1,7 @@
 /** Aufrufe der eigenen Route Handler aus dem Browser. */
 import type { NearbyHit, SearchKind } from "@/domain/discovery";
 import type { Coordinates } from "@/domain/places";
+import type { FoundSight } from "@/domain/sights";
 import { supabase } from "../supabase/client";
 import type { AddressHit, RouteRequest, RouteResult } from "./types";
 
@@ -62,3 +63,10 @@ export const requestNearby = (
     })}`,
     { signal },
   );
+
+export const requestSights = (path: Coordinates[]) =>
+  call<{ hits: FoundSight[]; failed: number }>("/api/places/along", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+  });

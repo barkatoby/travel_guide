@@ -16,6 +16,7 @@
 - Übersicht über die aktuellen Reisen mit Aktivitäten, Buchungen, Ausgaben und Offline-Stand.
 - Anmeldung, Reisen mit Rollen und Einladung per Link, Regionen, Titelbild, Duplizieren.
 - Orte mit Region und Fotos, Kategorien, Filtern, Quellen, persönlichen Angaben und Übernachtungsangaben; Suche in der Nähe und Import recherchierter Einschätzungen ([ADR 0013](adr/0013-recherche-im-projekt.md)).
+- Sehenswürdigkeiten je Reisetag: gespeicherte Ziele und Funde entlang der Strecke, mit Fotos von Wikimedia, Karte und Fahrweg ([Entwurf](superpowers/specs/2027-01-01-sehenswuerdigkeiten-design.md)).
 - Tagesplan mit Zwischenstopps (auch per Ziehen, auf andere Tage), Tage verschieben, einfügen, teilen und zusammenführen; Straßenrouten nach Fahrzeugmaßen mit Schotter-Alternative ([ADR 0011](adr/0011-routing-und-adresssuche.md)).
 - Karte mit Markern, Ebenen, Filtern, Standort, Umkreissuche und Navigation in externe Apps ([Karten](KARTEN.md)).
 - Offline-Prüfung in den Einstellungen und Fotos gezielt offline speichern.

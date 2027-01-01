@@ -18,6 +18,7 @@ import { TripList } from "@/features/trips/trip-list";
 import { TripOverview } from "@/features/trips/trip-overview";
 import { TripPlaces } from "@/features/trips/trip-places";
 import { TripPlan } from "@/features/trips/trip-plan";
+import { TripSights } from "@/features/trips/trip-sights";
 import { VehicleInfo } from "@/features/vehicle/vehicle-info";
 
 const noSubscription = () => () => {};
@@ -46,6 +47,7 @@ function view(path: string) {
       if (!id) return <TripList />;
       if (sub === "planung") return <TripPlan tripId={id} />;
       if (sub === "orte") return <TripPlaces tripId={id} />;
+      if (sub === "sehenswuerdigkeiten") return <TripSights tripId={id} />;
       if (sub === "budget") return <TripBudget tripId={id} />;
       if (sub === "journal") return <TripJournal tripId={id} />;
       if (sub === "aktivitaeten") return <TripActivities tripId={id} />;
