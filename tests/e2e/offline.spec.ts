@@ -60,7 +60,13 @@ test("Ohne Verbindung starten, ändern und später abgleichen", async ({
   await expect(page.getByText("Keine Verbindung.")).toBeVisible();
 
   await editTrip(page, "Beschreibung", "Unterwegs geschrieben");
-  await expect(page.getByText("Unterwegs geschrieben")).toBeVisible();
+  // Die Beschreibung steht nur im Formular.
+  await page.getByRole("button", { name: "Reise bearbeiten" }).click();
+  await expect(dialog(page).getByLabel("Beschreibung")).toHaveValue(
+    "Unterwegs geschrieben",
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeHidden();
 
   await page.goto(`${tripUrl}/orte`);
   await page.getByRole("button", { name: "Neuer Ort" }).click();

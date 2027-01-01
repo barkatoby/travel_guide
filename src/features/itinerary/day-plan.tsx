@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -62,6 +69,7 @@ import type { DayForecast } from "./use-day-weather";
 import { RouteAttribution } from "./route-attribution";
 import { useRouteUpdates } from "./use-route-updates";
 import { useStopDrag } from "./use-stop-drag";
+import { useSwipe } from "./use-swipe";
 
 type Itinerary = Awaited<ReturnType<typeof getItinerary>>;
 type Stop = Itinerary["places"][number];
@@ -121,6 +129,16 @@ export function DayPlan({
     if (next) run(() => setDayStops(to.dayId, next));
   });
 
+  // Tag wechseln, ohne den Server zu fragen (geht auch offline). „Ersetzen“,
+  // damit „Zurück“ zur Liste führt und nicht durch alle Tage.
+  function showDay(number: number) {
+    if (number < 1 || number > (plan.data?.days.length ?? 0)) return;
+    setEditing(null);
+    window.history.replaceState(null, "", `?tag=${number}`);
+    window.scrollTo(0, 0);
+  }
+  const swipe = useSwipe((step) => showDay(selected + step));
+
   if (plan.error && !plan.data) {
     return <ErrorState error={plan.error} onRetry={plan.reload} />;
   }
@@ -161,12 +179,36 @@ export function DayPlan({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    // Beim Bearbeiten nicht wischen: Ziehen und Eingaben gehen vor.
+    <div className="flex flex-col gap-4" {...(open && !edit ? swipe : {})}>
       {open && (
         <div className="flex items-center justify-between gap-2">
           <Link href={`/reisen/${tripId}/planung`} className="py-2 underline">
             Alle Tage
           </Link>
+          <div className="ml-auto flex items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Vorheriger Tag"
+              disabled={selected <= 1}
+              onClick={() => showDay(selected - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {selected}/{days.length}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Nächster Tag"
+              disabled={selected >= days.length}
+              onClick={() => showDay(selected + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
           {canEdit && (
             <Button
               variant={edit ? "default" : "outline"}
