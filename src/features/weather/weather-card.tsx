@@ -19,10 +19,16 @@ import type { Coordinates } from "@/domain/places";
 import {
   conditionLabel,
   dayFor,
+  fromToday,
   type DayWeather,
   type Station,
 } from "@/domain/weather";
-import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
+import {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatShortDay,
+} from "@/lib/format";
 import { getForecast, type Forecast } from "@/services/weather/forecast";
 import { roundPosition, WEATHER_SOURCE } from "@/services/weather/open-meteo";
 
@@ -45,28 +51,83 @@ function icon(code: number | null): LucideIcon {
 const round = (value: number | null) =>
   value === null ? "–" : formatNumber(Math.round(value));
 
-function Values({ day }: { day: DayWeather }) {
-  const rain =
-    day.precipitationMm === null
-      ? "–"
-      : formatNumber(Math.round(day.precipitationMm * 10) / 10);
+const HERE_KEY = "weather:here";
+
+interface Row {
+  key: string;
+  name: string;
+  when: string;
+  day: DayWeather;
+  here?: boolean;
+}
+
+/** Eine Zeile je Ort, damit sich die Werte untereinander vergleichen lassen. */
+function WeatherTable({ rows }: { rows: Row[] }) {
+  const cell = "px-1.5 py-2 align-top whitespace-nowrap";
+  const head = "px-1.5 py-1 text-left font-medium";
   return (
-    <>
-      <p className="flex items-center gap-2">
-        {createElement(icon(day.code), {
-          "aria-hidden": true,
-          className: "size-6 shrink-0 text-primary",
-        })}
-        <span className="font-medium">
-          {round(day.minC)} bis {round(day.maxC)} °C
-        </span>
-        <span>{conditionLabel(day.code)}</span>
-      </p>
-      <p className="text-sm text-muted-foreground">
-        Niederschlag {rain} mm · UV {round(day.uvIndex)} · Wind{" "}
-        {round(day.windMs)} m/s · Böen {round(day.gustsMs)} m/s
-      </p>
-    </>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="text-muted-foreground">
+          <tr>
+            <th scope="col" className={`${head} pl-0`}>
+              Ort
+            </th>
+            <th scope="col" className={head}>
+              Wetter °C
+            </th>
+            <th scope="col" className={head}>
+              Regen mm
+            </th>
+            <th scope="col" className={head}>
+              UV
+            </th>
+            <th scope="col" className={`${head} pr-0`}>
+              Wind m/s
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ key, name, when, day, here }) => (
+            <tr key={key} className={`border-t ${here ? "bg-muted" : ""}`}>
+              <th
+                scope="row"
+                className="w-full py-2 pr-1.5 text-left align-top font-medium break-words"
+              >
+                {name}
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {when}
+                </span>
+              </th>
+              <td className={cell}>
+                <span className="flex items-center gap-1 font-medium">
+                  {createElement(icon(day.code), {
+                    "aria-hidden": true,
+                    className: "size-5 shrink-0 text-primary",
+                  })}
+                  {round(day.minC)} / {round(day.maxC)}°
+                </span>
+                <span className="block max-w-24 text-xs whitespace-normal text-muted-foreground">
+                  {conditionLabel(day.code)}
+                </span>
+              </td>
+              <td className={cell}>
+                {day.precipitationMm === null
+                  ? "–"
+                  : formatNumber(Math.round(day.precipitationMm * 10) / 10)}
+              </td>
+              <td className={cell}>{round(day.uvIndex)}</td>
+              <td className={`${cell} pr-0`}>
+                {round(day.windMs)}
+                <span className="block text-xs text-muted-foreground">
+                  Böen {round(day.gustsMs)}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -100,14 +161,16 @@ function useForecast(cacheKey: string, points: Coordinates[]) {
   return { ...state, refresh: () => load(true) };
 }
 
-/** Wetter am eigenen Standort, erst auf Knopfdruck. */
-function Here() {
+/**
+ * Vorhersage am eigenen Standort. Beim ersten Mal erst auf Knopfdruck, danach
+ * bestimmt die Karte ihn beim Öffnen selbst.
+ */
+function useHere() {
   const [position, setPosition] = useState<Coordinates | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const forecast = useForecast("here", position ? [position] : []);
-  const day = position && forecast.data?.locations[0]?.[0];
 
-  function locate() {
+  const locate = useCallback((onSame?: () => void) => {
     setMessage(null);
     if (!navigator.geolocation) {
       setMessage("Dieses Gerät liefert keinen Standort.");
@@ -115,58 +178,89 @@ function Here() {
     }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        localStorage.setItem(HERE_KEY, "1");
         const next = roundPosition({
           lat: coords.latitude,
           lng: coords.longitude,
         });
-        // Gleicher Ort noch einmal gedrückt: neu abrufen.
-        if (next.lat === position?.lat && next.lng === position.lng) {
-          forecast.refresh();
-        }
-        setPosition(next);
+        setPosition((old) => {
+          if (old?.lat !== next.lat || old.lng !== next.lng) return next;
+          onSame?.();
+          return old;
+        });
       },
-      (error) =>
-        setMessage(
-          error.code === error.PERMISSION_DENIED
-            ? "Der Standort ist nicht freigegeben. Du kannst ihn in den Einstellungen des Browsers erlauben."
-            : "Der Standort lässt sich gerade nicht bestimmen.",
-        ),
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          localStorage.removeItem(HERE_KEY);
+          setMessage(
+            "Der Standort ist nicht freigegeben. Du kannst ihn in den Einstellungen des Browsers erlauben.",
+          );
+        } else {
+          setMessage("Der Standort lässt sich gerade nicht bestimmen.");
+        }
+      },
       { timeout: 10_000 },
     );
-  }
+  }, []);
 
-  return (
-    <div className="flex flex-col gap-1">
-      <Button variant="outline" className="self-start" onClick={locate}>
-        <LocateFixed aria-hidden /> Wetter an meinem Standort
-      </Button>
-      {(message ?? forecast.error) && (
-        <p role="alert" className="text-sm text-destructive">
-          {message ?? forecast.error}
-        </p>
-      )}
-      {day && (
-        <div aria-label="Wetter an meinem Standort" role="group">
-          <h3>Mein Standort heute</h3>
-          <Values day={day} />
-        </div>
-      )}
-    </div>
-  );
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fragt das Gerät
+    if (localStorage.getItem(HERE_KEY)) locate();
+  }, [locate]);
+
+  return {
+    day: position ? forecast.data?.locations[0]?.[0] : undefined,
+    data: forecast.data,
+    error: message ?? forecast.error,
+    // Gleicher Ort noch einmal gedrückt: neu abrufen.
+    locate: () => locate(() => void forecast.refresh()),
+  };
 }
 
 export function WeatherCard({
   tripId,
   stations,
+  today,
 }: {
   tripId: string;
   stations: NamedStation[];
+  today: string;
 }) {
   const forecast = useForecast(
     `trip:${tripId}`,
     stations.map((s) => s.coordinates),
   );
+  const here = useHere();
   const { data } = forecast;
+
+  // Abgerufen wird in Reisereihenfolge, erst die Anzeige stellt um: So bleibt
+  // der gespeicherte Stand auch am nächsten Tag ohne Verbindung gültig.
+  const found = fromToday(
+    stations.map((station, index) => ({ ...station, index })),
+    today,
+  ).flatMap((station) => {
+    const shown = dayFor(data?.locations[station.index] ?? [], station.date);
+    return shown ? [{ station, ...shown }] : [];
+  });
+  const rows: Row[] = found.map(({ station, day, isTravelDay }) => ({
+    key: station.placeId,
+    name: station.name,
+    when:
+      (station.date === today ? "heute" : formatShortDay(station.date)) +
+      (isTravelDay ? "" : " *"),
+    day,
+  }));
+  if (here.day) {
+    rows.unshift({
+      key: "here",
+      name: "Mein Standort",
+      when: "heute",
+      day: here.day,
+      here: true,
+    });
+  }
+  const outside = found.find((f) => !f.isTravelDay);
+  const fetched = data ?? here.data;
 
   return (
     <section
@@ -178,7 +272,10 @@ export function WeatherCard({
         {stations.length > 0 && (
           <Button
             variant="ghost"
-            onClick={forecast.refresh}
+            onClick={() => {
+              void forecast.refresh();
+              if (here.day) here.locate();
+            }}
             disabled={forecast.loading}
           >
             <RefreshCw
@@ -189,6 +286,17 @@ export function WeatherCard({
           </Button>
         )}
       </div>
+
+      {!here.day && (
+        <Button variant="outline" className="self-start" onClick={here.locate}>
+          <LocateFixed aria-hidden /> Wetter an meinem Standort
+        </Button>
+      )}
+      {here.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {here.error}
+        </p>
+      )}
 
       {stations.length === 0 && (
         <p className="text-muted-foreground">
@@ -206,31 +314,17 @@ export function WeatherCard({
           {forecast.error}
         </p>
       )}
-      {data && (
-        <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-          {stations.map((station, i) => {
-            const shown = dayFor(data.locations[i] ?? [], station.date);
-            if (!shown) return null;
-            return (
-              <li key={station.placeId} className="border-t py-2">
-                <h3 className="break-words">{station.name}</h3>
-                <p className="text-sm">
-                  {shown.isTravelDay
-                    ? `Am Reisetag, ${formatDate(shown.day.date)}`
-                    : `Am ${formatDate(shown.day.date)}, nicht am Reisetag`}
-                </p>
-                <Values day={shown.day} />
-              </li>
-            );
-          })}
-        </ul>
+      {rows.length > 0 && <WeatherTable rows={rows} />}
+      {outside && (
+        <p className="text-xs text-muted-foreground">
+          * Der Reisetag liegt außerhalb der Vorhersage, gezeigt werden die
+          Werte vom {formatDate(outside.day.date)}.
+        </p>
       )}
 
-      <Here />
-
       <p className="text-xs text-muted-foreground">
-        {data &&
-          `Stand ${formatDateTime(data.fetchedAt)}${data.stale ? " (gespeichert, der Abruf ging nicht)" : ""}. `}
+        {fetched &&
+          `Stand ${formatDateTime(fetched.fetchedAt)}${fetched.stale ? " (gespeichert, der Abruf ging nicht)" : ""}. `}
         Die Vorhersage reicht höchstens 16 Tage. Wetterdaten von{" "}
         <a href={WEATHER_SOURCE.url} className="underline">
           {WEATHER_SOURCE.label}

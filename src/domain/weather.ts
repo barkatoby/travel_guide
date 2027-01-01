@@ -77,3 +77,14 @@ export function dayFor(
   if (travel) return { day: travel, isTravelDay: true };
   return days[0] ? { day: days[0], isTravelDay: false } : null;
 }
+
+/** Für die Anzeige: ab heute in Reisereihenfolge, Vergangenes am Ende. */
+export const fromToday = <T extends { date: string }>(
+  list: T[],
+  today: string,
+): T[] =>
+  [...list].sort(
+    (a, b) =>
+      Number(a.date < today) - Number(b.date < today) ||
+      a.date.localeCompare(b.date),
+  );

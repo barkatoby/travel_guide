@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Leg } from "./overview";
-import { conditionLabel, dayFor, weatherStations } from "./weather";
+import { conditionLabel, dayFor, fromToday, weatherStations } from "./weather";
 
 const leg = (date: string, toId: string | null): Leg => ({
   dayId: date,
@@ -73,5 +73,27 @@ describe("conditionLabel", () => {
     expect(conditionLabel(63)).toBe("Regen");
     expect(conditionLabel(null)).toBe("Unbekannt");
     expect(conditionLabel(42)).toBe("Unbekannt");
+  });
+});
+
+describe("fromToday", () => {
+  const list = ["2031-05-03", "2031-05-01", "2031-05-02"].map((date) => ({
+    date,
+  }));
+
+  it("stellt den Ort von heute nach vorne und Vergangenes ans Ende", () => {
+    expect(fromToday(list, "2031-05-02").map((s) => s.date)).toEqual([
+      "2031-05-02",
+      "2031-05-03",
+      "2031-05-01",
+    ]);
+  });
+
+  it("lässt vor der Reise die Reihenfolge der Reisetage", () => {
+    expect(fromToday(list, "2031-01-01").map((s) => s.date)).toEqual([
+      "2031-05-01",
+      "2031-05-02",
+      "2031-05-03",
+    ]);
   });
 });
