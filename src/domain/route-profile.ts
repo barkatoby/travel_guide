@@ -18,6 +18,9 @@ export const MAX_DETOUR = 1.3;
 /** Tempo, mit dem die sparsame Fahrt gerechnet wird. */
 export const ECO_SPEED_KMH = 90;
 
+/** Erster und letzter Punkt eines Abschnitts. */
+export type IndexRange = [number, number];
+
 /** Ein eigener Ort, der an einer schönen Route liegen darf. */
 export interface Highlight extends Coordinates {
   name: string;
@@ -25,6 +28,8 @@ export interface Highlight extends Coordinates {
 
 /** Warum eine Route gewählt wurde. */
 export interface ProfileInfo {
+  /** Fähr-Abschnitte als Punktnummern im gespeicherten Verlauf. */
+  ferries?: IndexRange[];
   /** Anteil der Strecke am Wasser und im Wald in Prozent. */
   water?: number;
   forest?: number;

@@ -1,5 +1,6 @@
 import { distanceMeters, pathLength } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
+import type { IndexRange } from "@/domain/route-profile";
 import { ROUTE_SOURCE, type DayDistance } from "@/domain/routing";
 import type { RouteKind, StoredRoute } from "@/services/data/routes";
 
@@ -78,8 +79,13 @@ export interface DayPoints {
   points: Coordinates[];
   /** Kilometer der Straßenroute; ohne sie sind die Punkte Luftlinie. */
   roadMeters?: number;
+  ferries?: IndexRange[];
   /** Schotter-Alternative dieses Tages. */
-  alternative?: { points: Coordinates[]; meters: number };
+  alternative?: {
+    points: Coordinates[];
+    meters: number;
+    ferries?: IndexRange[];
+  };
 }
 
 /**
@@ -96,20 +102,54 @@ export function dayLines(
       tripId,
       points: d.road ? d.path : d.waypoints,
       ...(d.road && { roadMeters: d.meters }),
+      ...(d.info?.ferries && { ferries: d.info.ferries }),
       ...(d.alternative && {
         alternative: {
           points: d.alternative.path,
           meters: d.alternative.distanceM ?? pathLength(d.alternative.path),
+          ...(d.alternative.info?.ferries && {
+            ferries: d.alternative.info.ferries,
+          }),
         },
       }),
     }))
     .filter((day) => day.points.length > 1);
 }
 
-export type LineLayer = "days" | RouteKind;
+/** Darunter ist es kein Sprung, nur zwei Punkte am selben Ziel. */
+const TRANSFER_FROM_M = 5000;
+
+export interface Transfer {
+  tripId: string;
+  path: Coordinates[];
+}
+
+/**
+ * Endet ein Tag woanders, als der nächste beginnt, liegt dazwischen eine
+ * Überfahrt (Fähre, Flug, Nachtzug). Fehlt einem der beiden Orte die Lage,
+ * bleibt die Linie weg, statt von einem falschen Ort auszugehen.
+ */
+export function transferLines(
+  legs: Pick<DayDistance, "fromId" | "toId">[],
+  tripId: string,
+  coordinates: Map<string, Coordinates | null>,
+): Transfer[] {
+  let last: string | null = null;
+  return legs.flatMap((leg) => {
+    const from = last && coordinates.get(last);
+    const to = leg.fromId && coordinates.get(leg.fromId);
+    last = leg.toId ?? last;
+    return from && to && distanceMeters(from, to) >= TRANSFER_FROM_M
+      ? [{ tripId, path: [from, to] }]
+      : [];
+  });
+}
+
+export type LineLayer = "days" | "transfer" | RouteKind;
 
 export const LINE_LABELS: Record<LineLayer, string> = {
   days: "Tagesetappen ohne Route (Luftlinie)",
+  transfer: "Überfahrten, z. B. Fähre (Luftlinie)",
   planned: "Geplante Routen",
   alternative: "Alternativrouten",
   actual: "Tatsächliche Routen",
@@ -119,6 +159,24 @@ export interface Line {
   layer: LineLayer;
   path: Coordinates[];
   meters: number;
+  ferries?: IndexRange[];
+}
+
+/** Zerlegt eine Linie in Straßen- und Fährstücke, zum Zeichnen. */
+export function lineParts({ layer, path, ferries = [] }: Line) {
+  if (layer === "transfer") return [{ path, style: "ferry" as const }];
+  const parts: { path: Coordinates[]; style: LineLayer | "ferry" }[] = [];
+  const add = (from: number, to: number, style: LineLayer | "ferry") => {
+    if (to > from) parts.push({ path: path.slice(from, to + 1), style });
+  };
+  let done = 0;
+  for (const [from, to] of ferries) {
+    add(done, from, layer);
+    add(from, to, "ferry");
+    done = to;
+  }
+  add(done, path.length - 1, layer);
+  return parts;
 }
 
 export function visibleLines(
@@ -126,7 +184,13 @@ export function visibleLines(
   routes: StoredRoute[],
   tripId: string,
   layers: LineLayer[],
-  driven: { tripId: string; path: Coordinates[]; meters: number }[] = [],
+  driven: {
+    tripId: string;
+    path: Coordinates[];
+    meters: number;
+    ferries?: IndexRange[];
+  }[] = [],
+  transfers: Transfer[] = [],
 ): Line[] {
   const lines: (Line & { tripId: string })[] = [
     ...days.map((d) => ({
@@ -135,6 +199,7 @@ export function visibleLines(
       tripId: d.tripId,
       path: d.points,
       meters: d.roadMeters ?? pathLength(d.points),
+      ferries: d.ferries,
     })),
     ...days.flatMap((d) =>
       d.alternative
@@ -144,11 +209,17 @@ export function visibleLines(
               tripId: d.tripId,
               path: d.alternative.points,
               meters: d.alternative.meters,
+              ferries: d.alternative.ferries,
             },
           ]
         : [],
     ),
     ...driven.map((d) => ({ ...d, layer: "actual" as const })),
+    ...transfers.map((t) => ({
+      ...t,
+      layer: "transfer" as const,
+      meters: pathLength(t.path),
+    })),
     // Berechnete Routen stecken schon in den Tagen; veraltete bleiben weg.
     ...routes
       .filter((r) => r.source !== ROUTE_SOURCE)
@@ -157,6 +228,7 @@ export function visibleLines(
         tripId: r.tripId,
         path: r.path,
         meters: r.distanceM ?? pathLength(r.path),
+        ferries: r.info?.ferries,
       })),
   ];
   return lines.filter(

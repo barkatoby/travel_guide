@@ -28,6 +28,7 @@ import {
   FALLBACK_COLOR,
   LINE_LABELS,
   NO_CATEGORY,
+  transferLines,
   visibleLines,
   visiblePlaces,
   type LineLayer,
@@ -44,8 +45,12 @@ async function loadMapData(userId: string) {
   ]);
   const plans = await Promise.all(
     trips.map(async (t) => {
-      const { distances, driven } = await getTripDistances(userId, t.id);
-      return { tripId: t.id, distances, driven };
+      const { distances, driven, coordinates } = await getTripDistances(
+        userId,
+        t.id,
+      );
+      const transfers = transferLines(distances, t.id, coordinates);
+      return { tripId: t.id, distances, driven, transfers };
     }),
   );
   const keys = new Map(categories.map((c) => [c.id, c.key]));
@@ -60,8 +65,14 @@ async function loadMapData(userId: string) {
     routes,
     plans,
     days: plans.flatMap((p) => dayLines(p.distances, p.tripId)),
+    transfers: plans.flatMap((p) => p.transfers),
     driven: plans.flatMap((p) =>
-      p.driven.map(({ path, meters }) => ({ tripId: p.tripId, path, meters })),
+      p.driven.map(({ path, meters, info }) => ({
+        tripId: p.tripId,
+        path,
+        meters,
+        ferries: info?.ferries,
+      })),
     ),
   };
 }
@@ -76,6 +87,7 @@ export function MapScreen() {
   const [hidden, setHidden] = useState<string[]>([]);
   const [layers, setLayers] = useState<LineLayer[]>([
     "days",
+    "transfer",
     "planned",
     "alternative",
     "actual",
@@ -112,6 +124,7 @@ export function MapScreen() {
             tripId,
             layers,
             data.data.driven,
+            data.data.transfers,
           )
         : [],
     [data.data, tripId, layers],
@@ -134,8 +147,9 @@ export function MapScreen() {
   const unlocated = data.data.places.filter((p) => !p.coordinates).length;
   const sum = (included: typeof lines) =>
     included.reduce((meters, line) => meters + line.meters, 0);
+  // Überfahrten sind keine Fahrstrecke und zählen nicht mit.
   const total = sum(
-    lines.filter((l) => l.layer !== "alternative" && l.layer !== "actual"),
+    lines.filter((l) => l.layer === "days" || l.layer === "planned"),
   );
   const drivenTotal = sum(lines.filter((l) => l.layer === "actual"));
 

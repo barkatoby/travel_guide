@@ -5,7 +5,9 @@
  */
 import { pathLength } from "./geo";
 import type { Coordinates } from "./places";
+import type { ProfileInfo } from "./route-profile";
 import {
+  needsFerries,
   ROUTE_SOURCE,
   routeKey,
   type ComputedRoute,
@@ -38,6 +40,9 @@ export interface DrivenDay {
   meters: number;
   durationS: number | null;
   path: Coordinates[];
+  info?: ProfileInfo | null;
+  /** Mit Fähre, aber noch ohne ihre Abschnitte: neu rechnen. */
+  stale?: boolean;
 }
 
 type Stop = { dayId: string | null; placeId: string; status?: string };
@@ -121,6 +126,8 @@ export function drivenDays(
           : pathLength(waypoints),
         durationS: road ? route.durationS : null,
         path: road ? route.path : waypoints,
+        ...(road && route.info && { info: route.info }),
+        ...(road && needsFerries(route) && { stale: true }),
       },
     ];
   });

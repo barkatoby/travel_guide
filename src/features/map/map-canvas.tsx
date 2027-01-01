@@ -1,7 +1,11 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import type {
+  FilterSpecification,
+  GeoJSONSource,
+  Map as MapLibreMap,
+} from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { boundsOf, type Bounds } from "@/domain/geo";
 import { useOnline } from "@/features/offline/use-sync-status";
@@ -13,6 +17,7 @@ import { loadStyle, mapProvider } from "@/services/maps/provider";
 import {
   CATEGORY_COLORS,
   FALLBACK_COLOR,
+  lineParts,
   type Line,
   type Located,
 } from "./map-data";
@@ -46,6 +51,8 @@ const collection = (features: GeoJSON.Feature[]) =>
   }) satisfies GeoJSON.FeatureCollection;
 
 const EMPTY = collection([]);
+
+const FERRY_COLOR = "#e8590c";
 
 /** Zeichnet Orte, Linien und Standort. Kennt nur den Adapter, nicht den Anbieter. */
 export function MapCanvas(props: Props) {
@@ -156,13 +163,13 @@ export function MapCanvas(props: Props) {
     set(
       "lines",
       collection(
-        lines.map((line) => ({
+        lines.flatMap(lineParts).map((part) => ({
           type: "Feature",
           geometry: {
             type: "LineString",
-            coordinates: line.path.map((c) => [c.lng, c.lat]),
+            coordinates: part.path.map((c) => [c.lng, c.lat]),
           },
-          properties: { layer: line.layer },
+          properties: { layer: part.style },
         })),
       ),
     );
@@ -227,6 +234,16 @@ export function MapCanvas(props: Props) {
           in der Liste.
         </p>
       )}
+      {lines.some((l) => l.layer === "transfer" || l.ferries?.length) && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span
+            aria-hidden
+            className="w-8 border-t-4 border-dashed"
+            style={{ borderColor: FERRY_COLOR }}
+          />
+          Fähre oder Überfahrt
+        </p>
+      )}
       <RadarControl map={loaded} />
     </div>
   );
@@ -266,6 +283,26 @@ function addLayers(map: MapLibreMap) {
       },
     });
   }
+  // Fähren: orange gestrichelt auf hellem Rand, über den Straßenlinien.
+  const ferry: FilterSpecification = ["==", ["get", "layer"], "ferry"];
+  map.addLayer({
+    id: "line-ferry-casing",
+    type: "line",
+    source: "lines",
+    filter: ferry,
+    paint: { "line-color": "#ffffff", "line-width": 7 },
+  });
+  map.addLayer({
+    id: "line-ferry",
+    type: "line",
+    source: "lines",
+    filter: ferry,
+    paint: {
+      "line-color": FERRY_COLOR,
+      "line-width": 4,
+      "line-dasharray": [1.5, 1],
+    },
+  });
   map.addLayer({
     id: "clusters",
     type: "circle",

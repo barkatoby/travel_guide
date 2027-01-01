@@ -3,6 +3,8 @@ import { dayDistances } from "@/domain/routing";
 import type { StoredRoute } from "@/services/data/routes";
 import {
   dayLines,
+  transferLines,
+  lineParts,
   visibleLines,
   visiblePlaces,
   type MapPlace,
@@ -143,5 +145,79 @@ describe("Linien", () => {
     ]);
     expect(visibleLines(days, [route], "t", ["actual"])).toEqual([]);
     expect(visibleLines(days, [route], "t", ["days"])).toHaveLength(1);
+  });
+});
+
+describe("Überfahrten zwischen zwei Tagen", () => {
+  const coordinates = new Map([
+    ["hafen", { lat: 0, lng: 0 }],
+    ["ankunft", { lat: 0, lng: 2 }],
+    ["steg", { lat: 0, lng: 0.01 }],
+    ["ohne", null],
+  ]);
+  const leg = (fromId: string | null, toId: string | null) => ({
+    fromId,
+    toId,
+  });
+
+  it("zeichnet vom Ende eines Tages zum Start des nächsten", () => {
+    const [line, ...rest] = transferLines(
+      [leg("steg", "hafen"), leg(null, null), leg("ankunft", "ankunft")],
+      "t",
+      coordinates,
+    );
+    expect(rest).toEqual([]);
+    expect(line.tripId).toBe("t");
+    expect(line.path).toEqual([
+      { lat: 0, lng: 0 },
+      { lat: 0, lng: 2 },
+    ]);
+  });
+
+  it("lässt nahe Punkte und Orte ohne Lage weg", () => {
+    expect(
+      transferLines(
+        [leg("hafen", "hafen"), leg("steg", "ohne"), leg("ankunft", "hafen")],
+        "t",
+        coordinates,
+      ),
+    ).toEqual([]);
+  });
+
+  it("ist eine eigene, abschaltbare Ebene", () => {
+    const transfers = transferLines(
+      [leg("steg", "hafen"), leg("ankunft", "ankunft")],
+      "t",
+      coordinates,
+    );
+    expect(
+      visibleLines([], [], "t", ["transfer"], [], transfers),
+    ).toMatchObject([{ layer: "transfer" }]);
+    expect(visibleLines([], [], "t", ["days"], [], transfers)).toEqual([]);
+    expect(visibleLines([], [], "x", ["transfer"], [], transfers)).toEqual([]);
+  });
+});
+
+describe("Fähr-Abschnitte", () => {
+  const path = [0, 1, 2, 3].map((lng) => ({ lat: 0, lng }));
+
+  it("werden aus der Linie herausgeschnitten", () => {
+    const parts = lineParts({
+      layer: "planned",
+      path,
+      meters: 1,
+      ferries: [[1, 2]],
+    });
+    expect(parts.map((p) => [p.style, p.path.map((c) => c.lng)])).toEqual([
+      ["planned", [0, 1]],
+      ["ferry", [1, 2]],
+      ["planned", [2, 3]],
+    ]);
+  });
+
+  it("sehen genauso aus wie Überfahrten zwischen zwei Tagen", () => {
+    expect(
+      lineParts({ layer: "transfer", path, meters: 1 }).map((p) => p.style),
+    ).toEqual(["ferry"]);
   });
 });

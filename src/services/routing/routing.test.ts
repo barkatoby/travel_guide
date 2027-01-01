@@ -41,7 +41,24 @@ describe("Routendienst", () => {
       durationS: 900,
       hasFerry: true,
       unpavedM: 2500,
+      info: { ferries: [] },
     });
+  });
+
+  it("merkt sich die Fähr-Abschnitte", async () => {
+    const trip = {
+      summary: { length: 12.5, time: 900, has_ferry: true },
+      legs: [
+        {
+          shape: "_izlhA~rlgdF_{geC~ywl@",
+          maneuvers: [
+            { ferry: true, begin_shape_index: 0, end_shape_index: 1 },
+          ],
+        },
+      ],
+    };
+    const result = await calculateRoute(request, answer({ trip, edges: [] }));
+    expect(result.info).toEqual({ ferries: [[0, 1]] });
   });
 
   it("wählt für Schotter die kürzeste Strecke", () => {

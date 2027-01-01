@@ -4,7 +4,8 @@
  */
 import { pathLength } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
-import { decodePolyline6, simplify } from "@/domain/routing";
+import type { IndexRange } from "@/domain/route-profile";
+import { decodePolyline6, simplifyWithFerries } from "@/domain/routing";
 import { rateLimited, ServiceError, unavailable } from "./errors";
 import type { RouteRequest, RouteResult } from "./types";
 
@@ -34,7 +35,14 @@ function spaced<T>(task: () => Promise<T>): Promise<T> {
 
 interface Trip {
   summary: { length: number; time: number; has_ferry?: boolean };
-  legs: { shape: string }[];
+  legs: {
+    shape: string;
+    maneuvers?: {
+      ferry?: boolean;
+      begin_shape_index: number;
+      end_shape_index: number;
+    }[];
+  }[];
 }
 
 /** Zusätze für die Varianten sparsamer und schöner Routen. */
@@ -62,7 +70,7 @@ export function valhallaBody(request: RouteRequest, extra?: CostingExtra) {
     costing: "auto",
     costing_options: { auto: autoOptions(request, extra) },
     units: "kilometers",
-    directions_type: "none",
+    directions_type: "maneuvers",
   };
 }
 
@@ -131,7 +139,25 @@ export async function unpavedMeters(
   return Math.round(kilometers * 1000);
 }
 
-export type RawRoute = Omit<RouteResult, "unpavedM" | "info">;
+export type RawRoute = Omit<RouteResult, "unpavedM" | "info"> & {
+  /** Punktnummern im vollen Verlauf. */
+  ferries?: IndexRange[];
+};
+
+/** Verbindet die Teilstrecken und merkt sich, wo eine Fähre fährt. */
+function joinLegs(legs: Trip["legs"]) {
+  const path: Coordinates[] = [];
+  const ferries: IndexRange[] = [];
+  for (const leg of legs) {
+    const offset = path.length;
+    for (const m of leg.maneuvers ?? []) {
+      if (!m.ferry) continue;
+      ferries.push([offset + m.begin_shape_index, offset + m.end_shape_index]);
+    }
+    for (const point of decodePolyline6(leg.shape)) path.push(point);
+  }
+  return { path, ...(ferries.length && { ferries }) };
+}
 
 /** Eine Route mit vollem Verlauf, ohne Auswertung des Schotters. */
 export async function fetchRoute(
@@ -157,7 +183,7 @@ export async function fetchRoute(
   if (!response.ok) throw unavailable(WHAT);
   const { trip } = (await response.json()) as { trip: Trip };
   return {
-    path: trip.legs.flatMap((leg) => decodePolyline6(leg.shape)),
+    ...joinLegs(trip.legs),
     distanceM: Math.round(trip.summary.length * 1000),
     durationS: Math.round(trip.summary.time),
     hasFerry: !!trip.summary.has_ferry,
@@ -169,9 +195,27 @@ export async function calculateRoute(
   fetcher: typeof fetch = fetch,
 ): Promise<RouteResult> {
   const route = await fetchRoute(request, fetcher);
+  const unpavedM = await unpavedMeters(route.path, request, fetcher);
+  return finishRoute(route, unpavedM);
+}
+
+/** Verkleinert den Verlauf und legt die Fähr-Abschnitte zu den Angaben. */
+export function finishRoute(
+  { path, ferries, ...route }: RawRoute,
+  unpavedM: number | null,
+  info?: RouteResult["info"],
+): RouteResult {
+  const small = simplifyWithFerries(path, ferries ?? [], TOLERANCE_M);
   return {
     ...route,
-    path: simplify(route.path, TOLERANCE_M),
-    unpavedM: await unpavedMeters(route.path, request, fetcher),
+    path: small.path,
+    unpavedM,
+    // Auch leer, sonst würde eine Route mit Fähre immer neu geholt.
+    ...((info || ferries || route.hasFerry) && {
+      info: {
+        ...info,
+        ...((ferries || route.hasFerry) && { ferries: small.ferries }),
+      },
+    }),
   };
 }
