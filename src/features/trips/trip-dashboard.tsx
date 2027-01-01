@@ -26,12 +26,7 @@ import { useUser } from "@/features/auth/session";
 import { RouteAttribution } from "@/features/itinerary/route-attribution";
 import { useRouteUpdates } from "@/features/itinerary/use-route-updates";
 import { MapCanvas } from "@/features/map/map-canvas";
-import {
-  dayLines,
-  transferLines,
-  visibleLines,
-  visiblePlaces,
-} from "@/features/map/map-data";
+import { dayLines, visibleLines, visiblePlaces } from "@/features/map/map-data";
 import { WeatherCard } from "@/features/weather/weather-card";
 import {
   formatDate,
@@ -75,6 +70,7 @@ async function load(userId: string, tripId: string) {
   return {
     plan,
     legs,
+    transfers: trip.transfers,
     coordinates,
     names: new Map(places.map((p) => [p.id, p.name])),
     mapPlaces: visiblePlaces(mapped, {
@@ -91,7 +87,7 @@ async function load(userId: string, tripId: string) {
       tripId,
       ["days", "transfer", "planned", "alternative", "actual"],
       [],
-      transferLines(legs, tripId, coordinates),
+      trip.transfers.map(({ path }) => ({ tripId, path })),
     ),
     bookings: bookings.filter((b) => b.status !== "cancelled"),
     activities,
@@ -429,6 +425,8 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
     trip.id,
     query.data?.legs,
     canOnTrip(trip.role, "trip:edit-content"),
+    undefined,
+    query.data?.transfers,
   );
   const today = localToday();
   const progress = tripProgress(trip, today);

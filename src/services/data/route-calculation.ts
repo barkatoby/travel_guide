@@ -8,7 +8,9 @@ import {
   MAX_WAYPOINTS,
   needsFerries,
   ROUTE_SOURCE,
+  transferId,
   type DayDistance,
+  type Transfer,
 } from "@/domain/routing";
 import { emitDataChanged } from "@/lib/data-events";
 import { RequestError, requestRoute } from "../routing/client";
@@ -43,11 +45,31 @@ interface Job {
   day: Pick<DayDistance, "dayId" | "waypoints" | "options">;
   id: string;
   kind: "planned" | "alternative" | "actual";
+  /** Seeweg einer Überfahrt statt Straße. */
+  sea?: boolean;
   key: string;
   unpaved: boolean;
 }
 
-function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
+function jobs(
+  distances: DayDistance[],
+  driven: DrivenDay[],
+  transfers: Transfer[],
+): Job[] {
+  const sea = transfers
+    .filter((t) => !t.known)
+    .map((t): Job => ({
+      day: {
+        dayId: t.dayId,
+        waypoints: t.waypoints,
+        options: { avoidFerries: false, unpaved: false, vehicle: null },
+      },
+      id: transferId(t.dayId),
+      kind: "planned",
+      key: t.key,
+      unpaved: false,
+      sea: true,
+    }));
   const actual = driven.flatMap((day): Job[] =>
     day.key && (!day.road || (day.stale && !recentlyTried(day.key)))
       ? [
@@ -105,7 +127,7 @@ function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
     }
     return [];
   });
-  return [...planned, ...actual];
+  return [...planned, ...actual, ...sea];
 }
 
 async function store(tripId: string, job: Job, result: RouteResult) {
@@ -147,6 +169,7 @@ async function store(tripId: string, job: Job, result: RouteResult) {
 /** Entfernt Routen von Tagen, für die es nichts mehr zu berechnen gibt. */
 async function dropObsolete(
   distances: DayDistance[],
+  transfers: Transfer[],
   routes: { id: string; source: string | null }[],
 ) {
   const without = new Set(
@@ -154,6 +177,10 @@ async function dropObsolete(
       .filter((d) => !d.key)
       .flatMap((d) => [d.dayId, alternativeId(d.dayId)]),
   );
+  const crossed = new Set(transfers.map((t) => t.dayId));
+  for (const day of distances) {
+    if (!crossed.has(day.dayId)) without.add(transferId(day.dayId));
+  }
   await save(
     routes
       .filter((r) => r.source === ROUTE_SOURCE && without.has(r.id))
@@ -181,6 +208,7 @@ async function calculate(tripId: string, job: Job) {
     const result = await requestRoute({
       points: day.waypoints,
       avoidFerries,
+      ...(job.sea && { sea: true }),
       ...(job.unpaved && { unpaved: true }),
       ...(profile && profile !== "fast" && { profile }),
       ...(highlights?.length && { highlights }),
@@ -217,25 +245,28 @@ export async function updateTripRoutes(userId: string, tripId: string) {
   running.add(tripId);
   try {
     const first = await getTripDistances(userId, tripId);
-    let { distances, driven } = first;
-    await dropObsolete(distances, first.routes);
+    let { distances, driven, transfers } = first;
+    await dropObsolete(distances, transfers, first.routes);
     const done = new Set<string>();
     // Nach jeder Route neu lesen: Die Tage können sich inzwischen ändern.
     for (;;) {
       if (!navigator.onLine || pausedUntil > Date.now()) return;
-      const all = jobs(distances, driven).filter(
+      const all = jobs(distances, driven, transfers).filter(
         (j) => !done.has(`${j.id}:${j.key}`) && !routeProblem(j.key),
       );
       // Zuerst alle Tagesrouten, dann Gefahrenes und Alternativen.
       const job =
-        all.find((j) => j.kind === "planned") ??
+        all.find((j) => j.kind === "planned" && !j.sea) ??
         all.find((j) => j.kind === "actual") ??
         all[0];
       if (!job) return;
       done.add(`${job.id}:${job.key}`);
       await calculate(tripId, job);
       await new Promise((resolve) => setTimeout(resolve, SPACING_MS));
-      ({ distances, driven } = await getTripDistances(userId, tripId));
+      ({ distances, driven, transfers } = await getTripDistances(
+        userId,
+        tripId,
+      ));
     }
   } finally {
     running.delete(tripId);

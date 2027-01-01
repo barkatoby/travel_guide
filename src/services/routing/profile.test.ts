@@ -80,6 +80,36 @@ describe("calculateProfileRoute", () => {
   }, 20_000);
 });
 
+describe("Fähren vermeiden", () => {
+  /** Nur die kürzeste Strecke nimmt trotz Verbot die Fähre. */
+  const ferryOnShortest = (async (url: string, init?: { body?: string }) => {
+    if (!url.endsWith("/route")) return service(url, init);
+    const shortest = !!JSON.parse(init!.body!).costing_options.auto.shortest;
+    return Response.json({
+      trip: {
+        summary: {
+          length: shortest ? 10 : 100,
+          time: shortest ? 600 : 3300,
+          has_ferry: shortest,
+        },
+        legs: [{ shape: encode(points.map((p) => [p.lat, p.lng])) }],
+      },
+    });
+  }) as typeof fetch;
+
+  it.each(["eco", "scenic"] as const)(
+    "gilt auch beim Profil %s",
+    async (profile) => {
+      const result = await calculateProfileRoute(
+        { points, avoidFerries: true, profile },
+        { fetcher: ferryOnShortest },
+      );
+      expect(result.hasFerry).toBe(false);
+    },
+    20_000,
+  );
+});
+
 describe("insertVia", () => {
   it("fügt das Zwischenziel an der passenden Stelle ein", () => {
     const via = { lat: 47, lng: 8.3 };

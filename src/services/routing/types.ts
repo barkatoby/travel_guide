@@ -9,6 +9,8 @@ import type {
 export interface RouteRequest {
   points: Coordinates[];
   avoidFerries: boolean;
+  /** Seeweg einer Überfahrt statt Straße. */
+  sea?: boolean;
   /** Kürzeste statt schnellster Strecke, mit mehr Schotter. */
   unpaved?: boolean;
   height?: number;

@@ -116,40 +116,16 @@ export function dayLines(
     .filter((day) => day.points.length > 1);
 }
 
-/** Darunter ist es kein Sprung, nur zwei Punkte am selben Ziel. */
-const TRANSFER_FROM_M = 5000;
-
-export interface Transfer {
+export interface TransferLine {
   tripId: string;
   path: Coordinates[];
-}
-
-/**
- * Endet ein Tag woanders, als der nächste beginnt, liegt dazwischen eine
- * Überfahrt (Fähre, Flug, Nachtzug). Fehlt einem der beiden Orte die Lage,
- * bleibt die Linie weg, statt von einem falschen Ort auszugehen.
- */
-export function transferLines(
-  legs: Pick<DayDistance, "fromId" | "toId">[],
-  tripId: string,
-  coordinates: Map<string, Coordinates | null>,
-): Transfer[] {
-  let last: string | null = null;
-  return legs.flatMap((leg) => {
-    const from = last && coordinates.get(last);
-    const to = leg.fromId && coordinates.get(leg.fromId);
-    last = leg.toId ?? last;
-    return from && to && distanceMeters(from, to) >= TRANSFER_FROM_M
-      ? [{ tripId, path: [from, to] }]
-      : [];
-  });
 }
 
 export type LineLayer = "days" | "transfer" | RouteKind;
 
 export const LINE_LABELS: Record<LineLayer, string> = {
   days: "Tagesetappen ohne Route (Luftlinie)",
-  transfer: "Überfahrten, z. B. Fähre (Luftlinie)",
+  transfer: "Überfahrten, z. B. Fähre",
   planned: "Geplante Routen",
   alternative: "Alternativrouten",
   actual: "Tatsächliche Routen",
@@ -190,7 +166,7 @@ export function visibleLines(
     meters: number;
     ferries?: IndexRange[];
   }[] = [],
-  transfers: Transfer[] = [],
+  transfers: TransferLine[] = [],
 ): Line[] {
   const lines: (Line & { tripId: string })[] = [
     ...days.map((d) => ({

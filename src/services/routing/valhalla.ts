@@ -47,6 +47,7 @@ interface Trip {
 
 /** Zusätze für die Varianten sparsamer und schöner Routen. */
 export interface CostingExtra {
+  use_ferry?: number;
   use_highways?: number;
   use_tolls?: number;
   shortest?: boolean;
@@ -194,9 +195,51 @@ export async function calculateRoute(
   request: RouteRequest,
   fetcher: typeof fetch = fetch,
 ): Promise<RouteResult> {
-  const route = await fetchRoute(request, fetcher);
+  let route = await fetchRoute(request, fetcher);
+  // Die kürzeste Strecke missachtet „Fähren vermeiden“.
+  if (request.unpaved && request.avoidFerries && route.hasFerry) {
+    route = await fetchRoute({ ...request, unpaved: false }, fetcher);
+  }
   const unpavedM = await unpavedMeters(route.path, request, fetcher);
   return finishRoute(route, unpavedM);
+}
+
+/** Mindestanteil auf dem Wasser, sonst ist es keine Überfahrt mit Fähre. */
+const SEA_SHARE = 0.8;
+
+/**
+ * Seeweg zwischen zwei Orten aus den Fährlinien der Karte. Gibt es keinen,
+ * bleibt die Luftlinie (Flug, Nachtzug, unbekannte Fähre).
+ */
+export async function calculateSeaRoute(
+  request: RouteRequest,
+  fetcher: typeof fetch = fetch,
+): Promise<RouteResult> {
+  const { points } = request;
+  const straight: RouteResult = {
+    path: points,
+    distanceM: Math.round(pathLength(points)),
+    durationS: 0,
+    hasFerry: false,
+    unpavedM: null,
+  };
+  let route: RawRoute;
+  try {
+    route = await fetchRoute({ points, avoidFerries: false }, fetcher, {
+      use_ferry: 1,
+      use_highways: 0,
+    });
+  } catch (error) {
+    if (error instanceof ServiceError && error.status === 422) return straight;
+    throw error;
+  }
+  const atSea = (route.ferries ?? []).reduce(
+    (sum, [from, to]) => sum + pathLength(route.path.slice(from, to + 1)),
+    0,
+  );
+  return atSea >= SEA_SHARE * pathLength(route.path)
+    ? finishRoute(route, null)
+    : straight;
 }
 
 /** Verkleinert den Verlauf und legt die Fähr-Abschnitte zu den Angaben. */

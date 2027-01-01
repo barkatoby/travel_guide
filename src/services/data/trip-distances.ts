@@ -1,6 +1,6 @@
 import { drivenDays } from "@/domain/driven";
 import { isRouteProfile, type Highlight } from "@/domain/route-profile";
-import { dayDistances } from "@/domain/routing";
+import { dayDistances, dayTransfers } from "@/domain/routing";
 import { parseTripVehicle } from "@/domain/vehicle";
 import type { Coordinates } from "@/domain/places";
 import type { Row } from "../local-db/db";
@@ -46,6 +46,15 @@ export async function getTripDistances(userId: string, tripId: string) {
       ? [{ name: p.name, ...p.coordinates }]
       : [],
   );
+  const distances = dayDistances(
+    plan.days,
+    plan.places,
+    coordinates,
+    tripRoutes,
+    vehicle,
+    profile,
+    highlights,
+  );
   return {
     plan,
     places,
@@ -60,15 +69,8 @@ export async function getTripDistances(userId: string, tripId: string) {
       tripRoutes,
       vehicle,
     ),
-    distances: dayDistances(
-      plan.days,
-      plan.places,
-      coordinates,
-      tripRoutes,
-      vehicle,
-      profile,
-      highlights,
-    ),
+    distances,
+    transfers: dayTransfers(distances, coordinates, tripRoutes),
     profile,
   };
 }

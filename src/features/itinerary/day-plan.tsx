@@ -85,6 +85,7 @@ export function DayPlan({
     routing.data?.distances,
     canEdit,
     routing.data?.driven,
+    routing.data?.transfers,
   );
   const weather = useDayWeather(tripId, routing.data?.distances, localToday());
   const [error, setError] = useState<string | null>(null);

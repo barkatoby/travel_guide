@@ -7,6 +7,9 @@ import {
   simplify,
   type ComputedRoute,
   isOffroad,
+  dayTransfers,
+  transferId,
+  ROUTE_SOURCE,
 } from "./routing";
 
 const a = { lat: 60, lng: 10 };
@@ -168,5 +171,72 @@ describe("Verlauf", () => {
     expect(simplify(line, 20)).toEqual([a, b]);
     const bend = [a, { lat: 60.5, lng: 10.1 }, b];
     expect(simplify(bend, 20)).toEqual(bend);
+  });
+});
+
+describe("Überfahrten", () => {
+  const coordinates = new Map([
+    ["hafen", { lat: 0, lng: 0 }],
+    ["ankunft", { lat: 0, lng: 2 }],
+    ["steg", { lat: 0, lng: 0.01 }],
+    ["ohne", null],
+  ]);
+  const leg = (dayId: string, fromId: string | null, toId: string | null) => ({
+    dayId,
+    fromId,
+    toId,
+  });
+  const arrival = "0000000c-0000-4000-8000-000000000000";
+  const legs = [
+    leg("a", "steg", "hafen"),
+    leg("b", null, null),
+    leg(arrival, "ankunft", "ankunft"),
+  ];
+
+  it("reicht vom Ende eines Tages zum Start des nächsten", () => {
+    const [transfer, ...rest] = dayTransfers(legs, coordinates, []);
+    expect(rest).toEqual([]);
+    expect(transfer).toMatchObject({ dayId: arrival, known: false });
+    expect(transfer.path).toEqual(transfer.waypoints);
+  });
+
+  it("nimmt den gespeicherten Seeweg, solange die Orte gleich sind", () => {
+    const [{ key }] = dayTransfers(legs, coordinates, []);
+    const path = [
+      { lat: 0, lng: 0 },
+      { lat: 1, lng: 1 },
+      { lat: 0, lng: 2 },
+    ];
+    const stored = {
+      id: transferId(arrival),
+      path,
+      distanceM: 1,
+      durationS: 0,
+      hasFerry: true,
+      source: ROUTE_SOURCE,
+      inputKey: key,
+    };
+    expect(dayTransfers(legs, coordinates, [stored])[0]).toMatchObject({
+      known: true,
+      path,
+    });
+    expect(
+      dayTransfers(legs, coordinates, [{ ...stored, inputKey: "alt" }])[0]
+        .known,
+    ).toBe(false);
+  });
+
+  it("lässt nahe Punkte und Orte ohne Lage weg", () => {
+    expect(
+      dayTransfers(
+        [
+          leg("a", "hafen", "hafen"),
+          leg("b", "steg", "ohne"),
+          leg("c", "ankunft", "hafen"),
+        ],
+        coordinates,
+        [],
+      ),
+    ).toEqual([]);
   });
 });

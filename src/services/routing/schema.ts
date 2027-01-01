@@ -18,6 +18,7 @@ export const routeRequestSchema = z.object({
     // Weiter fährt niemand an einem Tag; die Auswertung bliebe endlos.
     .refine((points) => pathLength(points) <= MAX_DAY_METERS),
   avoidFerries: z.boolean(),
+  sea: z.boolean().optional(),
   unpaved: z.boolean().optional(),
   height: z.number().min(0.5).max(10).optional(),
   width: z.number().min(0.5).max(6).optional(),
