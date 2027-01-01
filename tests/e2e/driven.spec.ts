@@ -63,6 +63,7 @@ test("Gefahrene Etappe erfassen und mit dem Plan vergleichen", async ({
   await dialog(page).getByLabel("Beginn").fill("2026-05-01");
   await dialog(page).getByLabel("Ende").fill("2026-05-01");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Fahrtenbuch" }),
   ).toBeVisible();

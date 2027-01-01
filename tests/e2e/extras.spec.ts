@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  openFromMore,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -133,7 +134,7 @@ test("Tage umstellen, Regionen, Duplizieren und Fotos", async ({
   await expectNoSideScroll(page);
 
   // Foto im Journal, ohne Verbindung vorgemerkt.
-  await page.getByRole("link", { name: "Journal", exact: true }).click();
+  await openFromMore(page, "Journal");
   await expect(page.getByText("Noch keine Einträge.")).toBeVisible();
   const image = await picture(page);
   await context.setOffline(true);

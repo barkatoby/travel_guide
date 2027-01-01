@@ -9,6 +9,7 @@ import { duplicateSchema, tripSchema } from "@/domain/forms";
 import { canOnTrip } from "@/domain/trip-permissions";
 import { formatMoney } from "@/lib/format";
 import { deleteTrip, duplicateTrip, updateTrip } from "@/services/data/trips";
+import { TripAreaLinks } from "./trip-area-links";
 import { TripDashboard } from "./trip-dashboard";
 import { TripMembers } from "./trip-members";
 import { TripFields } from "./trip-fields";
@@ -24,6 +25,7 @@ export function TripOverview({ tripId }: { tripId: string }) {
       {(trip, reload) => (
         <>
           {trip.cover_path && <Cover trip={trip} />}
+          <TripAreaLinks tripId={tripId} />
           <TripDashboard trip={trip} />
           <TripProfileChoice
             trip={trip}

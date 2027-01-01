@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  openFromMore,
 } from "./helpers";
 
 const example = JSON.parse(
@@ -24,7 +25,7 @@ test("Reise importieren und später nur mit Zustimmung ändern", async ({
   await useBlankMap(page);
   await page.goto("/");
   await signIn(page, await createAccount("Kim"));
-  await page.getByRole("link", { name: "Reisen", exact: true }).click();
+  await openFromMore(page, "Alle Reisen");
 
   await choose(page, "Reise importieren", example);
   await page.getByLabel("Erster Tag der Datei").fill("2031-05-01");
@@ -35,7 +36,7 @@ test("Reise importieren und später nur mit Zustimmung ändern", async ({
   await expectNoSideScroll(page);
   await page.getByRole("button", { name: "Übernehmen" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Beispielreise" }),
+    page.getByRole("link", { name: "Beispielreise", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Erste Etappe")).toBeVisible();
 

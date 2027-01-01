@@ -3,46 +3,37 @@
 import {
   CalendarDays,
   House,
-  Luggage,
   Map as MapIcon,
   MapPin,
-  Settings,
+  Menu,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { menuEntry } from "@/domain/navigation";
 import { cn } from "@/lib/utils";
+import { BackButton } from "./back-button";
 
-/**
- * Ein Menüpunkt erscheint, sobald sein Bereich funktioniert
- * (docs/DEVELOPMENT_ROADMAP.md).
- */
+/** Fünf Knöpfe; alles Weitere steht unter „Mehr“. */
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/", label: "Übersicht", icon: House },
-  { href: "/reisen", label: "Reisen", icon: Luggage },
-  { href: "/karte", label: "Karte", icon: MapIcon },
+  { href: "/", label: "Heute", icon: House },
   { href: "/planung", label: "Tagesplan", icon: CalendarDays },
-  { href: "/orte", label: "Orte", icon: MapPin },
-  { href: "/einstellungen", label: "Einstellungen", icon: Settings },
+  { href: "/karte", label: "Karte", icon: MapIcon },
+  { href: "/reise-orte", label: "Orte", icon: MapPin },
+  { href: "/mehr", label: "Mehr", icon: Menu },
 ];
-
-function activeHref(pathname: string) {
-  if (pathname.endsWith("/planung")) return "/planung";
-  if (pathname === "/fahrzeug") return "/einstellungen";
-  return ITEMS.findLast((item) => pathname.startsWith(item.href))?.href;
-}
 
 function NavList({ current }: { current?: string }) {
   return (
-    <ul className="grid grid-cols-6 md:flex md:flex-col md:gap-1">
+    <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1">
       {ITEMS.map(({ href, label, icon: Icon }) => (
         <li key={href}>
           <Link
             href={href}
             aria-current={current === href ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[0.65rem] text-muted-foreground md:min-h-10 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted-foreground md:min-h-10 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
               "hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-primary",
             )}
           >
@@ -56,7 +47,7 @@ function NavList({ current }: { current?: string }) {
 }
 
 function CurrentNav() {
-  return <NavList current={activeHref(usePathname())} />;
+  return <NavList current={menuEntry(usePathname())} />;
 }
 
 export function AppShell({
@@ -90,6 +81,9 @@ export function AppShell({
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col gap-6 px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12"
       >
         {banner}
+        <Suspense fallback={null}>
+          <BackButton />
+        </Suspense>
         {children}
       </main>
     </div>

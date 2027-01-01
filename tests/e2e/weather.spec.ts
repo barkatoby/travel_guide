@@ -25,6 +25,7 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
   await dialog(page).getByLabel("Beginn").fill("2031-05-01");
   await dialog(page).getByLabel("Ende").fill("2031-05-01");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const weather = page.getByRole("region", { name: "Wetter" });
   await expect(weather).toContainText("Orte mit Koordinaten");
   const tripUrl = page.url();

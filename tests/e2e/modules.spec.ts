@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  openFromMore,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -71,7 +72,7 @@ test("Aktivität mit GPX, Buchung und Stellplatz, auch ohne Verbindung", async (
   expect((await download).suggestedFilename()).toBe("Gratweg.gpx");
   await expectNoSideScroll(page);
 
-  await page.getByRole("link", { name: "Buchungen", exact: true }).click();
+  await openFromMore(page, "Buchungen");
   await page.getByRole("button", { name: "Neue Buchung" }).click();
   await dialog(page).getByLabel("Bezeichnung").fill("Hütte am Pass");
   await dialog(page).getByLabel("Preis").fill("89,50");
