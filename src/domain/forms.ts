@@ -227,6 +227,7 @@ export const expenseSchema = z.object({
   description: optionalText(500),
   paid_by: optionalId,
   visibility: z.enum(["shared", "private"]),
+  booking_id: optionalId.optional(),
 });
 
 /** Ausgabe samt Aufteilung; `split` füllt das Formular aus seinem Zustand. */

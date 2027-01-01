@@ -5,7 +5,7 @@ import { tripBudget } from "@/domain/budget-plan";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ErrorState, Loading } from "@/components/states";
-import { categoryLabel, summarize } from "@/domain/budget";
+import { addByCategory, categoryLabel, summarize } from "@/domain/budget";
 import { doneCount } from "@/domain/checklist";
 import { formatDistance } from "@/domain/geo";
 import {
@@ -38,6 +38,7 @@ import {
 import { useQuery } from "@/lib/use-query";
 import { getLatestRates } from "@/services/rates/client";
 import { listChecklist } from "@/services/data/checklist";
+import { getBookedCosts } from "@/services/data/booked";
 import { listExpenses } from "@/services/data/expenses";
 import {
   listActivities,
@@ -88,6 +89,7 @@ async function load(userId: string, tripId: string) {
     bookings: bookings.filter((b) => b.status !== "cancelled"),
     activities,
     expenses,
+    booked: await getBookedCosts(bookings, expenses),
     packing,
     todos,
   };
@@ -347,12 +349,16 @@ function Appointments({
 function Costs({ trip, data }: { trip: TripWithRole; data: Data }) {
   const sum = summarize(data.expenses, HOME_CURRENCY);
   const money = (value: number) => formatMoney(value, HOME_CURRENCY);
+  const booked = data.booked.total;
   const spent = sum.shared + sum.personal;
+  const used = spent + booked;
+  const byCategory = addByCategory(sum.byCategory, data.booked.byCategory);
   const budget = tripBudget(trip);
   return (
     <Card title="Kosten" href={`/reisen/${trip.id}/budget`} link="Zum Budget">
       <p>
         {money(spent)} ausgegeben
+        {booked > 0 && `, ${money(booked)} gebucht`}
         {budget !== null && ` von ${money(budget)} Budget`}
       </p>
       {budget !== null && budget > 0 && (
@@ -361,20 +367,20 @@ function Costs({ trip, data }: { trip: TripWithRole; data: Data }) {
           aria-label="Verbrauchtes Budget"
           aria-valuemin={0}
           aria-valuemax={budget}
-          aria-valuenow={Math.min(spent, budget)}
+          aria-valuenow={Math.min(used, budget)}
           className="h-2 overflow-hidden rounded-full bg-muted"
         >
           <div
             className="h-full bg-primary"
             style={{
-              width: `${Math.min(100, (spent / budget) * 100)}%`,
+              width: `${Math.min(100, (used / budget) * 100)}%`,
             }}
           />
         </div>
       )}
-      {sum.byCategory.length > 0 && (
+      {byCategory.length > 0 && (
         <dl className="grid grid-cols-[1fr_max-content] gap-x-4 gap-y-1 text-sm">
-          {sum.byCategory.map(([key, value]) => (
+          {byCategory.map(([key, value]) => (
             <div key={key} className="contents">
               <dt>{categoryLabel(key)}</dt>
               <dd className="text-right">{money(value)}</dd>
@@ -382,9 +388,10 @@ function Costs({ trip, data }: { trip: TripWithRole; data: Data }) {
           ))}
         </dl>
       )}
-      {sum.unconverted.length > 0 && (
+      {sum.unconverted.length + data.booked.unconverted > 0 && (
         <p className="text-sm text-muted-foreground">
-          Ohne Wechselkurs nicht mitgerechnet: {sum.unconverted.length}
+          Ohne Wechselkurs nicht mitgerechnet:{" "}
+          {sum.unconverted.length + data.booked.unconverted}
         </p>
       )}
     </Card>
@@ -462,8 +469,11 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
           }
         />
         <Stat
-          name="Ausgaben"
-          value={formatMoney(spent.shared + spent.personal, HOME_CURRENCY)}
+          name="Kosten"
+          value={formatMoney(
+            spent.shared + spent.personal + data.booked.total,
+            HOME_CURRENCY,
+          )}
         />
       </dl>
 

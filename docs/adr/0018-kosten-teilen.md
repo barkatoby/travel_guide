@@ -18,3 +18,4 @@ Wunsch des Auftraggebers. Rückzahlungen nutzen so Rechte, Abgleich, Währung un
 
 - Die Datenbank prüft nicht, ob die Anteile den Betrag ergeben, weil jede Zeile einzeln abgeglichen wird. Die Abrechnung lässt unpassende Ausgaben weg und nennt sie.
 - Nur Mitglieder mit Konto können zahlen und Anteile tragen.
+- Nachtrag (01.01.2027): Bestätigte Buchungen mit Preis zählen im Budget als „gebucht, noch offen“. Eine gemeinsame Ausgabe kann über `expenses.booking_id` als Zahlung einer Buchung gelten und wird dann abgezogen, damit nichts doppelt zählt; in anderer Währung ersetzt sie die Buchung ganz. In die Abrechnung geht erst die Ausgabe ein, weil eine Buchung nicht sagt, wer bezahlt hat.

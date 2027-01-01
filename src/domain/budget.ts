@@ -1,5 +1,7 @@
 /** Auswertung der Reisekosten (Lastenheft, Abschnitt 3.8). Rechnet in Cent. */
 
+import { HOME_CURRENCY } from "./rates";
+
 export const EXPENSE_CATEGORIES = {
   fuel: "Kraftstoff",
   ferry: "Fähren",
@@ -28,6 +30,8 @@ export interface Expense {
   /** Rückzahlung zwischen Mitreisenden, keine Reisekosten. */
   isRepayment: boolean;
   shares: Share[];
+  /** Buchung, die mit dieser Ausgabe bezahlt wird. */
+  bookingId?: string | null;
 }
 
 export interface Share {
@@ -191,4 +195,84 @@ export function summarize(expenses: Expense[], currency: string): Summary {
     })),
     unconverted,
   };
+}
+
+export interface PricedBooking {
+  id: string;
+  title: string;
+  kind: string;
+  status: string;
+  price: number | null;
+  currency: string | null;
+}
+
+/** Bestätigte Buchung, die noch nicht (ganz) als Ausgabe erfasst ist. */
+export interface BookedCost {
+  id: string;
+  title: string;
+  category: ExpenseCategory;
+  /** Offener Betrag in der Währung der Buchung. */
+  open: number;
+  currency: string;
+}
+
+const bookingCategory = (kind: string): ExpenseCategory =>
+  kind === "accommodation" || kind === "ferry" || kind === "activity"
+    ? kind
+    : "other";
+
+export function addByCategory(
+  ...lists: [string, number][][]
+): [string, number][] {
+  const cents = new Map<string, number>();
+  for (const [category, value] of lists.flat()) {
+    cents.set(category, (cents.get(category) ?? 0) + Math.round(value * 100));
+  }
+  return [...cents].map(([category, value]) => [category, value / 100]);
+}
+
+/**
+ * Was laut Buchungen an Kosten feststeht. Gemeinsame Ausgaben, die zu einer
+ * Buchung gehören, ziehen sich ab, damit nichts doppelt zählt. In anderer
+ * Währung ersetzt die Ausgabe die Buchung ganz: Der Kurs am Zahltag weicht ab.
+ */
+export function bookedCosts(
+  bookings: PricedBooking[],
+  expenses: Expense[],
+  rates: Record<string, number | null>,
+) {
+  const items: BookedCost[] = [];
+  const amounts: [string, number][] = [];
+  let unconverted = 0;
+  for (const booking of bookings) {
+    if (booking.status !== "confirmed" || booking.price === null) continue;
+    const currency = booking.currency ?? HOME_CURRENCY;
+    const paid = expenses.filter(
+      (e) =>
+        e.bookingId === booking.id &&
+        e.visibility === "shared" &&
+        !e.isRepayment,
+    );
+    const cents = paid.some((e) => e.currency !== currency)
+      ? 0
+      : Math.round(Number(booking.price) * 100) -
+        paid.reduce((sum, e) => sum + Math.round(e.amount * 100), 0);
+    if (cents <= 0) continue;
+    const category = bookingCategory(booking.kind);
+    const open = cents / 100;
+    items.push({
+      id: booking.id,
+      title: booking.title,
+      category,
+      open,
+      currency,
+    });
+    const rate = currency === HOME_CURRENCY ? 1 : (rates[currency] ?? null);
+    if (rate === null) unconverted++;
+    else amounts.push([category, Math.round(cents * rate) / 100]);
+  }
+  const byCategory = addByCategory(amounts);
+  const total =
+    byCategory.reduce((sum, [, v]) => sum + Math.round(v * 100), 0) / 100;
+  return { items, byCategory, total, unconverted };
 }

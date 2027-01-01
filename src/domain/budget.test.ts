@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildShares, splitEvenly, summarize, type Expense } from "./budget";
+import {
+  buildShares,
+  splitEvenly,
+  summarize,
+  type Expense,
+  addByCategory,
+  bookedCosts,
+} from "./budget";
 
 const expense = (values: Partial<Expense>): Expense => ({
   id: crypto.randomUUID(),
@@ -118,5 +125,104 @@ describe("Rückzahlungen", () => {
       "EUR",
     );
     expect(result).toMatchObject({ shared: 0, byPerson: [], byCategory: [] });
+  });
+});
+
+describe("gebuchte Kosten", () => {
+  const ferry = {
+    id: "b1",
+    title: "Fähre",
+    kind: "ferry",
+    status: "confirmed",
+    price: 500,
+    currency: "EUR",
+  };
+  const payment = (fields: Partial<Expense>): Expense => ({
+    id: "e1",
+    category: "ferry",
+    amount: 500,
+    currency: "EUR",
+    exchangeRate: null,
+    date: "2031-01-01",
+    visibility: "shared",
+    paidBy: "a",
+    isRepayment: false,
+    shares: [],
+    bookingId: "b1",
+    ...fields,
+  });
+
+  it("zählt eine bestätigte Buchung mit Preis in ihrer Kategorie", () => {
+    const result = bookedCosts([ferry], [], {});
+    expect(result.total).toBe(500);
+    expect(result.byCategory).toEqual([["ferry", 500]]);
+    expect(result.items.map((i) => i.open)).toEqual([500]);
+  });
+
+  it("zählt nur Bestätigtes mit Preis", () => {
+    const result = bookedCosts(
+      [
+        { ...ferry, status: "planned" },
+        { ...ferry, id: "b2", status: "requested" },
+        { ...ferry, id: "b3", status: "cancelled" },
+        { ...ferry, id: "b4", price: null },
+      ],
+      [],
+      {},
+    );
+    expect(result.total).toBe(0);
+    expect(result.items).toEqual([]);
+  });
+
+  it("zählt nicht doppelt, wenn die Zahlung als Ausgabe erfasst ist", () => {
+    expect(bookedCosts([ferry], [payment({})], {}).total).toBe(0);
+  });
+
+  it("zählt nach einer Anzahlung nur den Rest", () => {
+    expect(bookedCosts([ferry], [payment({ amount: 100 })], {}).total).toBe(
+      400,
+    );
+  });
+
+  it("wird durch eine Zahlung in anderer Währung ersetzt", () => {
+    const paid = payment({ amount: 40, currency: "NOK", exchangeRate: 0.1 });
+    expect(bookedCosts([ferry], [paid], {}).total).toBe(0);
+  });
+
+  it("lässt private Ausgaben und Rückzahlungen außer Acht", () => {
+    const result = bookedCosts(
+      [ferry],
+      [
+        payment({ visibility: "private" }),
+        payment({ id: "e2", isRepayment: true }),
+      ],
+      {},
+    );
+    expect(result.total).toBe(500);
+  });
+
+  it("rechnet Fremdwährung um und meldet fehlende Kurse", () => {
+    const nok = { ...ferry, kind: "rail", price: 1000, currency: "NOK" };
+    expect(bookedCosts([nok], [], { NOK: 0.1 }).byCategory).toEqual([
+      ["other", 100],
+    ]);
+    const missing = bookedCosts([nok], [], {});
+    expect(missing.total).toBe(0);
+    expect(missing.unconverted).toBe(1);
+  });
+
+  it("legt die Kategorien mit den Ausgaben zusammen", () => {
+    expect(
+      addByCategory(
+        [
+          ["fuel", 50],
+          ["ferry", 10.1],
+        ],
+        [["ferry", 0.2]],
+      ),
+    ).toEqual([
+      ["fuel", 50],
+      ["ferry", 10.3],
+    ]);
   });
 });
