@@ -1,5 +1,6 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
 import { Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
@@ -107,6 +108,18 @@ export function Bookings({ trip }: { trip: TripWithRole }) {
               </Field>
             </div>
             <Field
+              label="Link"
+              hint="Zum Beispiel die Seite des Campingplatzes."
+              error={errors.url}
+            >
+              <Input
+                name="url"
+                inputMode="url"
+                autoCapitalize="none"
+                defaultValue={booking?.url ?? ""}
+              />
+            </Field>
+            <Field
               label="Buchungsnummer"
               hint="Alle Mitglieder der Reise können sie sehen."
               error={errors.reference}
@@ -156,6 +169,17 @@ export function Bookings({ trip }: { trip: TripWithRole }) {
                     .filter(Boolean)
                     .join(", ")}
                 </p>
+              )}
+              {b.url && /^https?:\/\//i.test(b.url) && (
+                <a
+                  href={b.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex max-w-full items-center gap-1 text-sm underline"
+                >
+                  <span className="truncate">{new URL(b.url).hostname}</span>
+                  <ExternalLink aria-hidden className="size-4 shrink-0" />
+                </a>
               )}
               {editable && (
                 <div className="mt-2 flex gap-2">

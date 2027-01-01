@@ -5,6 +5,7 @@ import {
   tripSchema,
   vehicleSchema,
   budgetPlanSchema,
+  bookingSchema,
 } from "./forms";
 
 const trip = {
@@ -119,5 +120,33 @@ describe("budgetPlanSchema", () => {
     expect(budgetPlanSchema.safeParse({ ...empty, fuel: "-1" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("Link einer Buchung", () => {
+  const url = (value: string) =>
+    bookingSchema.shape.url.safeParse(value) as {
+      success: boolean;
+      data?: string | null;
+    };
+
+  it("nimmt http und https und ergänzt ein fehlendes https", () => {
+    expect(url("http://beispiel.de/a?b=1").data).toBe(
+      "http://beispiel.de/a?b=1",
+    );
+    expect(url(" beispiel.de/platz ").data).toBe("https://beispiel.de/platz");
+    expect(url("").data).toBeNull();
+  });
+
+  it("lehnt andere Schemata und Text ab", () => {
+    for (const value of [
+      "javascript:alert(1)",
+      "data:text/html,x",
+      "ftp://beispiel.de",
+      "nur text",
+      "https://",
+    ]) {
+      expect(url(value).success, value).toBe(false);
+    }
   });
 });

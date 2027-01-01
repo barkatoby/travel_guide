@@ -36,7 +36,15 @@ test("Gebuchtes zählt im Budget und nach der Zahlung nicht doppelt", async ({
   await dialog(page).getByLabel("Art").selectOption("ferry");
   await dialog(page).getByLabel("Status").selectOption("confirmed");
   await dialog(page).getByLabel("Preis").fill("500");
+  await dialog(page).getByLabel("Link").fill("javascript:alert(1)");
+  await dialog(page).getByRole("button", { name: "Buchung speichern" }).click();
+  await expect(dialog(page)).toContainText("Internetadresse");
+  await dialog(page).getByLabel("Link").fill("beispiel.de/faehre");
   await save(page, "Buchung speichern");
+  await expect(page.getByRole("link", { name: "beispiel.de" })).toHaveAttribute(
+    "href",
+    "https://beispiel.de/faehre",
+  );
 
   await openFromMore(page, "Budget");
   const booked = page.getByRole("region", { name: "Gebucht" });
