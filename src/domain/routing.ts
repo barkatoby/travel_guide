@@ -1,5 +1,5 @@
 /** Regeln für berechnete Straßenrouten (ADR 0011). */
-import { distanceMeters, formatDistance } from "./geo";
+import { distanceMeters, formatDistance, pathLength } from "./geo";
 import { formatDuration } from "./gpx";
 import type { Coordinates } from "./places";
 import { dayLegs, type Leg, type RouteDay } from "./overview";
@@ -13,6 +13,13 @@ import { alongPath } from "./scenery";
 import type { TripVehicle } from "./vehicle";
 
 export const ROUTE_SOURCE = "valhalla";
+/**
+ * Ab dieser Luftlinie rechnet der Server nur eine Route ohne Auswertung: Mehr
+ * schafft er nicht in den 30 Sekunden, die eine Anfrage dauern darf.
+ */
+const LONG_DAY_M = 250_000;
+export const isLongDay = (points: Coordinates[]) =>
+  pathLength(points) > LONG_DAY_M;
 /** Mehr Stationen nimmt der Routendienst nicht in einer Anfrage. */
 export const MAX_WAYPOINTS = 20;
 /** Ab diesem Mehr an Schotter lohnt sich die Alternative. */
@@ -158,7 +165,7 @@ export function dayDistances(
     ].find(fits);
     const road = !!route;
     const alternativeKey =
-      key && profile === "fast" && !options.unpaved
+      key && profile === "fast" && !options.unpaved && !isLongDay(waypoints)
         ? routeKey(waypoints, { ...options, unpaved: true })
         : null;
     const other = alternativeKey

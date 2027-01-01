@@ -5,7 +5,11 @@
 import { pathLength } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
 import type { IndexRange } from "@/domain/route-profile";
-import { decodePolyline6, simplifyWithFerries } from "@/domain/routing";
+import {
+  decodePolyline6,
+  isLongDay,
+  simplifyWithFerries,
+} from "@/domain/routing";
 import { rateLimited, ServiceError, unavailable } from "./errors";
 import type { RouteRequest, RouteResult } from "./types";
 
@@ -200,7 +204,9 @@ export async function calculateRoute(
   if (request.unpaved && request.avoidFerries && route.hasFerry) {
     route = await fetchRoute({ ...request, unpaved: false }, fetcher);
   }
-  const unpavedM = await unpavedMeters(route.path, request, fetcher);
+  const unpavedM = isLongDay(request.points)
+    ? null
+    : await unpavedMeters(route.path, request, fetcher);
   return finishRoute(route, unpavedM);
 }
 

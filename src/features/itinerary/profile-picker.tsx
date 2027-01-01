@@ -52,6 +52,11 @@ export function ProfilePicker({
 
 /** Was für die gewählte Route spricht, in einer Zeile. */
 export function profileSummary(profile: RouteProfile, info: ProfileInfo) {
+  if (info.long) {
+    return info.maxKmh
+      ? `Lange Etappe: mit höchstens ${info.maxKmh} km/h gerechnet, ohne Varianten.`
+      : "Lange Etappe: schnellste Route, ohne Varianten.";
+  }
   if (profile === "eco") {
     const parts = [
       info.savedPercent &&

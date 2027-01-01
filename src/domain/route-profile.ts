@@ -40,6 +40,8 @@ export interface ProfileInfo {
   maxKmh?: number;
   /** Geschätzte Ersparnis gegenüber der schnellsten Route in Prozent. */
   savedPercent?: number;
+  /** Zu lang, um Varianten zu vergleichen. */
+  long?: boolean;
   /** Wasser und Wald ließen sich nicht prüfen. */
   unrated?: boolean;
 }

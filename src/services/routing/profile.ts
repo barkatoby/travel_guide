@@ -12,7 +12,7 @@ import {
   type Highlight,
   type ProfileInfo,
 } from "@/domain/route-profile";
-import { MAX_WAYPOINTS } from "@/domain/routing";
+import { isLongDay, MAX_WAYPOINTS } from "@/domain/routing";
 import { alongPath } from "@/domain/scenery";
 import { viewpointsIn } from "../discovery/geoapify-places";
 import { sceneryAlong } from "./scenery";
@@ -238,10 +238,32 @@ async function scenic(
   );
 }
 
+/**
+ * Lange Etappen: eine Anfrage, sparsam mit gedrosseltem Tempo, sonst die
+ * schnellste Route. Mehr passt nicht in die Laufzeit des Servers.
+ */
+async function long(request: RouteRequest, fetcher: typeof fetch) {
+  const maxKmh =
+    request.profile === "eco"
+      ? Math.min(request.topSpeed ?? ECO_SPEED_KMH, ECO_SPEED_KMH)
+      : undefined;
+  const route = await fetchRoute(
+    maxKmh ? { ...request, topSpeed: maxKmh } : request,
+    fetcher,
+  );
+  return finishRoute(route, null, {
+    long: true,
+    ...(maxKmh && maxKmh !== request.topSpeed && { maxKmh }),
+  });
+}
+
 export function calculateProfileRoute(
   request: RouteRequest,
   deps: Deps = {},
 ): Promise<RouteResult> {
+  if (isLongDay(request.points)) {
+    return long(request, deps.fetcher ?? fetch);
+  }
   return request.profile === "scenic"
     ? scenic(request, deps)
     : eco(request, deps.fetcher ?? fetch);
