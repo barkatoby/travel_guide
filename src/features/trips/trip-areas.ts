@@ -18,7 +18,7 @@ export const TRIP_AREAS = [
   {
     key: "sights",
     path: "/sehenswuerdigkeiten",
-    label: "Sehenswürdigkeiten",
+    label: "Entdecken",
     icon: Camera,
   },
   { key: "budget", path: "/budget", label: "Budget", icon: Wallet },

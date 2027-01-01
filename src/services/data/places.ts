@@ -279,6 +279,7 @@ export async function removeAssessment(placeId: string) {
         research_summary: null,
         researched_at: null,
         confidence: null,
+        research_rating: null,
         verification_status:
           place?.verification_status === "researched"
             ? "unverified"
@@ -286,5 +287,25 @@ export async function removeAssessment(placeId: string) {
       },
     },
     ...sources.map((s) => markDeleted("sources", s.id)),
+  ]);
+}
+
+/** Ordnet den Ort der Reise einem Tag zu, hinter die vorhandenen Stopps. */
+export async function addToDay(linkId: string, dayId: string) {
+  const db = await localDb();
+  const stops = (await all(db, "trip_places")).filter(
+    (l) => l.trip_day_id === dayId && l.id !== linkId,
+  );
+  await save([
+    {
+      table: "trip_places",
+      id: linkId,
+      action: "update",
+      fields: {
+        trip_day_id: dayId,
+        position: Math.max(-1, ...stops.map((l) => l.position)) + 1,
+        planning_status: "planned",
+      },
+    },
   ]);
 }

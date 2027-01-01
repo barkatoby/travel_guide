@@ -119,6 +119,8 @@ Format Version 1 der App, maßgeblich ist der Abschnitt "Dateiformat" in `docs/s
       "summary": "1 bis 1500 Zeichen, reiner Text",
       "researched_at": "JJJJ-MM-TT",
       "confidence": "high | medium | low",
+      "rating": 4,
+      "activity": "hiking",
       "sources": [
         {
           "url": "https://...",
@@ -135,6 +137,8 @@ Format Version 1 der App, maßgeblich ist der Abschnitt "Dateiformat" in `docs/s
 - `category`: `sight`, `nature`, `accommodation`, `camping`, `activity`, `food`, `supply`, `transport`, `other`. Freistehen ist `camping`, Wandern und Offroad sind `activity`.
 - `location`: `{"lat": …, "lon": …, "source_url": "https://…"}` nur, wenn eine gelesene Quelle die Koordinaten nennt, sonst `null`. Nie aus dem Gedächtnis.
 - `confidence` (optional, wird in der App angezeigt): Stufen wie in travel-research.
+- `rating` (1 bis 5): deine Einschätzung, wie sehr sich der Ort für diese Reise lohnt, aus den gelesenen Quellen und in „Lohnt sich“ begründet. Nie die Sterne eines Portals abschreiben. Bei zu dünner Grundlage weglassen.
+- `activity` (nur bei `category: activity`): `hiking`, `mountaineering`, `kayak`, `rafting`, `canyoning`, `riding`, `whale_watching`, `cycling`, `fishing`, `sightseeing`, `nature`, `other`.
 - `sources`: 1 bis 10, nur Seiten, die du geöffnet hast. `official` ist nur bei Behörden, Wegehaltern, Parks und Betreibern `true`.
 - Ein Ort ohne belastbare Quelle kommt nicht in die Datei, sondern in den Bericht.
 

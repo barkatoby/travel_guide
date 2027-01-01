@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  categoryOf,
   dedupeSights,
   distanceToPath,
+  filterSights,
+  kindFor,
+  ratingOf,
   searchCircles,
   sightList,
   type FoundSight,
@@ -85,14 +89,16 @@ describe("dedupeSights", () => {
   });
 });
 
-describe("sightList", () => {
+describe("sightList und filterSights", () => {
   const saved = {
     id: "p1",
+    placeId: "p1",
     name: "Låtefossen",
     kind: "nature" as const,
     coordinates: { lat: 60.01, lng: 6.5 },
     sourceUrls: ["https://www.openstreetmap.org/node/1"],
     dayId: null,
+    rating: null,
   };
   const far = found({
     name: "Fern",
@@ -107,9 +113,13 @@ describe("sightList", () => {
     wikipedia: null,
     sourceUrl: null,
   });
+  const names = (
+    list: ReturnType<typeof sightList>,
+    filter: Parameters<typeof filterSights>[1] = {},
+  ) => filterSights(list, filter).map((s) => s.name);
 
   it("zeigt Gespeichertes einmal und übernimmt die Einträge des Fundes", () => {
-    const list = sightList([saved], [found()], line, {});
+    const list = sightList([saved], [found()], line);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({
       placeId: "p1",
@@ -119,32 +129,66 @@ describe("sightList", () => {
   });
 
   it("liest den Wikidata-Eintrag aus den Quellen", () => {
-    const list = sightList(
+    const [entry] = sightList(
       [{ ...saved, sourceUrls: ["https://www.wikidata.org/wiki/Q5"] }],
       [],
       line,
-      {},
     );
-    expect(list[0].wikidata).toBe("Q5");
+    expect(entry.wikidata).toBe("Q5");
   });
 
-  it("filtert Funde, nie Gespeichertes", () => {
-    const names = (filter: Parameters<typeof sightList>[3]) =>
-      sightList([], [found(), far, unknown], line, filter).map((s) => s.name);
-    expect(names({ notableOnly: true, withinM: 3000 })).toEqual(["Låtefossen"]);
-    expect(names({ kind: "viewpoint" })).toEqual([]);
-    expect(
-      sightList([saved], [], line, { withinM: 10, kind: "viewpoint" }),
-    ).toHaveLength(1);
+  it("filtert nach Kategorie, Sternen, Abstand und Kleinkram", () => {
+    const kayak = {
+      ...saved,
+      id: "p2",
+      placeId: "p2",
+      name: "Paddeln",
+      kind: "kayak" as const,
+      sourceUrls: [],
+      rating: { stars: 4, own: false },
+    };
+    const list = sightList([kayak], [found(), far, unknown], line);
+    expect(names(list, { category: "water" })).toEqual(["Paddeln"]);
+    expect(names(list, { minStars: 4 })).toEqual(["Paddeln"]);
+    expect(names(list, { minStars: 5 })).toEqual([]);
+    expect(names(list, { withinM: 3000, notableOnly: true })).toEqual([
+      "Paddeln",
+      "Låtefossen",
+    ]);
   });
 
-  it("behält Wasserfälle ohne Eintrag", () => {
-    const fall = found({ wikidata: null, wikipedia: null });
-    expect(sightList([], [fall], line, { notableOnly: true })).toHaveLength(1);
+  it("stellt gute Bewertungen vor kurze Wege", () => {
+    const list = sightList(
+      [{ ...saved, name: "Bewertet", rating: { stars: 3, own: true } }],
+      [far],
+      line,
+    );
+    expect(names(list)).toEqual(["Bewertet", "Fern"]);
   });
 
-  it("sortiert nach Abstand", () => {
-    const list = sightList([], [far, found()], line, {});
-    expect(list.map((s) => s.name)).toEqual(["Låtefossen", "Fern"]);
+  it("behält Einträge ohne Lage beim Abstandsfilter", () => {
+    const list = sightList(
+      [{ ...saved, coordinates: null, placeId: null }],
+      [],
+      line,
+    );
+    expect(names(list, { withinM: 10 })).toEqual(["Låtefossen"]);
+  });
+});
+
+describe("Art und Sterne", () => {
+  it("ordnet Aktivitäten und Orte ein", () => {
+    expect(kindFor("rafting", "activity")).toBe("rafting");
+    expect(categoryOf("rafting")).toBe("water");
+    expect(kindFor("nature", "activity")).toBe("wildlife");
+    expect(kindFor(null, "nature")).toBe("nature");
+    expect(kindFor(null, "activity")).toBe("activity");
+    expect(kindFor(null, "camping")).toBeNull();
+  });
+
+  it("zieht eigene Sterne der Einschätzung vor", () => {
+    expect(ratingOf(2, 5)).toEqual({ stars: 2, own: true });
+    expect(ratingOf(null, 5)).toEqual({ stars: 5, own: false });
+    expect(ratingOf(null, null)).toBeNull();
   });
 });

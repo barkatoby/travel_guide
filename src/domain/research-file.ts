@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isStorable } from "./text";
+import { ACTIVITY_KINDS } from "./travel-modules";
 
 /** Dateiformat der Recherche (Entwurf „Orte finden“, Version 1). */
 export const RESEARCH_FORMAT = "travel-guide-research";
@@ -47,6 +48,16 @@ export const entrySchema = z.object({
   summary: text(z.string().trim().min(1).max(1500)),
   researched_at: date,
   confidence: z.enum(["high", "medium", "low"]).optional(),
+  /** Claudes Einschätzung in Sternen, keine Bewertung eines Portals. */
+  rating: z.number().int().min(1).max(5).optional(),
+  activity: z
+    .enum(
+      Object.keys(ACTIVITY_KINDS) as [
+        keyof typeof ACTIVITY_KINDS,
+        ...(keyof typeof ACTIVITY_KINDS)[],
+      ],
+    )
+    .optional(),
   sources: z
     .array(
       z.object({

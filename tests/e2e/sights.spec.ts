@@ -28,7 +28,7 @@ const pixel = Buffer.from(
   "base64",
 );
 
-test("Sehenswürdigkeiten entlang der Strecke mit Foto und Karte", async ({
+test("Entdecken: filtern, Eintrag öffnen, bewerten und einplanen", async ({
   page,
 }) => {
   await blankMap(page);
@@ -84,7 +84,7 @@ test("Sehenswürdigkeiten entlang der Strecke mit Foto und Karte", async ({
   const tripUrl = page.url();
 
   // Ohne Stationen gibt es keine Strecke.
-  await openFromMore(page, "Sehenswürdigkeiten");
+  await openFromMore(page, "Entdecken");
   await expect(page.getByText("braucht ein Reisetag einen Ort")).toBeVisible();
 
   await page.goto(`${tripUrl}/orte`);
@@ -96,6 +96,10 @@ test("Sehenswürdigkeiten entlang der Strecke mit Foto und Karte", async ({
 
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  // Erst wenn die Orte geladen sind, stehen sie auch im Dialog zur Wahl.
+  await expect(
+    page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen"),
+  ).toContainText("Startplatz");
   await page.getByRole("button", { name: "Tag 1 bearbeiten" }).click();
   await dialog(page).getByLabel("Start").selectOption({ label: "Startplatz" });
   await dialog(page).getByRole("button", { name: "Tag speichern" }).click();
@@ -103,25 +107,55 @@ test("Sehenswürdigkeiten entlang der Strecke mit Foto und Karte", async ({
 
   await page.goto(`${tripUrl}/sehenswuerdigkeiten`);
   await page
-    .getByRole("button", { name: "Entlang der Strecke suchen" })
+    .getByRole("button", { name: "Sehenswertes an der Strecke suchen" })
     .click();
-  const list = page.getByRole("list", { name: "Sehenswürdigkeiten" });
-  const card = list.getByRole("listitem").filter({ hasText: "Testfall" });
-  await expect(card).toContainText("Wasserfall");
-  // Fotos laden erst in Sichtweite.
-  await card.scrollIntoViewIfNeeded();
-  await expect(card).toContainText("Luftlinie von der Strecke (Tag 1)");
-  await expect(card.getByRole("img", { name: "Testfall" })).toBeVisible();
-  await expect(card).toContainText("Ada · CC0");
-  await expect(card.getByRole("link", { name: "Wikipedia" })).toHaveAttribute(
+  const list = page.getByRole("list", { name: "Einträge" });
+  const row = list.getByRole("listitem").filter({ hasText: "Testfall" });
+  await expect(row).toContainText("Wasserfall");
+  await expect(row).toContainText("zur Strecke");
+  await expect(row).toContainText("noch nicht bewertet");
+  // Links gibt es erst im Eintrag.
+  await expect(page.getByRole("link", { name: "Wikipedia" })).toHaveCount(0);
+  await expectNoSideScroll(page);
+
+  // Kategorie- und Sternefilter.
+  const kayak = page.getByRole("button", { name: "Kajak & Wasser" });
+  await kayak.click();
+  await expect(page.getByText("Nichts passt zu den Filtern.")).toBeVisible();
+  await page.getByRole("button", { name: "Alle", exact: true }).click();
+  await page.getByLabel("Bewertung").selectOption("4");
+  await expect(page.getByText("Nichts passt zu den Filtern.")).toBeVisible();
+  await page.getByLabel("Bewertung").selectOption("0");
+
+  // Detailansicht mit Foto und Links, zurück über den Browser.
+  await row.getByRole("button").click();
+  await expect(page.getByRole("heading", { name: "Testfall" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Testfall" })).toBeVisible();
+  await expect(page.getByText("Ada · CC0")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Wikipedia" })).toHaveAttribute(
     "href",
     "https://de.wikipedia.org/wiki/Testfall",
   );
-  await card.getByRole("button", { name: "Auf Karte zeigen" }).click();
+  await page.getByRole("button", { name: "Auf Karte zeigen" }).click();
   await expectNoSideScroll(page);
+  await page.goBack();
+  await expect(row).toBeVisible();
+  // Auch der Knopf der App führt vom Eintrag zur Liste.
+  await row.getByRole("button").click();
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await expect(row).toBeVisible();
 
-  await card.getByRole("button", { name: "Vormerken" }).click();
-  await expect(card).toContainText("gespeichert");
-  await expect(card.getByRole("link", { name: "Zum Ort" })).toBeVisible();
-  await expect(list.getByRole("heading")).toHaveCount(1);
+  // Eigene Sterne speichern den Fund.
+  await row.getByRole("button").click();
+  await page.getByRole("button", { name: "4 von 5 Sternen vergeben" }).click();
+  await expect(page.getByText("deine Wertung")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Zum Ort" })).toBeVisible();
+  await page.getByRole("button", { name: "Zu Tag 1 hinzufügen" }).click();
+  await expect(
+    page.getByRole("button", { name: "Steht an Tag 1" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByLabel("Bewertung").selectOption("4");
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(row).toContainText("deine Wertung");
 });
