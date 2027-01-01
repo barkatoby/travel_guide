@@ -12,13 +12,14 @@ import {
   type Highlight,
   type ProfileInfo,
 } from "@/domain/route-profile";
-import { MAX_WAYPOINTS, simplify } from "@/domain/routing";
+import { MAX_WAYPOINTS } from "@/domain/routing";
 import { alongPath } from "@/domain/scenery";
 import { viewpointsIn } from "../discovery/geoapify-places";
 import { sceneryAlong } from "./scenery";
 import type { RouteRequest, RouteResult } from "./types";
 import {
   fetchRoute,
+  finishRoute,
   unpavedMeters,
   type CostingExtra,
   type RawRoute,
@@ -60,19 +61,18 @@ async function candidates(
 }
 
 const finish = async (
-  { request, extra, path, ...route }: Candidate,
+  { request, extra, ...route }: Candidate,
   info: ProfileInfo,
   fetcher: typeof fetch,
   unpavedM?: number | null,
-): Promise<RouteResult> => ({
-  ...route,
-  path: simplify(path, 20),
-  unpavedM:
+): Promise<RouteResult> =>
+  finishRoute(
+    route,
     unpavedM !== undefined
       ? unpavedM
-      : await unpavedMeters(path, request, fetcher, extra),
-  info,
-});
+      : await unpavedMeters(route.path, request, fetcher, extra),
+    info,
+  );
 
 async function eco(request: RouteRequest, fetcher: typeof fetch) {
   const capped = {

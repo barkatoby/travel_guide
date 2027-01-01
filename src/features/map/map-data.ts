@@ -1,5 +1,6 @@
 import { distanceMeters, pathLength } from "@/domain/geo";
 import type { Coordinates } from "@/domain/places";
+import type { IndexRange } from "@/domain/route-profile";
 import { ROUTE_SOURCE, type DayDistance } from "@/domain/routing";
 import type { RouteKind, StoredRoute } from "@/services/data/routes";
 
@@ -78,8 +79,13 @@ export interface DayPoints {
   points: Coordinates[];
   /** Kilometer der Straßenroute; ohne sie sind die Punkte Luftlinie. */
   roadMeters?: number;
+  ferries?: IndexRange[];
   /** Schotter-Alternative dieses Tages. */
-  alternative?: { points: Coordinates[]; meters: number };
+  alternative?: {
+    points: Coordinates[];
+    meters: number;
+    ferries?: IndexRange[];
+  };
 }
 
 /**
@@ -96,10 +102,14 @@ export function dayLines(
       tripId,
       points: d.road ? d.path : d.waypoints,
       ...(d.road && { roadMeters: d.meters }),
+      ...(d.info?.ferries && { ferries: d.info.ferries }),
       ...(d.alternative && {
         alternative: {
           points: d.alternative.path,
           meters: d.alternative.distanceM ?? pathLength(d.alternative.path),
+          ...(d.alternative.info?.ferries && {
+            ferries: d.alternative.info.ferries,
+          }),
         },
       }),
     }))
@@ -149,6 +159,24 @@ export interface Line {
   layer: LineLayer;
   path: Coordinates[];
   meters: number;
+  ferries?: IndexRange[];
+}
+
+/** Zerlegt eine Linie in Straßen- und Fährstücke, zum Zeichnen. */
+export function lineParts({ layer, path, ferries = [] }: Line) {
+  if (layer === "transfer") return [{ path, style: "ferry" as const }];
+  const parts: { path: Coordinates[]; style: LineLayer | "ferry" }[] = [];
+  const add = (from: number, to: number, style: LineLayer | "ferry") => {
+    if (to > from) parts.push({ path: path.slice(from, to + 1), style });
+  };
+  let done = 0;
+  for (const [from, to] of ferries) {
+    add(done, from, layer);
+    add(from, to, "ferry");
+    done = to;
+  }
+  add(done, path.length - 1, layer);
+  return parts;
 }
 
 export function visibleLines(
@@ -156,7 +184,12 @@ export function visibleLines(
   routes: StoredRoute[],
   tripId: string,
   layers: LineLayer[],
-  driven: { tripId: string; path: Coordinates[]; meters: number }[] = [],
+  driven: {
+    tripId: string;
+    path: Coordinates[];
+    meters: number;
+    ferries?: IndexRange[];
+  }[] = [],
   transfers: Transfer[] = [],
 ): Line[] {
   const lines: (Line & { tripId: string })[] = [
@@ -166,6 +199,7 @@ export function visibleLines(
       tripId: d.tripId,
       path: d.points,
       meters: d.roadMeters ?? pathLength(d.points),
+      ferries: d.ferries,
     })),
     ...days.flatMap((d) =>
       d.alternative
@@ -175,6 +209,7 @@ export function visibleLines(
               tripId: d.tripId,
               path: d.alternative.points,
               meters: d.alternative.meters,
+              ferries: d.alternative.ferries,
             },
           ]
         : [],
@@ -193,6 +228,7 @@ export function visibleLines(
         tripId: r.tripId,
         path: r.path,
         meters: r.distanceM ?? pathLength(r.path),
+        ferries: r.info?.ferries,
       })),
   ];
   return lines.filter(

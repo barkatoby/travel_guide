@@ -67,7 +67,12 @@ async function loadMapData(userId: string) {
     days: plans.flatMap((p) => dayLines(p.distances, p.tripId)),
     transfers: plans.flatMap((p) => p.transfers),
     driven: plans.flatMap((p) =>
-      p.driven.map(({ path, meters }) => ({ tripId: p.tripId, path, meters })),
+      p.driven.map(({ path, meters, info }) => ({
+        tripId: p.tripId,
+        path,
+        meters,
+        ferries: info?.ferries,
+      })),
     ),
   };
 }

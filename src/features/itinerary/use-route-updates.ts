@@ -21,9 +21,10 @@ export function useRouteUpdates(
     distances &&
     [
       ...distances.map(
-        (d) => `${d.dayId}:${d.key}:${d.road}:${d.alternativeChecked}`,
+        (d) =>
+          `${d.dayId}:${d.key}:${d.road}:${d.alternativeChecked}:${d.hasFerry}`,
       ),
-      ...driven.map((d) => `${d.dayId}:${d.key}:${d.road}`),
+      ...driven.map((d) => `${d.dayId}:${d.key}:${d.road}:${d.stale}`),
     ].join(" ");
 
   useEffect(() => {

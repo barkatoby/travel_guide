@@ -56,6 +56,7 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
           durationS: 5400,
           hasFerry: true,
           unpavedM: body.unpaved ? 9000 : 0,
+          info: { ferries: [[0, 1]] },
         },
       },
     });

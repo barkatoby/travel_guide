@@ -3,7 +3,12 @@ import { formatDistance } from "./geo";
 import { formatDuration } from "./gpx";
 import type { Coordinates } from "./places";
 import { dayLegs, type Leg, type RouteDay } from "./overview";
-import type { Highlight, ProfileInfo, RouteProfile } from "./route-profile";
+import type {
+  Highlight,
+  IndexRange,
+  ProfileInfo,
+  RouteProfile,
+} from "./route-profile";
 import { alongPath } from "./scenery";
 import type { TripVehicle } from "./vehicle";
 
@@ -274,3 +279,29 @@ export function simplify(path: Coordinates[], toleranceM: number) {
   }
   return path.filter((_, i) => keep.has(i));
 }
+
+/** Vereinfacht, ohne die Punkte zu verlieren, an denen Fähren an- und ablegen. */
+export function simplifyWithFerries(
+  path: Coordinates[],
+  ferries: IndexRange[],
+  toleranceM: number,
+): { path: Coordinates[]; ferries: IndexRange[] } {
+  const cuts = [...new Set([0, ...ferries.flat(), path.length - 1])].sort(
+    (a, b) => a - b,
+  );
+  const result = path.slice(0, 1);
+  const moved = new Map([[0, 0]]);
+  for (let i = 1; i < cuts.length; i++) {
+    const part = path.slice(cuts[i - 1], cuts[i] + 1);
+    result.push(...simplify(part, toleranceM).slice(1));
+    moved.set(cuts[i], result.length - 1);
+  }
+  return {
+    path: result,
+    ferries: ferries.map(([from, to]) => [moved.get(from)!, moved.get(to)!]),
+  };
+}
+
+/** Routen mit Fähre von früher wissen noch nicht, wo sie fährt. */
+export const needsFerries = (route: Pick<ComputedRoute, "hasFerry" | "info">) =>
+  route.hasFerry && !route.info?.ferries;

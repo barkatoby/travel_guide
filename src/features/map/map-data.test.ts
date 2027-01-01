@@ -4,6 +4,7 @@ import type { StoredRoute } from "@/services/data/routes";
 import {
   dayLines,
   transferLines,
+  lineParts,
   visibleLines,
   visiblePlaces,
   type MapPlace,
@@ -194,5 +195,29 @@ describe("Überfahrten zwischen zwei Tagen", () => {
     ).toMatchObject([{ layer: "transfer" }]);
     expect(visibleLines([], [], "t", ["days"], [], transfers)).toEqual([]);
     expect(visibleLines([], [], "x", ["transfer"], [], transfers)).toEqual([]);
+  });
+});
+
+describe("Fähr-Abschnitte", () => {
+  const path = [0, 1, 2, 3].map((lng) => ({ lat: 0, lng }));
+
+  it("werden aus der Linie herausgeschnitten", () => {
+    const parts = lineParts({
+      layer: "planned",
+      path,
+      meters: 1,
+      ferries: [[1, 2]],
+    });
+    expect(parts.map((p) => [p.style, p.path.map((c) => c.lng)])).toEqual([
+      ["planned", [0, 1]],
+      ["ferry", [1, 2]],
+      ["planned", [2, 3]],
+    ]);
+  });
+
+  it("sehen genauso aus wie Überfahrten zwischen zwei Tagen", () => {
+    expect(
+      lineParts({ layer: "transfer", path, meters: 1 }).map((p) => p.style),
+    ).toEqual(["ferry"]);
   });
 });

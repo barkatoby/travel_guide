@@ -6,6 +6,7 @@ import { drivenId, type DrivenDay } from "@/domain/driven";
 import {
   alternativeId,
   MAX_WAYPOINTS,
+  needsFerries,
   ROUTE_SOURCE,
   type DayDistance,
 } from "@/domain/routing";
@@ -26,8 +27,9 @@ let pauseMessage = "";
 const running = new Set<string>();
 /** Ausfälle in Folge; erst der zweite hält alles an. */
 let outages = 0;
-/** Routen ohne Schotterangabe nicht sofort noch einmal holen. */
-const untraced = new Map<string, number>();
+/** Unvollständige Routen nicht sofort noch einmal holen. */
+const incomplete = new Map<string, number>();
+const recentlyTried = (key: string) => (incomplete.get(key) ?? 0) >= Date.now();
 
 export function routeProblem(key: string | null): string | null {
   if (!key) return null;
@@ -47,7 +49,7 @@ interface Job {
 
 function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
   const actual = driven.flatMap((day): Job[] =>
-    day.key && !day.road
+    day.key && (!day.road || (day.stale && !recentlyTried(day.key)))
       ? [
           {
             day,
@@ -64,12 +66,12 @@ function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
       const { unpaved } = day.options;
       return [{ day, id: day.dayId, kind: "planned", key: day.key, unpaved }];
     }
-    // Ohne Schotterangabe lässt sich nichts vergleichen: nachholen.
+    // Ohne Schotterangabe lässt sich nichts vergleichen, ohne Fähr-Abschnitte
+    // nicht zeichnen: beides nachholen.
     if (
       day.road &&
-      day.alternativeKey &&
-      day.unpavedM === null &&
-      (untraced.get(day.key!) ?? 0) < Date.now()
+      ((day.alternativeKey && day.unpavedM === null) || needsFerries(day)) &&
+      !recentlyTried(day.key!)
     ) {
       return [
         {
@@ -77,12 +79,20 @@ function jobs(distances: DayDistance[], driven: DrivenDay[]): Job[] {
           id: day.dayId,
           kind: "planned",
           key: day.key!,
-          unpaved: false,
+          unpaved: day.options.unpaved,
         },
       ];
     }
     // Die Alternative erst, wenn die Route des Tages steht.
-    if (day.road && day.alternativeKey && !day.alternativeChecked) {
+    const staleAlternative =
+      day.alternative &&
+      needsFerries(day.alternative) &&
+      !recentlyTried(day.alternativeKey!);
+    if (
+      day.road &&
+      day.alternativeKey &&
+      (!day.alternativeChecked || staleAlternative)
+    ) {
       return [
         {
           day,
@@ -181,8 +191,8 @@ async function calculate(tripId: string, job: Job) {
       }),
     });
     outages = 0;
-    if (result.unpavedM === null) {
-      untraced.set(key, Date.now() + RETRY_AFTER_MS);
+    if (result.unpavedM === null || needsFerries(result)) {
+      incomplete.set(key, Date.now() + RETRY_AFTER_MS);
     }
     await store(tripId, job, result);
   } catch (error) {
