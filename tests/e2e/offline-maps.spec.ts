@@ -49,6 +49,7 @@ async function planTrip(page: Page) {
   await dialog(page).getByLabel("Beginn").fill(day);
   await dialog(page).getByLabel("Ende").fill(day);
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Kartentour" }),
   ).toBeVisible();

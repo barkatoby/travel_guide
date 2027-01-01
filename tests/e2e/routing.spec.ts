@@ -115,6 +115,7 @@ test("Suche, Fahrzeug und Straßenroute", async ({ page }) => {
   await dialog(page).getByLabel("Beginn").fill("2031-05-01");
   await dialog(page).getByLabel("Ende").fill("2031-05-01");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Routentour" }),
   ).toBeVisible();

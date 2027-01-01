@@ -3,6 +3,8 @@
 import { Suspense, useSyncExternalStore } from "react";
 import { Loading, PageHeader } from "@/components/states";
 import { Start } from "@/features/dashboard/start";
+import { MoreScreen } from "@/features/menu/more-screen";
+import { CurrentPlaces } from "@/features/trips/current-places";
 import { MapScreen } from "@/features/map/map-screen";
 import { SyncScreen } from "@/features/offline/sync-screen";
 import { PlaceBrowser } from "@/features/places/place-browser";
@@ -64,6 +66,10 @@ function view(path: string) {
       );
     case "karte":
       return <MapScreen />;
+    case "mehr":
+      return <MoreScreen />;
+    case "reise-orte":
+      return <CurrentPlaces />;
     case "planung":
       return <CurrentPlan />;
     case "abgleich":

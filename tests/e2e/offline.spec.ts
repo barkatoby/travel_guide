@@ -35,6 +35,7 @@ test("Ohne Verbindung starten, ändern und später abgleichen", async ({
   await page.getByRole("button", { name: "Neue Reise" }).click();
   await dialog(page).getByLabel("Name").fill("Flugmodus");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(title(page, "Flugmodus")).toBeVisible();
   const tripUrl = page.url();
   const tripId = tripUrl.split("/").pop()!;

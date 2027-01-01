@@ -8,6 +8,7 @@ async function createTrip(page: Page, name: string) {
   await page.getByRole("button", { name: "Neue Reise" }).click();
   await dialog(page).getByLabel("Name").fill(name);
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   return page.url();
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backTarget, parentPath, visit } from "./navigation";
+import { backTarget, menuEntry, parentPath, visit } from "./navigation";
 
 describe("Zurück-Knopf", () => {
   it("führt zur zuvor besuchten Seite", () => {
@@ -23,5 +23,20 @@ describe("Zurück-Knopf", () => {
     expect(parentPath("/fahrzeug")).toBe("/einstellungen");
     expect(parentPath("/karte?reise=a")).toBe("/");
     expect(parentPath("/reisen")).toBe("/");
+  });
+});
+
+describe("Untere Leiste", () => {
+  it("markiert den passenden Knopf", () => {
+    expect(menuEntry("/")).toBe("/");
+    expect(menuEntry("/reisen/a/planung")).toBe("/planung");
+    expect(menuEntry("/reisen/a/orte")).toBe("/reise-orte");
+    expect(menuEntry("/orte/b")).toBe("/reise-orte");
+    expect(menuEntry("/reisen/a/budget")).toBe("/mehr");
+    expect(menuEntry("/einstellungen")).toBe("/mehr");
+  });
+
+  it("merkt sich Weiterleitungen nicht", () => {
+    expect(visit(["/"], "/planung")).toEqual(["/"]);
   });
 });
