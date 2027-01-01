@@ -1,6 +1,7 @@
 import {
   Backpack,
   CalendarDays,
+  Camera,
   ListChecks,
   MapPin,
   Mountain,
@@ -14,6 +15,12 @@ import {
 export const TRIP_AREAS = [
   { key: "plan", path: "/planung", label: "Tagesplan", icon: CalendarDays },
   { key: "places", path: "/orte", label: "Orte", icon: MapPin },
+  {
+    key: "sights",
+    path: "/sehenswuerdigkeiten",
+    label: "Sehenswürdigkeiten",
+    icon: Camera,
+  },
   { key: "budget", path: "/budget", label: "Budget", icon: Wallet },
   { key: "bookings", path: "/buchungen", label: "Buchungen", icon: Ticket },
   {

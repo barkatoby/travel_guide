@@ -25,6 +25,9 @@ describe("Schutz-Header", () => {
       "https://api.open-meteo.com",
       "https://api.rainviewer.com",
       "https://tilecache.rainviewer.com",
+      "https://www.wikidata.org",
+      "https://commons.wikimedia.org",
+      "https://upload.wikimedia.org",
       "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/",
     ]);
   });
