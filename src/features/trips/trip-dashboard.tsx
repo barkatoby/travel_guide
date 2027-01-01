@@ -4,6 +4,7 @@ import Link from "next/link";
 import { tripBudget } from "@/domain/budget-plan";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { CollapsibleCard } from "@/components/collapsible-card";
 import { ErrorState, Loading } from "@/components/states";
 import { addByCategory, categoryLabel, summarize } from "@/domain/budget";
 import { doneCount } from "@/domain/checklist";
@@ -249,11 +250,32 @@ function Days({
       .filter(Boolean);
     return names.join(" → ");
   };
+  // Zugeklappt steht der heutige oder nächste Reisetag da.
+  const next = data.plan.days.findIndex((d) => d.date >= today);
   return (
-    <Card
+    <CollapsibleCard
+      name="days"
       title="Tagesplan"
-      href={`${base}/planung`}
-      link="Bearbeiten und Details"
+      summary={
+        next < 0
+          ? `${data.plan.days.length} Reisetage`
+          : [
+              `Tag ${next + 1}`,
+              data.plan.days[next].title,
+              formatDate(data.plan.days[next].date),
+              route(data.legs[next]),
+            ]
+              .filter(Boolean)
+              .join(" · ")
+      }
+      action={
+        <Link
+          href={`${base}/planung`}
+          className="shrink-0 py-2 text-sm underline"
+        >
+          Bearbeiten und Details
+        </Link>
+      }
     >
       {data.plan.days.length === 0 ? (
         <p className="text-muted-foreground">
@@ -298,7 +320,7 @@ function Days({
           })}
         </ol>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }
 

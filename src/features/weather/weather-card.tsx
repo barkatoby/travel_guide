@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { createElement, useCallback, useEffect, useState } from "react";
+import { CollapsibleCard } from "@/components/collapsible-card";
 import { Button } from "@/components/ui/button";
 import type { Coordinates } from "@/domain/places";
 import {
@@ -260,16 +261,19 @@ export function WeatherCard({
     });
   }
   const outside = found.find((f) => !f.isTravelDay);
+  const first = rows[0];
   const fetched = data ?? here.data;
 
   return (
-    <section
-      aria-label="Wetter"
-      className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl">Wetter</h2>
-        {stations.length > 0 && (
+    <CollapsibleCard
+      name="weather"
+      title="Wetter"
+      summary={
+        first &&
+        `${first.name}, ${first.when}: ${round(first.day.minC)} / ${round(first.day.maxC)}°, ${conditionLabel(first.day.code)}`
+      }
+      action={
+        stations.length > 0 && (
           <Button
             variant="ghost"
             onClick={() => {
@@ -284,9 +288,9 @@ export function WeatherCard({
             />
             Aktualisieren
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {!here.day && (
         <Button variant="outline" className="self-start" onClick={here.locate}>
           <LocateFixed aria-hidden /> Wetter an meinem Standort
@@ -331,6 +335,6 @@ export function WeatherCard({
         </a>{" "}
         (CC BY 4.0).
       </p>
-    </section>
+    </CollapsibleCard>
   );
 }
