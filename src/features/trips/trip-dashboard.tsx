@@ -131,12 +131,27 @@ function Card({
   );
 }
 
-function Stat({ name, value }: { name: string; value: string }) {
+/** Kennzahl als Kachel; ein Tipp auf die ganze Fläche öffnet den Bereich. */
+function Stat({
+  name,
+  value,
+  href,
+}: {
+  name: string;
+  value: string;
+  href: string;
+}) {
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border bg-card px-4 py-3">
+    <div className="relative flex min-w-0 flex-col rounded-xl border bg-card px-4 py-3 hover:bg-accent">
       <dt className="text-sm text-muted-foreground">{name}</dt>
       <dd className="font-display text-xl font-medium break-words text-primary">
-        {value}
+        <Link
+          href={href}
+          aria-label={`${name}: ${value}`}
+          className="after:absolute after:inset-0 after:rounded-xl"
+        >
+          {value}
+        </Link>
       </dd>
     </div>
   );
@@ -438,6 +453,7 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
         className="grid grid-cols-2 gap-3 lg:grid-cols-4"
       >
         <Stat
+          href={`${base}/planung`}
           name={progress.today ? "Verbleibende Tage" : "Dauer"}
           value={
             progress.today
@@ -449,9 +465,11 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
         />
         <Stat
           name="Nächstes Ziel"
+          href={destination ? `/orte/${destination}` : `${base}/planung`}
           value={(destination && data.names.get(destination)) || "–"}
         />
         <Stat
+          href={`/karte?reise=${trip.id}`}
           name={
             (progress.today ? "Strecke bis heute" : "Strecke") +
             totalNote(
@@ -470,6 +488,7 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
         />
         <Stat
           name="Kosten"
+          href={`${base}/budget`}
           value={formatMoney(
             spent.shared + spent.personal + data.booked.total,
             HOME_CURRENCY,
