@@ -1,10 +1,15 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createAccount, expectNoSideScroll, signIn } from "./helpers";
+import {
+  createAccount,
+  expectNoSideScroll,
+  signIn,
+  openFromMore,
+} from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
 
 async function createTrip(page: Page, name: string) {
-  await page.getByRole("link", { name: "Reisen", exact: true }).click();
+  await openFromMore(page, "Alle Reisen");
   await expect(
     page.getByRole("heading", { name: "Meine Reisen" }),
   ).toBeVisible();
@@ -14,6 +19,7 @@ async function createTrip(page: Page, name: string) {
   await dialog(page).getByLabel("Ende").fill("2031-05-03");
   await dialog(page).getByLabel("Budget").fill("1500,50");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 }
 
@@ -217,9 +223,9 @@ test("Stopps ziehen, auch auf einen anderen Tag", async ({ page }) => {
   await expectNoSideScroll(page);
 
   await page.goto("/");
-  await expect(page.getByLabel("Stand Testreise Ziehen")).toContainText(
-    "0 bestätigt, 0 offen",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Testreise Ziehen" }),
+  ).toBeVisible();
 });
 
 test("Fremde sehen nichts, Eingaben werden geprüft", async ({ page }) => {
@@ -237,7 +243,7 @@ test("Fremde sehen nichts, Eingaben werden geprüft", async ({ page }) => {
   await expect(dialog(page).getByRole("alert")).toHaveText("Bitte ausfüllen.");
   await page.keyboard.press("Escape");
 
-  await page.getByRole("link", { name: "Einstellungen" }).click();
+  await openFromMore(page, "Einstellungen");
   await page.getByRole("button", { name: "Abmelden", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
 });

@@ -4,6 +4,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  openFromMore,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -21,12 +22,13 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
   await dialog(page).getByLabel("Beginn").fill("2031-05-01");
   await dialog(page).getByLabel("Ende").fill("2031-05-03");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const today = page.getByRole("region", { name: "Heute" });
   await expect(today).toContainText("Start in");
   await expectNoSideScroll(page);
   const tripUrl = page.url();
 
-  await page.getByRole("link", { name: "Packliste", exact: true }).click();
+  await openFromMore(page, "Packliste");
   await page.getByLabel("Gegenstand").fill("Regenjacke");
   await page.getByLabel("Gruppe (optional)").fill("Kleidung");
   await page.getByRole("button", { name: "Hinzufügen" }).click();
@@ -34,7 +36,7 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
   await expect(page.getByText("1 von 1 gepackt")).toBeVisible();
   await expectNoSideScroll(page);
 
-  await page.getByRole("link", { name: "Offen", exact: true }).click();
+  await openFromMore(page, "Offen");
   await page.getByRole("textbox", { name: "Punkt" }).fill("Fähre prüfen");
   await page.getByRole("button", { name: "Hinzufügen" }).click();
   await expect(page.getByLabel("Fähre prüfen", { exact: true })).toBeVisible();
@@ -47,5 +49,27 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
     page.getByRole("region", { name: "Offene Punkte" }),
   ).toContainText("Fähre prüfen");
   await expectNoSideScroll(page);
+
+  // Beim Öffnen erscheint gleich das Dashboard der anstehenden Reise.
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Übersichtsreise" }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Heute" })).toBeVisible();
+  const back = page.getByRole("button", { name: "Zurück" });
+  await expect(back).toHaveCount(0);
+
+  await openFromMore(page, "Packliste");
+  await expect(
+    page
+      .getByRole("heading", { name: "Packliste" })
+      .or(page.getByLabel("Gegenstand"))
+      .first(),
+  ).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/mehr$/);
+  await back.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(back).toHaveCount(0);
   expect(errors).toEqual([]);
 });

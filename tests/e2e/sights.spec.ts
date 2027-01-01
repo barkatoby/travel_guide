@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   createAccount,
   expectNoSideScroll,
+  openFromMore,
   signIn,
   useBlankMap as blankMap,
 } from "./helpers";
@@ -83,7 +84,7 @@ test("Sehenswürdigkeiten entlang der Strecke mit Foto und Karte", async ({
   const tripUrl = page.url();
 
   // Ohne Stationen gibt es keine Strecke.
-  await page.goto(`${tripUrl}/sehenswuerdigkeiten`);
+  await openFromMore(page, "Sehenswürdigkeiten");
   await expect(page.getByText("braucht ein Reisetag einen Ort")).toBeVisible();
 
   await page.goto(`${tripUrl}/orte`);

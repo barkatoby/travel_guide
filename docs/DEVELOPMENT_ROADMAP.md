@@ -13,7 +13,7 @@
 
 ## Was umgesetzt ist
 
-- Übersicht über die aktuellen Reisen mit Aktivitäten, Buchungen, Ausgaben und Offline-Stand.
+- Übersicht über die aktuellen Reisen mit Aktivitäten, Buchungen, Ausgaben und Offline-Stand. Seit dem Menüumbau ist die Startseite das Dashboard der anstehenden Reise; diese Übersicht erscheint nur ohne eine solche.
 - Anmeldung, Reisen mit Rollen und Einladung per Link, Regionen, Titelbild, Duplizieren.
 - Orte mit Region und Fotos, Kategorien, Filtern, Quellen, persönlichen Angaben und Übernachtungsangaben; Suche in der Nähe und Import recherchierter Einschätzungen ([ADR 0013](adr/0013-recherche-im-projekt.md)).
 - Sehenswürdigkeiten je Reisetag: gespeicherte Ziele und Funde entlang der Strecke, mit Fotos von Wikimedia, Karte und Fahrweg ([Entwurf](superpowers/specs/2027-01-01-sehenswuerdigkeiten-design.md)).

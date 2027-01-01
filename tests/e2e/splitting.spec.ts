@@ -6,6 +6,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  openFromMore,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -27,13 +28,14 @@ test("Kosten teilen, abrechnen und mit dem Plan vergleichen", async ({
   await dialog(page).getByLabel("Beginn").fill("2031-06-01");
   await dialog(page).getByLabel("Ende").fill("2031-06-07");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Halbe-Halbe" }),
   ).toBeVisible();
   const tripId = page.url().split("/").pop()!;
   await addMember(tripId, email, other);
   await page.reload();
-  await page.getByRole("link", { name: "Budget", exact: true }).click();
+  await openFromMore(page, "Budget");
 
   // Plan je Kategorie; 2500 € für zwei in einer Woche ist teuer.
   await page
@@ -102,7 +104,7 @@ test("Kosten teilen, abrechnen und mit dem Plan vergleichen", async ({
   await expectNoSideScroll(page);
 
   // In den Übersichten steht keine Schuld.
-  await page.getByRole("link", { name: "Überblick", exact: true }).click();
+  await page.getByRole("link", { name: "Heute", exact: true }).click();
   await expect(page.getByText("60,00 € ausgegeben")).toBeVisible();
   await expect(page.getByText(/schuldet/)).toHaveCount(0);
 

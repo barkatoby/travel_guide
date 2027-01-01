@@ -51,6 +51,7 @@ test("Routenart je Reise und Tag wählen", async ({ page }) => {
   await dialog(page).getByLabel("Beginn").fill("2031-05-01");
   await dialog(page).getByLabel("Ende").fill("2031-05-01");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Seenrunde" }),
   ).toBeVisible();
@@ -172,6 +173,7 @@ test("Bei schlechtem Wetter ein Ziel drinnen als Plan B", async ({ page }) => {
   await dialog(page).getByLabel("Beginn").fill(day);
   await dialog(page).getByLabel("Ende").fill(day);
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Regentour" }),
   ).toBeVisible();

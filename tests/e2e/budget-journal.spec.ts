@@ -4,6 +4,7 @@ import {
   createAccount,
   expectNoSideScroll,
   signIn,
+  openFromMore,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -23,12 +24,14 @@ test("Ausgaben und Journal, auch ohne Verbindung", async ({
   await dialog(page).getByLabel("Name").fill("Kassensturz");
   await dialog(page).getByLabel("Budget").fill("500");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  // Die Startseite zeigt die neue Reise schon vor dem Wechsel auf ihre Seite.
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Kassensturz" }),
   ).toBeVisible();
   const tripId = page.url().split("/").pop()!;
 
-  await page.getByRole("link", { name: "Budget", exact: true }).click();
+  await openFromMore(page, "Budget");
   await page.getByRole("button", { name: "Neue Ausgabe" }).click();
   await dialog(page).getByLabel("Betrag").fill("100");
   await dialog(page).getByLabel("Währung", { exact: true }).fill("CHF");
@@ -76,7 +79,7 @@ test("Ausgaben und Journal, auch ohne Verbindung", async ({
     timeout: 15_000,
   });
 
-  await page.getByRole("link", { name: "Journal", exact: true }).click();
+  await openFromMore(page, "Journal");
   await page.getByRole("button", { name: "Neuer Eintrag" }).click();
   await dialog(page).getByLabel("Text").fill("Erster Abend am Wasser.");
   await dialog(page).getByLabel("Standort").fill("47.1, 8.2");

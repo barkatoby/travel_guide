@@ -158,3 +158,16 @@ export function localApi() {
   const { url, read } = supabase();
   return { url, publishableKey: read("PUBLISHABLE_KEY") };
 }
+
+/** Öffnet eine Seite über „Mehr“ in der unteren Leiste. */
+export async function openFromMore(page: Page, name: string) {
+  await page
+    .getByRole("navigation", { name: "Hauptnavigation" })
+    .getByRole("link", { name: "Mehr", exact: true })
+    .click();
+  // Zeilen tragen oft den Stand hinter dem Namen.
+  await page
+    .getByRole("link", { name: new RegExp(`^${name}`) })
+    .filter({ visible: true })
+    .click();
+}
