@@ -248,6 +248,7 @@ function addLayers(map: MapLibreMap) {
   // Linienarten unterscheiden sich in Farbe und Strichmuster.
   const lineStyles: [string, string, number[] | null][] = [
     ["days", "#1d5a5e", [2, 2]],
+    ["transfer", "#0089a7", [1, 2]],
     ["planned", "#1f5fa8", null],
     ["alternative", "#7a3e8e", [4, 2]],
     ["actual", "#c0392b", null],

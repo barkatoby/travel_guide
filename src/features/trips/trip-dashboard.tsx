@@ -26,7 +26,12 @@ import { useUser } from "@/features/auth/session";
 import { RouteAttribution } from "@/features/itinerary/route-attribution";
 import { useRouteUpdates } from "@/features/itinerary/use-route-updates";
 import { MapCanvas } from "@/features/map/map-canvas";
-import { dayLines, visibleLines, visiblePlaces } from "@/features/map/map-data";
+import {
+  dayLines,
+  transferLines,
+  visibleLines,
+  visiblePlaces,
+} from "@/features/map/map-data";
 import { WeatherCard } from "@/features/weather/weather-card";
 import {
   formatDate,
@@ -80,12 +85,14 @@ async function load(userId: string, tripId: string) {
       center: null,
     }),
     // Dieselben Etappen wie bei den Kilometern.
-    lines: visibleLines(dayLines(legs, tripId), routes, tripId, [
-      "days",
-      "planned",
-      "alternative",
-      "actual",
-    ]),
+    lines: visibleLines(
+      dayLines(legs, tripId),
+      routes,
+      tripId,
+      ["days", "transfer", "planned", "alternative", "actual"],
+      [],
+      transferLines(legs, tripId, coordinates),
+    ),
     bookings: bookings.filter((b) => b.status !== "cancelled"),
     activities,
     expenses,

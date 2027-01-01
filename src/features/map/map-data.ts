@@ -106,10 +106,40 @@ export function dayLines(
     .filter((day) => day.points.length > 1);
 }
 
-export type LineLayer = "days" | RouteKind;
+/** Darunter ist es kein Sprung, nur zwei Punkte am selben Ziel. */
+const TRANSFER_FROM_M = 5000;
+
+export interface Transfer {
+  tripId: string;
+  path: Coordinates[];
+}
+
+/**
+ * Endet ein Tag woanders, als der nächste beginnt, liegt dazwischen eine
+ * Überfahrt (Fähre, Flug, Nachtzug). Fehlt einem der beiden Orte die Lage,
+ * bleibt die Linie weg, statt von einem falschen Ort auszugehen.
+ */
+export function transferLines(
+  legs: Pick<DayDistance, "fromId" | "toId">[],
+  tripId: string,
+  coordinates: Map<string, Coordinates | null>,
+): Transfer[] {
+  let last: string | null = null;
+  return legs.flatMap((leg) => {
+    const from = last && coordinates.get(last);
+    const to = leg.fromId && coordinates.get(leg.fromId);
+    last = leg.toId ?? last;
+    return from && to && distanceMeters(from, to) >= TRANSFER_FROM_M
+      ? [{ tripId, path: [from, to] }]
+      : [];
+  });
+}
+
+export type LineLayer = "days" | "transfer" | RouteKind;
 
 export const LINE_LABELS: Record<LineLayer, string> = {
   days: "Tagesetappen ohne Route (Luftlinie)",
+  transfer: "Überfahrten, z. B. Fähre (Luftlinie)",
   planned: "Geplante Routen",
   alternative: "Alternativrouten",
   actual: "Tatsächliche Routen",
@@ -127,6 +157,7 @@ export function visibleLines(
   tripId: string,
   layers: LineLayer[],
   driven: { tripId: string; path: Coordinates[]; meters: number }[] = [],
+  transfers: Transfer[] = [],
 ): Line[] {
   const lines: (Line & { tripId: string })[] = [
     ...days.map((d) => ({
@@ -149,6 +180,11 @@ export function visibleLines(
         : [],
     ),
     ...driven.map((d) => ({ ...d, layer: "actual" as const })),
+    ...transfers.map((t) => ({
+      ...t,
+      layer: "transfer" as const,
+      meters: pathLength(t.path),
+    })),
     // Berechnete Routen stecken schon in den Tagen; veraltete bleiben weg.
     ...routes
       .filter((r) => r.source !== ROUTE_SOURCE)
