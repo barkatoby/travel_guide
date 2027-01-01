@@ -34,6 +34,7 @@ import {
   formatRange,
   formatShortDay,
   formatTime,
+  countryName,
 } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { photoByPath } from "@/services/data/media";
@@ -103,14 +104,6 @@ export function Meter({
 }
 
 const big = "font-display text-3xl leading-none font-bold break-words";
-
-function countryName(code: string) {
-  try {
-    return new Intl.DisplayNames(["de"], { type: "region" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
 
 /** Titelbild der Reise, sonst die gezeichneten Palmen, mit dem Namen darauf. */
 export function Hero({ trip }: { trip: TripWithRole }) {
@@ -370,17 +363,20 @@ function Countries({
     <Tile title="Länder" href={`/reisen/${trip.id}`}>
       <ul className="flex flex-wrap gap-2">
         {list.map((c) => (
-          <li
-            key={c.code}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold ${c.visited ? "bg-primary text-primary-foreground" : "bg-muted"}`}
-          >
-            {c.visited && "✓ "}
-            {countryName(c.code)}
+          // Über dem Link der Kachel, sonst führt der Tipp zur Reise.
+          <li key={c.code} className="relative z-10">
+            <Link
+              href={`/laender/${c.code}`}
+              className={`block rounded-full px-3 py-1.5 text-sm font-semibold ${c.visited ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+            >
+              {c.visited && "✓ "}
+              {countryName(c.code)}
+            </Link>
           </li>
         ))}
       </ul>
       <p className="text-sm text-muted-foreground">
-        {visited} von {list.length} bereist
+        {visited} von {list.length} bereist. Antippen zeigt die Verkehrsregeln.
       </p>
     </Tile>
   );
