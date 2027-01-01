@@ -25,3 +25,7 @@ An einer Brücke mit rund 3,8 m Durchfahrt führt die Route bei 3,5 m hindurch u
 - Höhen zählen nur, soweit sie in OpenStreetMap stehen. Länge, Gewicht und Waldwege beeinflussen die Route nicht.
 - Die Registrierung ist offen; fremde Konten können die Kontingente belasten. Begrenzt wird je Konto (200 Routen, 300 Suchen je Stunde), je Anfrage auf 3000 km Luftlinie und die Warteschlange auf 20, jeweils je Serverinstanz.
 - Eine duplizierte Reise übernimmt Fahrzeug und Schalter nicht.
+
+## Nachtrag 01.01.2027: Seewege
+
+Beginnt ein Tag woanders, als der vorige endete, fragt die App denselben Dienst nach einem Weg mit Vorrang für Fähren. Liegt er zu mindestens 80 % auf dem Wasser, wird er als Überfahrt gespeichert (`routes`, eigene Kennung je Ankunftstag) und ist damit offline da, sonst bleibt die Luftlinie. Der Verlauf stammt aus den Fährlinien in OpenStreetMap und kann vom Fahrplan abweichen. „Fähren vermeiden“ wird bei Varianten mit `shortest` nachgeprüft, weil der Dienst den Wunsch dort missachtet.

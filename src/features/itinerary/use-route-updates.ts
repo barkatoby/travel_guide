@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { DrivenDay } from "@/domain/driven";
-import type { DayDistance } from "@/domain/routing";
+import type { DayDistance, Transfer } from "@/domain/routing";
 import { useUser } from "@/features/auth/session";
 import { updateTripRoutes } from "@/services/data/route-calculation";
 
@@ -15,6 +15,7 @@ export function useRouteUpdates(
   distances: DayDistance[] | undefined,
   canEdit: boolean,
   driven: DrivenDay[] = [],
+  transfers: Transfer[] = [],
 ) {
   const user = useUser();
   const signature =
@@ -24,6 +25,7 @@ export function useRouteUpdates(
         (d) =>
           `${d.dayId}:${d.key}:${d.road}:${d.alternativeChecked}:${d.hasFerry}`,
       ),
+      ...transfers.map((t) => `${t.dayId}:${t.key}:${t.known}`),
       ...driven.map((d) => `${d.dayId}:${d.key}:${d.road}:${d.stale}`),
     ].join(" ");
 

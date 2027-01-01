@@ -3,7 +3,6 @@ import { dayDistances } from "@/domain/routing";
 import type { StoredRoute } from "@/services/data/routes";
 import {
   dayLines,
-  transferLines,
   lineParts,
   visibleLines,
   visiblePlaces,
@@ -149,47 +148,11 @@ describe("Linien", () => {
 });
 
 describe("Überfahrten zwischen zwei Tagen", () => {
-  const coordinates = new Map([
-    ["hafen", { lat: 0, lng: 0 }],
-    ["ankunft", { lat: 0, lng: 2 }],
-    ["steg", { lat: 0, lng: 0.01 }],
-    ["ohne", null],
-  ]);
-  const leg = (fromId: string | null, toId: string | null) => ({
-    fromId,
-    toId,
-  });
+  const transfers = [
+    { tripId: "t", path: places.slice(0, 2).map((p) => p.coordinates!) },
+  ];
 
-  it("zeichnet vom Ende eines Tages zum Start des nächsten", () => {
-    const [line, ...rest] = transferLines(
-      [leg("steg", "hafen"), leg(null, null), leg("ankunft", "ankunft")],
-      "t",
-      coordinates,
-    );
-    expect(rest).toEqual([]);
-    expect(line.tripId).toBe("t");
-    expect(line.path).toEqual([
-      { lat: 0, lng: 0 },
-      { lat: 0, lng: 2 },
-    ]);
-  });
-
-  it("lässt nahe Punkte und Orte ohne Lage weg", () => {
-    expect(
-      transferLines(
-        [leg("hafen", "hafen"), leg("steg", "ohne"), leg("ankunft", "hafen")],
-        "t",
-        coordinates,
-      ),
-    ).toEqual([]);
-  });
-
-  it("ist eine eigene, abschaltbare Ebene", () => {
-    const transfers = transferLines(
-      [leg("steg", "hafen"), leg("ankunft", "ankunft")],
-      "t",
-      coordinates,
-    );
+  it("sind eine eigene, abschaltbare Ebene", () => {
     expect(
       visibleLines([], [], "t", ["transfer"], [], transfers),
     ).toMatchObject([{ layer: "transfer" }]);

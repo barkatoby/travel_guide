@@ -28,7 +28,6 @@ import {
   FALLBACK_COLOR,
   LINE_LABELS,
   NO_CATEGORY,
-  transferLines,
   visibleLines,
   visiblePlaces,
   type LineLayer,
@@ -45,11 +44,10 @@ async function loadMapData(userId: string) {
   ]);
   const plans = await Promise.all(
     trips.map(async (t) => {
-      const { distances, driven, coordinates } = await getTripDistances(
+      const { distances, driven, transfers } = await getTripDistances(
         userId,
         t.id,
       );
-      const transfers = transferLines(distances, t.id, coordinates);
       return { tripId: t.id, distances, driven, transfers };
     }),
   );
@@ -65,7 +63,9 @@ async function loadMapData(userId: string) {
     routes,
     plans,
     days: plans.flatMap((p) => dayLines(p.distances, p.tripId)),
-    transfers: plans.flatMap((p) => p.transfers),
+    transfers: plans.flatMap((p) =>
+      p.transfers.map(({ path }) => ({ tripId: p.tripId, path })),
+    ),
     driven: plans.flatMap((p) =>
       p.driven.map(({ path, meters, info }) => ({
         tripId: p.tripId,
@@ -130,19 +130,27 @@ export function MapScreen() {
     [data.data, tripId, layers],
   );
 
-  const selectedTrip = data.data?.trips.find((t) => t.id === tripId);
+  // Bei nur einer Reise auch ohne Auswahl, sonst bliebe es bei Luftlinien.
+  const trips = data.data?.trips ?? [];
+  const routed = tripId
+    ? trips.find((t) => t.id === tripId)
+    : trips.length === 1
+      ? trips[0]
+      : undefined;
+  const plan = data.data?.plans.find((p) => p.tripId === routed?.id);
   useRouteUpdates(
-    tripId,
-    data.data?.plans.find((p) => p.tripId === tripId)?.distances,
-    !!selectedTrip && canOnTrip(selectedTrip.role, "trip:edit-content"),
-    data.data?.plans.find((p) => p.tripId === tripId)?.driven,
+    routed?.id ?? "",
+    plan?.distances,
+    !!routed && canOnTrip(routed.role, "trip:edit-content"),
+    plan?.driven,
+    plan?.transfers,
   );
 
   if (data.error && !data.data) {
     return <ErrorState error={data.error} onRetry={data.reload} />;
   }
   if (!data.data) return <Loading />;
-  const { categories, trips } = data.data;
+  const { categories } = data.data;
   const selected = places.find((p) => p.id === selectedId);
   const unlocated = data.data.places.filter((p) => !p.coordinates).length;
   const sum = (included: typeof lines) =>

@@ -57,7 +57,22 @@ async function candidates(
       if (i === 0) throw error;
     }
   }
-  return found;
+  return withoutFerries(request, found);
+}
+
+/**
+ * „Fähren vermeiden“ gilt für jede Variante, sofern es einen Landweg gibt: Die
+ * kürzeste Strecke (`shortest`) missachtet den Wunsch beim Routendienst.
+ */
+function withoutFerries<T extends Candidate>(
+  request: RouteRequest,
+  found: T[],
+): T[] {
+  if (!request.avoidFerries) return found;
+  return found.filter(
+    (c, i) =>
+      i === 0 || !c.hasFerry || (found[0].hasFerry && !c.extra.shortest),
+  );
 }
 
 const finish = async (
@@ -172,7 +187,8 @@ async function scenic(
 
   let unrated = false;
   const rated = [];
-  for (const candidate of found) {
+  // Noch einmal, weil die Variante über ein Highlight dazugekommen sein kann.
+  for (const candidate of withoutFerries(request, found)) {
     const length = pathLength(candidate.path);
     const scenery = await sceneryAlong(candidate.path, length, fetcher).catch(
       () => {

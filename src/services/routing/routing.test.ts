@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { searchAddress } from "./geoapify";
-import { calculateRoute, chunks, valhallaBody } from "./valhalla";
+import {
+  calculateRoute,
+  calculateSeaRoute,
+  chunks,
+  valhallaBody,
+} from "./valhalla";
 
 const points = [
   { lat: 38.5, lng: -120.2 },
@@ -59,6 +64,26 @@ describe("Routendienst", () => {
     };
     const result = await calculateRoute(request, answer({ trip, edges: [] }));
     expect(result.info).toEqual({ ferries: [[0, 1]] });
+  });
+
+  it("nimmt den Seeweg, wenn er fast ganz auf dem Wasser liegt", async () => {
+    const leg = (from: number, to: number) => ({
+      summary: { length: 1, time: 1, has_ferry: true },
+      legs: [
+        {
+          shape: "_izlhA~rlgdF_{geC~ywl@",
+          maneuvers: [
+            { ferry: true, begin_shape_index: from, end_shape_index: to },
+          ],
+        },
+      ],
+    });
+    await expect(
+      calculateSeaRoute(request, answer({ trip: leg(0, 1) })),
+    ).resolves.toMatchObject({ hasFerry: true, info: { ferries: [[0, 1]] } });
+    await expect(
+      calculateSeaRoute(request, answer({ trip: leg(0, 0) })),
+    ).resolves.toMatchObject({ hasFerry: false, path: request.points });
   });
 
   it("wählt für Schotter die kürzeste Strecke", () => {

@@ -1,5 +1,5 @@
 /** Regeln für berechnete Straßenrouten (ADR 0011). */
-import { formatDistance } from "./geo";
+import { distanceMeters, formatDistance } from "./geo";
 import { formatDuration } from "./gpx";
 import type { Coordinates } from "./places";
 import { dayLegs, type Leg, type RouteDay } from "./overview";
@@ -24,6 +24,12 @@ const MAX_HIGHLIGHTS = 30;
 /** Kennung der Schotter-Alternative, aus der des Reisetags abgeleitet. */
 export function alternativeId(dayId: string): string {
   const head = (parseInt(dayId.slice(0, 8), 16) ^ 0xa17e0000) >>> 0;
+  return head.toString(16).padStart(8, "0") + dayId.slice(8);
+}
+
+/** Kennung des Seewegs vor einem Reisetag. */
+export function transferId(dayId: string): string {
+  const head = (parseInt(dayId.slice(0, 8), 16) ^ 0x5ea10000) >>> 0;
   return head.toString(16).padStart(8, "0") + dayId.slice(8);
 }
 
@@ -305,3 +311,53 @@ export function simplifyWithFerries(
 /** Routen mit Fähre von früher wissen noch nicht, wo sie fährt. */
 export const needsFerries = (route: Pick<ComputedRoute, "hasFerry" | "info">) =>
   route.hasFerry && !route.info?.ferries;
+
+/** Darunter ist es kein Sprung, nur zwei Punkte am selben Ziel. */
+const TRANSFER_FROM_M = 5000;
+
+/** Überfahrt zwischen dem Ende eines Tages und dem Start eines späteren. */
+export interface Transfer {
+  /** Der Tag, an dem man ankommt. */
+  dayId: string;
+  waypoints: Coordinates[];
+  key: string;
+  /** Der Verlauf ist schon ermittelt, als Seeweg oder als Luftlinie. */
+  known: boolean;
+  path: Coordinates[];
+}
+
+/**
+ * Endet ein Tag woanders, als der nächste beginnt, liegt dazwischen eine
+ * Überfahrt (Fähre, Flug, Nachtzug). Fehlt einem der beiden Orte die Lage,
+ * bleibt sie weg, statt von einem falschen Ort auszugehen.
+ */
+export function dayTransfers(
+  legs: Pick<DayDistance, "dayId" | "fromId" | "toId">[],
+  coordinates: Map<string, Coordinates | null>,
+  routes: ComputedRoute[],
+): Transfer[] {
+  const byId = new Map(routes.map((r) => [r.id, r]));
+  let last: string | null = null;
+  return legs.flatMap((leg) => {
+    const from = last && coordinates.get(last);
+    const to = leg.fromId && coordinates.get(leg.fromId);
+    last = leg.toId ?? last;
+    if (!from || !to || distanceMeters(from, to) < TRANSFER_FROM_M) return [];
+    const waypoints = [from, to];
+    const key = `sea|${waypoints.map(point).join(";")}`;
+    const route = byId.get(transferId(leg.dayId));
+    const known =
+      route?.source === ROUTE_SOURCE &&
+      route.inputKey === key &&
+      route.path.length > 1;
+    return [
+      {
+        dayId: leg.dayId,
+        waypoints,
+        key,
+        known,
+        path: known ? route.path : waypoints,
+      },
+    ];
+  });
+}
