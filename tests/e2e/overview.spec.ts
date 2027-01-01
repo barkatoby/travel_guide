@@ -59,6 +59,19 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
   const back = page.getByRole("button", { name: "Zurück" });
   await expect(back).toHaveCount(0);
 
+  // Jede Kachel führt in ihren Bereich.
+  for (const [tile, url] of [
+    [/^Dauer/, /\/planung$/],
+    [/^Nächstes Ziel/, /\/planung$/],
+    [/^Strecke/, /\/karte\?reise=/],
+    [/^Kosten/, /\/budget$/],
+  ] as const) {
+    await page.getByRole("link", { name: tile }).click();
+    await expect(page).toHaveURL(url);
+    await back.click();
+    await expect(page).toHaveURL(/\/$/);
+  }
+
   await openFromMore(page, "Packliste");
   await expect(
     page
