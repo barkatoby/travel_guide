@@ -46,6 +46,9 @@ places: ref (Name im Plan), name, id (nur bei vorhandenen Orten, wie von get_tri
 (sight|nature|accommodation|camping|activity|food|supply|transport|other), country_code,
 location {lat,lon,source_url} nur mit gelesener Quelle, nie aus dem Gedächtnis,
 summary nur zusammen mit researched_at (JJJJ-MM-TT) und sources [{url,publisher,retrieved_at,official}], confidence.
+rating (1-5) nur mit summary: deine eigene Einschätzung aus den gelesenen Quellen, im summary begründet;
+nie die Sterne eines Portals übernehmen. activity (hiking|mountaineering|kayak|rafting|canyoning|riding|
+whale_watching|cycling|fishing|sightseeing|nature|other) bei Wanderungen und Aktivitäten, mit category activity.
 days: aufeinanderfolgende Tage ab startDate, je title, notes, start, stops[], end, overnight, rain_alternative
 (Werte sind ref), route {profile,avoid_ferries,use_unpaved}. Ein Ort ist je Reise höchstens einmal Zwischenstopp.
 Bei Änderungen an einer Reise genügen die betroffenen Tage und Orte; startDate ist dann das Datum des

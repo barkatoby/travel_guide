@@ -55,6 +55,8 @@ function updateChanges(
         research_summary: entry.summary,
         researched_at: entry.researched_at,
         confidence: entry.confidence ? CONFIDENCE[entry.confidence] : null,
+        research_rating: entry.rating ?? null,
+        ...(entry.activity && { activity_kind: entry.activity }),
         verification_status:
           place.verification_status === "verified" ? "verified" : "researched",
       },
@@ -161,7 +163,9 @@ export function planImport(
             summary: entry.summary,
             researchedAt: entry.researched_at,
             confidence: entry.confidence ? CONFIDENCE[entry.confidence] : null,
+            rating: entry.rating ?? null,
           },
+          activityKind: entry.activity ?? null,
         },
         userId,
         tripId,

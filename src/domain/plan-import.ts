@@ -2,6 +2,7 @@
  * Plant den Import eines Reiseplans: Was ist neu, was würde Vorhandenes
  * ändern, und welche Vorgänge folgen aus der Zustimmung. Ohne Datenbankzugriff.
  */
+import { ACTIVITY_KINDS, label } from "./travel-modules";
 import { EXPENSE_CATEGORIES } from "./budget";
 import { plannedTotal, readBudgetPlan, type BudgetPlan } from "./budget-plan";
 import { findSame } from "./discovery";
@@ -365,6 +366,7 @@ export function buildImport(
     research_summary: place.summary,
     researched_at: place.researched_at,
     confidence: place.confidence ? CONFIDENCE[place.confidence] : null,
+    research_rating: place.rating ?? null,
   });
   const locationSource = (placeId: string, place: PlanPlace) =>
     source(
@@ -418,10 +420,19 @@ export function buildImport(
           current.version,
         );
       const before = str(current[RESEARCH_FIELD]);
+      const stars = (n: unknown) =>
+        typeof n === "number" ? `, ${n} von 5 Sternen` : "";
+      const rated =
+        place.rating !== undefined && place.rating !== current.research_rating;
       if (
         place.summary &&
-        place.summary !== before &&
-        item("research", "Einschätzung", before, place.summary)
+        (place.summary !== before || rated) &&
+        item(
+          "research",
+          "Einschätzung",
+          before && before + stars(current.research_rating),
+          place.summary + stars(place.rating),
+        )
       ) {
         Object.assign(fields, research(place), {
           verification_status:
@@ -456,6 +467,19 @@ export function buildImport(
         item("country", "Land", null, place.country_code)
       ) {
         fields.country_code = place.country_code;
+      }
+      if (
+        place.activity &&
+        place.activity !== current.activity_kind &&
+        item(
+          "activity",
+          "Art der Aktivität",
+          str(current.activity_kind) &&
+            label(ACTIVITY_KINDS, str(current.activity_kind)!),
+          label(ACTIVITY_KINDS, place.activity),
+        )
+      ) {
+        fields.activity_kind = place.activity;
       }
       if (Object.keys(fields).length) {
         update("places", "places", match.id, current.version, fields);
@@ -498,6 +522,7 @@ export function buildImport(
       location: at && coordinatesToEwkt(at),
       verification_status: place.summary ? "researched" : "unverified",
       ...(place.summary ? research(place) : {}),
+      ...(place.activity && { activity_kind: place.activity }),
     });
     insert("links", "trip_places", newId(), {
       trip_id: id,

@@ -73,6 +73,7 @@ describe("Import planen", () => {
     const [update, removed, added] = item.changes;
     expect(update.fields).toEqual({
       research_summary: "Ruhig.",
+      research_rating: null,
       researched_at: "2031-01-01",
       confidence: 50,
       verification_status: "researched",

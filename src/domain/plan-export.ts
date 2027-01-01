@@ -80,6 +80,8 @@ export function exportPlan(
         note: sourced ? null : summary,
         researched_at: sourced ? researched : null,
         confidence: sourced ? confidence(p.confidence) : null,
+        rating: sourced ? p.research_rating : null,
+        activity: p.activity_kind,
         sources: sourced
           ? evidence.map((s) => ({
               url: s.url,

@@ -4,6 +4,7 @@ export const ACTIVITY_KINDS = {
   hiking: "Wandern",
   mountaineering: "Bergsteigen",
   kayak: "Kajak",
+  rafting: "Rafting",
   canyoning: "Canyoning",
   riding: "Reiten",
   whale_watching: "Whale Watching",

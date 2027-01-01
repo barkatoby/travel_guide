@@ -23,7 +23,9 @@ export interface NewPlace {
     summary: string;
     researchedAt: string;
     confidence: number | null;
+    rating?: number | null;
   };
+  activityKind?: string | null;
 }
 
 export const sourceChange = (placeId: string, source: NewSource): Change => ({
@@ -61,6 +63,8 @@ export function newPlaceChanges(
     research_summary: input.research?.summary ?? null,
     researched_at: input.research?.researchedAt ?? null,
     confidence: input.research?.confidence ?? null,
+    research_rating: input.research?.rating ?? null,
+    activity_kind: input.activityKind ?? null,
   };
   const at = input.coordinates;
   const link = { trip_id: tripId, place_id: id };

@@ -33,6 +33,8 @@ const PLACE = [
   "confidence",
   "research_summary",
   "researched_at",
+  "research_rating",
+  "activity_kind",
 ];
 const DETAILS = {
   accommodations: [

@@ -20,15 +20,7 @@ function load(wikidata: string | null, at: Coordinates | null) {
 }
 
 /** Lädt erst, wenn der Eintrag sichtbar wird. */
-export function SightPhotos({
-  name,
-  wikidata,
-  coordinates,
-}: {
-  name: string;
-  wikidata: string | null;
-  coordinates: Coordinates | null;
-}) {
+function usePhotos(wikidata: string | null, coordinates: Coordinates | null) {
   const box = useRef<HTMLDivElement>(null);
   const [photos, setPhotos] = useState<SightPhoto[] | "failed" | null>(null);
   const lat = coordinates?.lat;
@@ -56,6 +48,56 @@ export function SightPhotos({
     };
   }, [wikidata, lat, lng]);
 
+  return { box, photos };
+}
+
+interface Props {
+  name: string;
+  wikidata: string | null;
+  coordinates: Coordinates | null;
+}
+
+const altOf = (name: string, photo: SightPhoto) =>
+  photo.nearby ? `Aus der Umgebung von ${name}` : name;
+
+/** Kleines Bild für die Liste; ohne Foto das Zeichen der Kategorie. */
+export function SightThumb({
+  name,
+  wikidata,
+  coordinates,
+  fallback,
+}: Props & { fallback: React.ReactNode }) {
+  const { box, photos } = usePhotos(wikidata, coordinates);
+  const photo = Array.isArray(photos) ? photos[0] : undefined;
+  return (
+    <div
+      ref={box}
+      className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-accent text-muted-foreground"
+    >
+      {photo ? (
+        <>
+          <img
+            src={photo.url}
+            alt={altOf(name, photo)}
+            loading="lazy"
+            className="size-full object-cover"
+          />
+          {photo.nearby && (
+            <span className="absolute inset-x-0 bottom-0 bg-black/60 text-center text-[10px] text-white">
+              Umgebung
+            </span>
+          )}
+        </>
+      ) : (
+        fallback
+      )}
+    </div>
+  );
+}
+
+/** Große Bilder mit Urheber und Lizenz für die Detailansicht. */
+export function SightPhotos({ name, wikidata, coordinates }: Props) {
+  const { box, photos } = usePhotos(wikidata, coordinates);
   return (
     <div ref={box} className="min-h-6">
       {photos === "failed" ? (
@@ -66,15 +108,17 @@ export function SightPhotos({
         <p className="text-sm text-muted-foreground">Kein freies Foto.</p>
       ) : (
         photos && (
-          <ul className="flex gap-2 overflow-x-auto">
+          <ul className="flex snap-x gap-2 overflow-x-auto">
             {photos.map((photo) => (
-              <li key={photo.url} className="w-64 shrink-0">
+              <li
+                key={photo.url}
+                className="w-full max-w-md shrink-0 snap-start"
+              >
                 <a href={photo.page} target="_blank" rel="noopener noreferrer">
                   <img
                     src={photo.url}
-                    alt={photo.nearby ? `Aus der Umgebung von ${name}` : name}
-                    loading="lazy"
-                    className="h-40 w-full rounded-lg object-cover"
+                    alt={altOf(name, photo)}
+                    className="h-52 w-full rounded-xl object-cover"
                   />
                 </a>
                 <p className="mt-1 text-xs break-words text-muted-foreground">

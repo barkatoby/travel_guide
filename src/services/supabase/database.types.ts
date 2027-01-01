@@ -1017,6 +1017,7 @@ export type Database = {
       };
       places: {
         Row: {
+          activity_kind: string | null;
           address: string | null;
           category_id: string | null;
           change_xid: unknown;
@@ -1034,6 +1035,7 @@ export type Database = {
           price_info: string | null;
           region: string | null;
           region_id: string | null;
+          research_rating: number | null;
           research_summary: string | null;
           researched_at: string | null;
           season: string | null;
@@ -1045,6 +1047,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          activity_kind?: string | null;
           address?: string | null;
           category_id?: string | null;
           change_xid?: unknown;
@@ -1062,6 +1065,7 @@ export type Database = {
           price_info?: string | null;
           region?: string | null;
           region_id?: string | null;
+          research_rating?: number | null;
           research_summary?: string | null;
           researched_at?: string | null;
           season?: string | null;
@@ -1072,6 +1076,7 @@ export type Database = {
           version?: number;
         };
         Update: {
+          activity_kind?: string | null;
           address?: string | null;
           category_id?: string | null;
           change_xid?: unknown;
@@ -1089,6 +1094,7 @@ export type Database = {
           price_info?: string | null;
           region?: string | null;
           region_id?: string | null;
+          research_rating?: number | null;
           research_summary?: string | null;
           researched_at?: string | null;
           season?: string | null;
@@ -2046,6 +2052,7 @@ export type Database = {
           p_west: number;
         };
         Returns: {
+          activity_kind: string | null;
           address: string | null;
           category_id: string | null;
           change_xid: unknown;
@@ -2063,6 +2070,7 @@ export type Database = {
           price_info: string | null;
           region: string | null;
           region_id: string | null;
+          research_rating: number | null;
           research_summary: string | null;
           researched_at: string | null;
           season: string | null;
@@ -2082,6 +2090,7 @@ export type Database = {
       places_within_radius: {
         Args: { p_lat: number; p_lng: number; p_radius_m: number };
         Returns: {
+          activity_kind: string | null;
           address: string | null;
           category_id: string | null;
           change_xid: unknown;
@@ -2099,6 +2108,7 @@ export type Database = {
           price_info: string | null;
           region: string | null;
           region_id: string | null;
+          research_rating: number | null;
           research_summary: string | null;
           researched_at: string | null;
           season: string | null;

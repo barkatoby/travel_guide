@@ -26,6 +26,15 @@ function write(stack: string[]) {
 
 const currentPath = () => location.pathname + location.search;
 
+/**
+ * Für Ansichten, die nur die Abfrage der Adresse ändern: Der Knopf bemerkt
+ * sonst nur neue Pfade. `replace` ersetzt den obersten Eintrag.
+ */
+export function recordVisit(path: string, replace = false) {
+  const stack = read();
+  write(visit(replace ? stack.slice(0, -1) : stack, path));
+}
+
 export function BackButton() {
   const pathname = usePathname();
   const router = useRouter();

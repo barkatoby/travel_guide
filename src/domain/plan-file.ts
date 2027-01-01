@@ -37,7 +37,13 @@ const placeSchema = z
     summary: shape.summary.nullish().transform((v) => v ?? null),
     researched_at: date.nullish().transform((v) => v ?? null),
     confidence: shape.confidence,
+    rating: shape.rating,
+    activity: shape.activity,
     sources: shape.sources.element.array().max(10).default([]),
+  })
+  .refine((p) => !p.rating || p.summary, {
+    message: "Sterne brauchen eine Einschätzung mit Datum und Quelle.",
+    path: ["rating"],
   })
   .refine((p) => !p.summary || (p.researched_at && p.sources.length > 0), {
     message: "Eine Einschätzung braucht Datum und Quelle.",

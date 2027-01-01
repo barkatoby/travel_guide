@@ -15,5 +15,7 @@ export const FIELD_LABELS: Record<string, string> = {
   research_summary: "Einschätzung aus dem Netz",
   researched_at: "Stand der Einschätzung",
   confidence: "Verlässlichkeit",
+  research_rating: "Sterne der Einschätzung",
+  activity_kind: "Art der Aktivität",
   verification_status: "Prüfstatus",
 };

@@ -9,7 +9,7 @@ export async function saveSight(
   tripId: string,
   sight: FoundSight,
   categoryId: string | null,
-): Promise<void> {
+): Promise<{ placeId: string; linkId: string }> {
   const source = (url: string, publisher: string): NewSource => ({
     url,
     publisher,
@@ -17,28 +17,26 @@ export async function saveSight(
     official: false,
     fields: ["location"],
   });
-  await save(
-    newPlaceChanges(
-      {
-        name: sight.name,
-        categoryId,
-        coordinates: sight.coordinates,
-        address: sight.address,
-        countryCode: sight.countryCode,
-        website: sight.website,
-        openingHours: sight.openingHours,
-        sources: [
-          ...(sight.sourceUrl
-            ? [source(sight.sourceUrl, "OpenStreetMap")]
-            : []),
-          // Darüber findet die Liste später wieder das passende Foto.
-          ...(sight.wikidata
-            ? [source(wikidataUrl(sight.wikidata), "Wikidata")]
-            : []),
-        ],
-      },
-      userId,
-      tripId,
-    ),
+  const changes = newPlaceChanges(
+    {
+      name: sight.name,
+      categoryId,
+      coordinates: sight.coordinates,
+      address: sight.address,
+      countryCode: sight.countryCode,
+      website: sight.website,
+      openingHours: sight.openingHours,
+      sources: [
+        ...(sight.sourceUrl ? [source(sight.sourceUrl, "OpenStreetMap")] : []),
+        // Darüber findet die Liste später wieder das passende Foto.
+        ...(sight.wikidata
+          ? [source(wikidataUrl(sight.wikidata), "Wikidata")]
+          : []),
+      ],
+    },
+    userId,
+    tripId,
   );
+  await save(changes);
+  return { placeId: changes[0].id, linkId: changes[1].id };
 }
