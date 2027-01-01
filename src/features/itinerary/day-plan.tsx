@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { drivenTotals, suggestedVisit, type DrivenDay } from "@/domain/driven";
+import { fuelPlan, fuelRange, type FuelStop } from "@/domain/fuel";
 import { insertDay, mergeWithNext, splitDay, swapDays } from "@/domain/days";
 import { daySchema, newDaySchema, rearrangeSchema } from "@/domain/forms";
 import {
@@ -38,8 +39,16 @@ import {
   updateDay,
   type TripDay,
 } from "@/services/data/itinerary";
+import {
+  listActivities,
+  listBookings,
+  type Activity,
+  type Booking,
+} from "@/services/data/modules";
 import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
+import { DayProgram } from "./day-program";
+import { FuelStops } from "./fuel-stops";
 import { OffroadHint } from "./offroad-hint";
 import { RainPlan } from "./rain-plan";
 import { useDayWeather } from "./use-day-weather";
@@ -91,6 +100,10 @@ export function DayPlan({
     plan.reload();
     setBusy(false);
   }
+  const program = useQuery(`program:${tripId}`, async () => ({
+    activities: await listActivities(tripId),
+    bookings: await listBookings(tripId),
+  }));
   const dragging = useStopDrag((linkId, to) => {
     const target = (plan.data?.places ?? [])
       .filter((p) => p.dayId === to.dayId)
@@ -117,6 +130,19 @@ export function DayPlan({
   const driven = routing.data?.driven ?? [];
   const totals = drivenTotals(driven, routing.data?.distances ?? []);
   const placeList = [...new Map(places.map((p) => [p.placeId, p])).values()];
+  const vehicle = routing.data?.vehicle;
+  const fuel = fuelPlan(
+    (routing.data?.distances ?? []).map((d) => {
+      const gone = driven.find((g) => g.dayId === d.dayId);
+      return {
+        dayId: d.dayId,
+        meters: gone?.meters ?? d.meters,
+        path: d.path,
+        done: !!gone || d.date < today,
+      };
+    }),
+    vehicle,
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -164,6 +190,19 @@ export function DayPlan({
           {totals.straight && " (teils Luftlinie)"}.
         </p>
       )}
+      {routing.data && !fuelRange(vehicle) && days.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Für Tankstopps: Trage beim{" "}
+          <Link href="/einstellungen" className="underline">
+            Fahrzeug
+          </Link>{" "}
+          Verbrauch und Tankgröße ein und wähle es in der{" "}
+          <Link href={`/reisen/${tripId}`} className="underline">
+            Reise
+          </Link>
+          .
+        </p>
+      )}
       {days.length === 0 && (
         <EmptyState title="Noch keine Reisetage">
           <p>
@@ -205,6 +244,9 @@ export function DayPlan({
                 null,
             )}
             placeList={placeList}
+            activities={program.data?.activities ?? []}
+            bookings={program.data?.bookings ?? []}
+            fuel={fuel.get(day.id)}
             past={day.date <= today}
             forecast={day.date >= today ? weather.get(day.id) : undefined}
             tripPlaces={routing.data?.places ?? []}
@@ -253,6 +295,9 @@ function DayCard({
   past,
   forecast,
   tripPlaces,
+  activities,
+  bookings,
+  fuel,
 }: {
   number: number;
   tripProfile: RouteProfile;
@@ -275,6 +320,9 @@ function DayCard({
   past: boolean;
   forecast: DayForecast | undefined;
   tripPlaces: Place[];
+  activities: Activity[];
+  bookings: Booking[];
+  fuel: FuelStop[] | undefined;
 }) {
   const stops = places.filter((p) => p.dayId === day.id);
   const open = places.filter((p) => !p.dayId && p.status !== "discarded");
@@ -361,6 +409,12 @@ function DayCard({
         )}
       </div>
 
+      <DayProgram
+        day={day}
+        dayLabel={label}
+        activities={activities}
+        bookings={bookings}
+      />
       <DayRoute
         tripProfile={tripProfile}
         day={day}
@@ -371,6 +425,11 @@ function DayCard({
         busy={busy}
         run={run}
       />
+      {fuel && (
+        <div className="mt-2 text-sm">
+          <FuelStops stops={fuel} dayLabel={label} straight={!distance?.road} />
+        </div>
+      )}
       <RainPlan
         tripId={tripId}
         dayId={day.id}
@@ -481,11 +540,6 @@ function DayCard({
             </option>
           ))}
         </Select>
-      )}
-      {day.notes && (
-        <p className="mt-3 max-w-prose text-sm whitespace-pre-line">
-          {day.notes}
-        </p>
       )}
       {(past || driven) && (
         <DrivenSummary

@@ -47,9 +47,11 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
 
   await page.goto(tripUrl);
   await expect(weather).toContainText("Hafen");
-  await expect(weather).toContainText("nicht am Reisetag");
-  await expect(weather).toContainText("4 bis 12 °C");
-  await expect(weather).toContainText("Böen 11 m/s");
+  await expect(weather).toContainText("außerhalb der Vorhersage");
+  const rows = weather.getByRole("row");
+  await expect(rows.nth(1)).toContainText("Hafen");
+  await expect(rows.nth(1)).toContainText("4 / 12°");
+  await expect(rows.nth(1)).toContainText("Böen 11");
   await expect(
     weather.getByRole("link", { name: "Open-Meteo.com" }),
   ).toBeVisible();
@@ -57,7 +59,11 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
   await weather
     .getByRole("button", { name: "Wetter an meinem Standort" })
     .click();
-  await expect(weather).toContainText("Mein Standort heute");
+  // Der eigene Standort steht ganz vorne, auch nach dem erneuten Öffnen.
+  await expect(rows.nth(1)).toContainText("Mein Standort");
+  await expect(rows.nth(2)).toContainText("Hafen");
+  await page.reload();
+  await expect(rows.nth(1)).toContainText("Mein Standort");
 
   const map = page.getByRole("region", { name: "Karte" }).last();
   await expect(map).toHaveAttribute("data-ready", "true");
@@ -74,7 +80,7 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
   await page.route("https://api.open-meteo.com/**", (route) => route.abort());
   await weather.getByRole("button", { name: "Aktualisieren" }).click();
   await expect(weather).toContainText("gespeichert");
-  await expect(weather).toContainText("4 bis 12 °C");
+  await expect(weather).toContainText("4 / 12°");
   await expectNoSideScroll(page);
   expect(errors).toEqual([]);
 });

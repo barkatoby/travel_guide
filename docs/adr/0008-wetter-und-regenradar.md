@@ -16,7 +16,7 @@ MET Norway wurde nicht gewählt: Die Nutzungsbedingungen verlangen, dass sich di
 
 ## Folgen
 
-- Open-Meteo erfährt IP-Adresse und auf etwa einen Kilometer gerundete Positionen der Stationen, auf Knopfdruck auch den Standort. Namen und Reisedaten werden nicht übertragen. Serverprotokolle löscht der Dienst nach 90 Tagen.
+- Open-Meteo erfährt IP-Adresse und auf etwa einen Kilometer gerundete Positionen der Stationen, auf Knopfdruck auch den Standort, nach dem ersten Mal bei jedem Öffnen der Übersicht. Namen und Reisedaten werden nicht übertragen. Serverprotokolle löscht der Dienst nach 90 Tagen.
 - Die Vorhersage reicht 16 Tage. Liegt der Reisetag weiter weg, zeigt die Übersicht das heutige Wetter am Ort und sagt das dazu.
 - Das Radar zeigt seit 2026 nur die letzten zwei Stunden, ohne Vorhersage, bis Zoomstufe 7 und mit einem Farbschema.
 - Keiner der Dienste gibt eine Zusage zur Verfügbarkeit. Der letzte Wetterstand bleibt auf dem Gerät.

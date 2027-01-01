@@ -1884,6 +1884,7 @@ export type Database = {
       vehicles: {
         Row: {
           change_xid: unknown;
+          consumption_l_100km: number | null;
           created_at: string;
           deleted_at: string | null;
           height_m: number;
@@ -1893,6 +1894,7 @@ export type Database = {
           name: string;
           owner_id: string;
           roof_height_m: number;
+          tank_l: number | null;
           trailer_height_m: number | null;
           trailer_length_m: number | null;
           trailer_max_speed_kmh: number | null;
@@ -1908,6 +1910,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           change_xid?: unknown;
+          consumption_l_100km?: number | null;
           created_at?: string;
           deleted_at?: string | null;
           height_m: number;
@@ -1917,6 +1920,7 @@ export type Database = {
           name: string;
           owner_id?: string;
           roof_height_m?: number;
+          tank_l?: number | null;
           trailer_height_m?: number | null;
           trailer_length_m?: number | null;
           trailer_max_speed_kmh?: number | null;
@@ -1931,6 +1935,7 @@ export type Database = {
         };
         Update: {
           change_xid?: unknown;
+          consumption_l_100km?: number | null;
           created_at?: string;
           deleted_at?: string | null;
           height_m?: number;
@@ -1940,6 +1945,7 @@ export type Database = {
           name?: string;
           owner_id?: string;
           roof_height_m?: number;
+          tank_l?: number | null;
           trailer_height_m?: number | null;
           trailer_length_m?: number | null;
           trailer_max_speed_kmh?: number | null;

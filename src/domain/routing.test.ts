@@ -48,6 +48,8 @@ describe("dayDistances", () => {
       height: 3,
       width: 2,
       topSpeed: null,
+      consumption: null,
+      tankL: null,
     };
     const [d] = dayDistances([day], [], places, [route], vehicle);
     expect(d.road).toBe(false);

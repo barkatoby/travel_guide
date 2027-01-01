@@ -11,6 +11,8 @@ import {
   vehicleModel,
   type Source,
 } from "@/domain/vehicle-models";
+import { fuelRange } from "@/domain/fuel";
+import { formatDistance } from "@/domain/geo";
 import { hasTrailer, tripVehicle } from "@/domain/vehicle";
 import { useUser } from "@/features/auth/session";
 import { formatMeters, formatNumber } from "@/lib/format";
@@ -44,6 +46,24 @@ function ownRows(vehicle: Vehicle): [string, string][] {
     rows.push(["Höchsttempo mit Anhänger", `${route.topSpeed} km/h`]);
   }
   return rows;
+}
+
+/** Verbrauch, Tank und was daraus für die Tankstopps folgt. */
+function fuelRows(vehicle: Vehicle): [string, string][] {
+  const { consumption, tankL } = tripVehicle(vehicle);
+  const range = fuelRange({ consumption, tankL });
+  const value = (n: number | null, unit: string) =>
+    n === null ? "nicht eingetragen" : `${formatNumber(n)} ${unit}`;
+  return [
+    ["Verbrauch", value(consumption, "l/100 km")],
+    ["Tankgröße", value(tankL, "l")],
+    ...(range
+      ? ([
+          ["Reichweite voll getankt", `etwa ${formatDistance(range.fullM)}`],
+          ["Tankstopp spätestens nach", formatDistance(range.stopM)],
+        ] satisfies [string, string][])
+      : []),
+  ];
 }
 
 const bar = (value: number | null) =>
@@ -111,6 +131,10 @@ function VehicleSheet({ vehicle }: { vehicle: Vehicle }) {
 
       <Card title="Deine Angaben">
         <Rows rows={ownRows(vehicle)} />
+      </Card>
+
+      <Card title="Tank und Tankstopps">
+        <Rows rows={fuelRows(vehicle)} />
       </Card>
 
       <Card title="Reifen und Luftdruck auf der Straße">
