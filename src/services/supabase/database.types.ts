@@ -546,6 +546,7 @@ export type Database = {
       expenses: {
         Row: {
           amount: number;
+          booking_id: string | null;
           category: string;
           change_xid: unknown;
           created_at: string;
@@ -567,6 +568,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           amount: number;
+          booking_id?: string | null;
           category: string;
           change_xid?: unknown;
           created_at?: string;
@@ -587,6 +589,7 @@ export type Database = {
         };
         Update: {
           amount?: number;
+          booking_id?: string | null;
           category?: string;
           change_xid?: unknown;
           created_at?: string;
@@ -606,6 +609,13 @@ export type Database = {
           visibility?: Database["public"]["Enums"]["visibility"];
         };
         Relationships: [
+          {
+            foreignKeyName: "expenses_trip_id_booking_id_fkey";
+            columns: ["trip_id", "booking_id"];
+            isOneToOne: false;
+            referencedRelation: "bookings";
+            referencedColumns: ["trip_id", "id"];
+          },
           {
             foreignKeyName: "expenses_created_by_fkey";
             columns: ["created_by"];

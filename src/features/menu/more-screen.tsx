@@ -11,6 +11,7 @@ import { useCurrentTrip } from "@/features/trips/use-current-trip";
 import { formatMoney } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
 import { listChecklist } from "@/services/data/checklist";
+import { getBookedCosts } from "@/services/data/booked";
 import { listExpenses } from "@/services/data/expenses";
 import { listBookings } from "@/services/data/modules";
 import type { TripWithRole } from "@/services/data/trips";
@@ -29,9 +30,10 @@ async function notes(tripId: string) {
   ).length;
   const open = todos.filter((t) => !t.done).length;
   const result: Partial<Record<TripArea, string>> = {};
-  const spent = sum.shared + sum.personal;
-  if (spent > 0) {
-    result.budget = `${formatMoney(spent, HOME_CURRENCY)} ausgegeben`;
+  const booked = await getBookedCosts(bookings, expenses);
+  const costs = sum.shared + sum.personal + booked.total;
+  if (costs > 0) {
+    result.budget = formatMoney(costs, HOME_CURRENCY);
   }
   if (requested) result.bookings = `${requested} offen`;
   if (packing.length) {

@@ -17,6 +17,7 @@ import { useSyncStatus } from "@/features/offline/use-sync-status";
 import { NewTripButton, TripRows } from "@/features/trips/trip-list";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useQuery } from "@/lib/use-query";
+import { getBookedCosts } from "@/services/data/booked";
 import { listExpenses } from "@/services/data/expenses";
 import { listActivities, listBookings } from "@/services/data/modules";
 import { listPlaces } from "@/services/data/places";
@@ -45,7 +46,10 @@ async function figures(trips: TripWithRole[]) {
         open: bookings.filter(
           (b) => b.status === "planned" || b.status === "requested",
         ).length,
-        spent: sum.shared + sum.personal,
+        spent:
+          sum.shared +
+          sum.personal +
+          (await getBookedCosts(bookings, expenses)).total,
         map:
           own.length === 0
             ? "nicht geladen"
@@ -133,7 +137,7 @@ export function Dashboard() {
                   <dd className="text-right">
                     {f.confirmed} bestätigt, {f.open} offen
                   </dd>
-                  <dt>Ausgaben</dt>
+                  <dt>Kosten</dt>
                   <dd className="text-right">
                     {formatMoney(f.spent, HOME_CURRENCY)}
                     {tripBudget(f.trip) !== null &&

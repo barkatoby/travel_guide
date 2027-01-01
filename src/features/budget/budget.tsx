@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { ErrorState, Loading } from "@/components/states";
 import {
+  addByCategory,
   buildShares,
   categoryLabel,
   summarize,
@@ -24,21 +25,29 @@ import {
   setExpenseRate,
   type TripExpense,
 } from "@/services/data/expenses";
+import { getBookedCosts } from "@/services/data/booked";
 import { listMembers } from "@/services/data/members";
+import { listBookings } from "@/services/data/modules";
 import { getTrip, type TripWithRole } from "@/services/data/trips";
 import { getRate } from "@/services/rates/client";
-import { ExpenseFields } from "./expense-fields";
+import { ExpenseFields, type Prefill } from "./expense-fields";
 import { Plan } from "./plan-section";
 import { Settlement } from "./settlement-section";
 
 export function Budget({ trip: initial }: { trip: TripWithRole }) {
   const user = useUser();
-  const data = useQuery(`budget:${initial.id}`, async () => ({
-    // Neu gelesen, damit ein gespeicherter Plan sofort erscheint.
-    trip: (await getTrip(initial.id, user.id)) ?? initial,
-    expenses: await listExpenses(initial.id),
-    members: await listMembers(initial.id),
-  }));
+  const data = useQuery(`budget:${initial.id}`, async () => {
+    const expenses = await listExpenses(initial.id);
+    const bookings = await listBookings(initial.id);
+    return {
+      // Neu gelesen, damit ein gespeicherter Plan sofort erscheint.
+      trip: (await getTrip(initial.id, user.id)) ?? initial,
+      expenses,
+      bookings,
+      booked: await getBookedCosts(bookings, expenses),
+      members: await listMembers(initial.id),
+    };
+  });
   useMissingRates(
     data.data?.expenses,
     user.id,
@@ -50,17 +59,31 @@ export function Budget({ trip: initial }: { trip: TripWithRole }) {
     return <ErrorState error={data.error} onRetry={data.reload} />;
   }
   if (!data.data) return <Loading />;
-  const { trip, expenses, members } = data.data;
+  const { trip, expenses, bookings, booked, members } = data.data;
+  // Eine schon verknüpfte Buchung bleibt wählbar, auch wenn sie nicht mehr
+  // bestätigt ist; sonst ginge die Verknüpfung beim Bearbeiten verloren.
+  const payable = (linked?: string | null) =>
+    bookings.filter(
+      (b) => (b.status === "confirmed" && b.price !== null) || b.id === linked,
+    );
   const canShare = canOnTrip(trip.role, "trip:edit-content");
   const summary = summarize(expenses, HOME_CURRENCY);
   const money = (value: number) => formatMoney(value, HOME_CURRENCY);
   const budget = tripBudget(trip);
+  const used =
+    (Math.round(summary.shared * 100) + Math.round(booked.total * 100)) / 100;
   const costs = expenses.filter((e) => !e.isRepayment);
   const name = (id: string | null) =>
     members.find((m) => m.userId === id)?.name ?? "Ehemaliges Mitglied";
 
-  const fields = (errors: FieldErrors, expense?: TripExpense) => (
+  const fields = (
+    errors: FieldErrors,
+    expense?: TripExpense,
+    prefill?: Prefill,
+  ) => (
     <ExpenseFields
+      bookings={payable(expense?.bookingId)}
+      prefill={prefill}
       userId={user.id}
       members={members}
       canShare={canShare}
@@ -79,7 +102,13 @@ export function Budget({ trip: initial }: { trip: TripWithRole }) {
 
   const submit =
     (expense?: TripExpense) =>
-    async ({ split, ...input }: ReturnType<typeof expenseFormSchema.parse>) => {
+    async ({
+      split,
+      booking_id,
+      ...input
+    }: ReturnType<typeof expenseFormSchema.parse>) => {
+      // Private Ausgaben gehören zu keiner Buchung.
+      const booking = input.visibility === "shared" ? booking_id : null;
       let shares: ReturnType<typeof buildShares> = [];
       if (input.visibility === "shared") {
         const { mode, entries } = JSON.parse(split) as {
@@ -91,7 +120,15 @@ export function Budget({ trip: initial }: { trip: TripWithRole }) {
       await saveExpense(
         trip.id,
         user.id,
-        { ...input, exchange_rate: await rate(input, expense) },
+        {
+          ...input,
+          exchange_rate: await rate(input, expense),
+          // Ohne Buchung bleibt das Feld weg, außer eine wird gelöst. Fehlt
+          // das Feld im Formular, bleibt die Verknüpfung.
+          ...(booking || (booking === null && expense?.bookingId)
+            ? { booking_id: booking }
+            : {}),
+        },
         shares,
         expense?.id,
       );
@@ -132,12 +169,18 @@ export function Budget({ trip: initial }: { trip: TripWithRole }) {
           <dd>{budget === null ? "Nicht angegeben" : money(budget)}</dd>
           <dt className="text-muted-foreground">Gemeinsam ausgegeben</dt>
           <dd>{money(summary.shared)}</dd>
+          {booked.total > 0 && (
+            <>
+              <dt className="text-muted-foreground">Gebucht, noch offen</dt>
+              <dd>{money(booked.total)}</dd>
+            </>
+          )}
           {budget !== null && (
             <>
               <dt className="text-muted-foreground">
-                {summary.shared > budget ? "Überschritten um" : "Übrig"}
+                {used > budget ? "Überschritten um" : "Übrig"}
               </dt>
-              <dd>{money(Math.abs(budget - summary.shared))}</dd>
+              <dd>{money(Math.abs(budget - used))}</dd>
             </>
           )}
           <dt className="text-muted-foreground">Nur für dich</dt>
@@ -148,6 +191,14 @@ export function Budget({ trip: initial }: { trip: TripWithRole }) {
             {summary.unconverted.length === 1
               ? "1 Ausgabe in Fremdwährung hat keinen Kurs und fehlt"
               : `${summary.unconverted.length} Ausgaben in Fremdwährung haben keinen Kurs und fehlen`}{" "}
+            in den Summen.
+          </p>
+        )}
+        {booked.unconverted > 0 && (
+          <p role="status" className="text-sm">
+            {booked.unconverted === 1
+              ? "1 Buchung in Fremdwährung hat keinen Kurs und fehlt"
+              : `${booked.unconverted} Buchungen in Fremdwährung haben keinen Kurs und fehlen`}{" "}
             in den Summen.
           </p>
         )}
@@ -177,10 +228,56 @@ export function Budget({ trip: initial }: { trip: TripWithRole }) {
       <Plan
         trip={trip}
         persons={members.length}
-        spent={summary.sharedByCategory}
+        spent={addByCategory(summary.sharedByCategory, booked.byCategory)}
         canEdit={canShare}
         onChange={data.reload}
       />
+
+      {booked.items.length > 0 && (
+        <section className="flex flex-col gap-3" aria-label="Gebucht">
+          <h2>Gebucht</h2>
+          <ul className="divide-y rounded-xl border bg-card">
+            {booked.items.map((item) => (
+              <li key={item.id} className="flex flex-col gap-1 p-3">
+                <div className="flex justify-between gap-3">
+                  <span className="min-w-0 font-medium break-words">
+                    {item.title}
+                  </span>
+                  <span className="text-right">
+                    {formatMoney(item.open, item.currency)}
+                  </span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {categoryLabel(item.category)}. Aus den Buchungen.
+                </p>
+                {canShare && (
+                  <div>
+                    <FormDialog
+                      title="Buchung als bezahlt eintragen"
+                      trigger="Als bezahlt eintragen"
+                      triggerLabel={`${item.title} als bezahlt eintragen`}
+                      triggerProps={{ variant: "outline" }}
+                      schema={expenseFormSchema}
+                      submitLabel="Ausgabe speichern"
+                      onSubmit={submit()}
+                    >
+                      {(errors) =>
+                        fields(errors, undefined, {
+                          bookingId: item.id,
+                          amount: item.open,
+                          currency: item.currency,
+                          category: item.category,
+                          description: item.title,
+                        })
+                      }
+                    </FormDialog>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {costs.length === 0 ? (
         <p className="text-muted-foreground">Noch keine Ausgaben erfasst.</p>

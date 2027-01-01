@@ -44,6 +44,7 @@ export async function listExpenses(tripId: string): Promise<TripExpense[]> {
       paidBy: e.paid_by,
       // Zeilen, die vor dieser Spalte geladen wurden, haben sie noch nicht.
       isRepayment: e.is_repayment ?? false,
+      bookingId: e.booking_id ?? null,
       description: e.description,
       createdBy: e.created_by,
       shares: (shares.get(e.id) ?? []).map((s) => ({

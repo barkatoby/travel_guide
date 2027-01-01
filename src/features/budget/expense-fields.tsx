@@ -204,17 +204,36 @@ function SplitFields({
   );
 }
 
+/** Bestätigte Buchung mit Preis, zu der eine Ausgabe gehören kann. */
+export interface PayableBooking {
+  id: string;
+  title: string;
+}
+
+/** Vorbelegung, wenn eine Buchung als bezahlt eingetragen wird. */
+export interface Prefill {
+  bookingId: string;
+  amount: number;
+  currency: string;
+  category: string;
+  description: string;
+}
+
 export function ExpenseFields({
   userId,
   members,
   canShare,
   expense,
+  bookings,
+  prefill,
   errors,
 }: {
   userId: string;
   members: Members;
   canShare: boolean;
   expense?: TripExpense;
+  bookings: PayableBooking[];
+  prefill?: Prefill;
   errors: FieldErrors;
 }) {
   // Geteiltes bleibt geteilt, die Datenbank lässt kein Zurück zu.
@@ -224,19 +243,21 @@ export function ExpenseFields({
   const [visibility, setVisibility] = useState(
     expense?.visibility ?? (canShare ? "shared" : "private"),
   );
-  const [amount, setAmount] = useState(expense ? german(expense.amount) : "");
+  const initial = expense ?? prefill;
+  const [amount, setAmount] = useState(initial ? german(initial.amount) : "");
+  const booked = expense?.bookingId ?? prefill?.bookingId ?? "";
   return (
     <>
       <AmountFields
         errors={errors}
         amount={amount}
         onAmount={setAmount}
-        currency={expense?.currency}
+        currency={initial?.currency}
         rate={expense?.exchangeRate}
       />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Kategorie" error={errors.category}>
-          <Select name="category" defaultValue={expense?.category ?? "other"}>
+          <Select name="category" defaultValue={initial?.category ?? "other"}>
             {Object.entries(EXPENSE_CATEGORIES).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
@@ -253,7 +274,10 @@ export function ExpenseFields({
         </Field>
       </div>
       <Field label="Wofür" error={errors.description}>
-        <Input name="description" defaultValue={expense?.description ?? ""} />
+        <Input
+          name="description"
+          defaultValue={expense?.description ?? prefill?.description ?? ""}
+        />
       </Field>
       {mayChangeVisibility && canShare ? (
         <Field label="Sichtbar für">
@@ -282,6 +306,21 @@ export function ExpenseFields({
               ))}
             </Select>
           </Field>
+          {bookings.length > 0 && (
+            <Field
+              label="Zahlung für Buchung"
+              hint="Dann zählt der Betrag der Buchung nicht zusätzlich."
+            >
+              <Select name="booking_id" defaultValue={booked}>
+                <option value="">Keine</option>
+                {bookings.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <SplitFields
             members={members}
             shares={expense?.shares ?? []}

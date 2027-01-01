@@ -75,7 +75,7 @@ export function Bookings({ trip }: { trip: TripWithRole }) {
                   ))}
                 </Select>
               </Field>
-              <Field label="Status">
+              <Field label="Status" hint="Bestätigtes zählt im Budget.">
                 <Select
                   name="status"
                   defaultValue={booking?.status ?? "planned"}

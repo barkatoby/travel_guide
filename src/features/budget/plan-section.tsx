@@ -34,7 +34,7 @@ function PriceLevelSign({ level }: { level: PriceLevel }) {
   );
 }
 
-/** Plan gegen Ist je Kategorie, gezählt werden gemeinsame Ausgaben. */
+/** Plan gegen Ist je Kategorie: gemeinsame Ausgaben und offene Buchungen. */
 export function Plan({
   trip,
   persons,
@@ -73,7 +73,7 @@ export function Plan({
               <tr className="border-b text-muted-foreground">
                 <th className="py-2 text-left font-normal">Kategorie</th>
                 <th className="py-2 text-right font-normal">Geplant</th>
-                <th className="py-2 text-right font-normal">Ausgegeben</th>
+                <th className="py-2 text-right font-normal">Ist</th>
                 <th className="py-2 text-right font-normal">Abweichung</th>
               </tr>
             </thead>
