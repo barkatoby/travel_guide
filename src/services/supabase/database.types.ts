@@ -354,6 +354,7 @@ export type Database = {
           trip_id: string;
           updated_at: string;
           updated_by: string | null;
+          url: string | null;
           version: number;
         };
         ComputedFields: never;
@@ -375,6 +376,7 @@ export type Database = {
           trip_id: string;
           updated_at?: string;
           updated_by?: string | null;
+          url?: string | null;
           version?: number;
         };
         Update: {
@@ -395,6 +397,7 @@ export type Database = {
           trip_id?: string;
           updated_at?: string;
           updated_by?: string | null;
+          url?: string | null;
           version?: number;
         };
         Relationships: [

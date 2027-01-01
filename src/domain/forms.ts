@@ -33,6 +33,25 @@ const optionalId = z
   .union([z.literal(""), z.guid()])
   .transform((value) => value || null);
 
+/**
+ * Freiwilliger Link. „campingplatz.de“ wird zu https ergänzt; andere Schemata
+ * wie `javascript:` werden abgelehnt, weil der Link angetippt wird.
+ */
+const webLink = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => {
+    if (!value) return null;
+    return /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`;
+  })
+  .refine(
+    (value) =>
+      value === null ||
+      (value.length <= 2000 && /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(value)),
+    "Internetadresse, etwa https://beispiel.de.",
+  );
+
 const currency = z
   .string()
   .trim()
@@ -342,6 +361,7 @@ export const bookingSchema = z
     price: optionalNumber("Betrag ohne Tausenderpunkte, etwa 89,50."),
     currency,
     reference: optionalText(100),
+    url: webLink,
   })
   .refine(endsAfterStart, endError);
 export type BookingInput = z.output<typeof bookingSchema>;
