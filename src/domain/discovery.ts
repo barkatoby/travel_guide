@@ -23,6 +23,11 @@ export const SEARCH_KINDS = {
     categories: "tourism.attraction.viewpoint",
     categoryKey: "nature",
   },
+  fuel: {
+    label: "Tankstelle",
+    categories: "service.vehicle.fuel",
+    categoryKey: "supply",
+  },
   beach: { label: "Strand", categories: "beach", categoryKey: "nature" },
   sight: {
     label: "Sehenswürdigkeit",

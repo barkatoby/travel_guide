@@ -15,6 +15,8 @@ export interface VehicleSpec {
   trailer_width_m: number | null;
   trailer_length_m: number | null;
   trailer_max_speed_kmh: number | null;
+  consumption_l_100km?: number | null;
+  tank_l?: number | null;
 }
 
 /** Kopie an der Reise, damit alle Mitglieder gleich rechnen. */
@@ -24,7 +26,12 @@ export interface TripVehicle {
   height: number;
   width: number;
   topSpeed: number | null;
+  /** Liter je 100 km und Tankinhalt, für die Tankstopps. */
+  consumption: number | null;
+  tankL: number | null;
 }
+
+const positive = (value: unknown) => (Number(value) > 0 ? Number(value) : null);
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
@@ -50,6 +57,8 @@ export function tripVehicle(v: VehicleSpec): TripVehicle {
     topSpeed: hasTrailer(v)
       ? (v.trailer_max_speed_kmh ?? DEFAULT_TRAILER_SPEED_KMH)
       : null,
+    consumption: positive(v.consumption_l_100km),
+    tankL: positive(v.tank_l),
   };
 }
 
@@ -66,6 +75,8 @@ export function parseTripVehicle(value: unknown): TripVehicle | null {
         height: v.height,
         width: v.width,
         topSpeed: typeof v.topSpeed === "number" ? v.topSpeed : null,
+        consumption: positive(v.consumption),
+        tankL: positive(v.tankL),
       }
     : null;
 }
