@@ -558,11 +558,6 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
         <Link href={`/karte?reise=${trip.id}`} className="py-1 underline">
           Große Karte
         </Link>
-        {trip.description && (
-          <p className="max-w-prose text-sm whitespace-pre-line">
-            {trip.description}
-          </p>
-        )}
       </section>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
