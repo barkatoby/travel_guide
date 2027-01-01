@@ -496,6 +496,7 @@ export function TripDashboard({ trip }: { trip: TripWithRole }) {
 
       <WeatherCard
         tripId={trip.id}
+        today={today}
         stations={weatherStations(data.legs, data.coordinates, today).map(
           (s) => ({ ...s, name: data.names.get(s.placeId) ?? "Ohne Namen" }),
         )}

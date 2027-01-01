@@ -11,10 +11,18 @@ const weekday = new Intl.DateTimeFormat("de-DE", {
   timeZone: "UTC",
 });
 
+const shortDay = new Intl.DateTimeFormat("de-DE", {
+  weekday: "short",
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "UTC",
+});
+
 const utc = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
 export const formatDate = (iso: string) => date.format(utc(iso));
 export const formatDay = (iso: string) => weekday.format(utc(iso));
+export const formatShortDay = (iso: string) => shortDay.format(utc(iso));
 
 export function formatRange(start: string | null, end: string | null) {
   if (start && end) return `${formatDate(start)} bis ${formatDate(end)}`;
