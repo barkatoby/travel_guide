@@ -2,7 +2,7 @@
 
 import { Suspense, useSyncExternalStore } from "react";
 import { Loading, PageHeader } from "@/components/states";
-import { Dashboard } from "@/features/dashboard/dashboard";
+import { Start } from "@/features/dashboard/start";
 import { MapScreen } from "@/features/map/map-screen";
 import { SyncScreen } from "@/features/offline/sync-screen";
 import { PlaceBrowser } from "@/features/places/place-browser";
@@ -41,7 +41,7 @@ function view(path: string) {
   switch (section) {
     case undefined:
     case "offline":
-      return <Dashboard />;
+      return <Start />;
     case "reisen":
       if (!id) return <TripList />;
       if (sub === "planung") return <TripPlan tripId={id} />;
@@ -73,6 +73,6 @@ function view(path: string) {
     case "einstellungen":
       return <Settings />;
     default:
-      return <Dashboard />;
+      return <Start />;
   }
 }

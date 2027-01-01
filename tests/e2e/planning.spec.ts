@@ -217,9 +217,9 @@ test("Stopps ziehen, auch auf einen anderen Tag", async ({ page }) => {
   await expectNoSideScroll(page);
 
   await page.goto("/");
-  await expect(page.getByLabel("Stand Testreise Ziehen")).toContainText(
-    "0 bestätigt, 0 offen",
-  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Testreise Ziehen" }),
+  ).toBeVisible();
 });
 
 test("Fremde sehen nichts, Eingaben werden geprüft", async ({ page }) => {

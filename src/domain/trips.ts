@@ -33,6 +33,15 @@ export function sortTrips<T extends DatedTrip>(trips: T[], today: string): T[] {
   });
 }
 
+/** Laufende oder nächste Reise; vergangene zählen nicht. */
+export function currentTrip<T extends DatedTrip>(
+  trips: T[],
+  today: string,
+): T | undefined {
+  const first = sortTrips(trips, today)[0];
+  return first && tripPhase(first, today) !== "past" ? first : undefined;
+}
+
 const DAY_MS = 86_400_000;
 /** Längste Spanne, für die Reisetage am Stück angelegt werden. */
 export const MAX_GENERATED_DAYS = 366;

@@ -47,5 +47,25 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
     page.getByRole("region", { name: "Offene Punkte" }),
   ).toContainText("Fähre prüfen");
   await expectNoSideScroll(page);
+
+  // Beim Öffnen erscheint gleich das Dashboard der anstehenden Reise.
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Übersichtsreise" }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Heute" })).toBeVisible();
+  const back = page.getByRole("button", { name: "Zurück" });
+  await expect(back).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Packliste", exact: true }).click();
+  await expect(
+    page
+      .getByRole("heading", { name: "Packliste" })
+      .or(page.getByLabel("Gegenstand"))
+      .first(),
+  ).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(back).toHaveCount(0);
   expect(errors).toEqual([]);
 });

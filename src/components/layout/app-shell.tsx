@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "@/lib/utils";
+import { BackButton } from "./back-button";
 
 /**
  * Ein Menüpunkt erscheint, sobald sein Bereich funktioniert
@@ -90,6 +91,9 @@ export function AppShell({
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col gap-6 px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12"
       >
         {banner}
+        <Suspense fallback={null}>
+          <BackButton />
+        </Suspense>
         {children}
       </main>
     </div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  currentTrip,
   datesBetween,
   localToday,
   moveItem,
@@ -62,5 +63,22 @@ describe("Reisetage", () => {
     expect(moveItem([1, 2, 3], 0, 1)).toEqual([2, 1, 3]);
     expect(moveItem([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
     expect(moveItem([1, 2, 3], 2, 1)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("Anstehende Reise", () => {
+  const today = "2030-06-05";
+
+  it("nimmt die laufende vor der kommenden", () => {
+    const next = trip("2030-07-01", "2030-07-02");
+    const active = trip("2030-06-01", "2030-06-10");
+    expect(currentTrip([next, active], today)).toBe(active);
+  });
+
+  it("zeigt keine vergangene Reise", () => {
+    expect(currentTrip([trip("2029-01-01", "2029-01-02")], today)).toBe(
+      undefined,
+    );
+    expect(currentTrip([], today)).toBe(undefined);
   });
 });

@@ -23,6 +23,8 @@ test("Ausgaben und Journal, auch ohne Verbindung", async ({
   await dialog(page).getByLabel("Name").fill("Kassensturz");
   await dialog(page).getByLabel("Budget").fill("500");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
+  // Die Startseite zeigt die neue Reise schon vor dem Wechsel auf ihre Seite.
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Kassensturz" }),
   ).toBeVisible();
