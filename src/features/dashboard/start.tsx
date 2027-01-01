@@ -5,8 +5,7 @@ import { ErrorState, Loading } from "@/components/states";
 import { currentTrip, localToday } from "@/domain/trips";
 import { useUser } from "@/features/auth/session";
 import { Proposals } from "@/features/import/proposals";
-import { TripDashboard } from "@/features/trips/trip-dashboard";
-import { TripFrame } from "@/features/trips/trip-frame";
+import { Hero, TripDashboard } from "@/features/trips/trip-dashboard";
 import { useQuery } from "@/lib/use-query";
 import { listTrips } from "@/services/data/trips";
 import { Dashboard } from "./dashboard";
@@ -27,19 +26,14 @@ export function Start() {
   if (!trip) return <Dashboard />;
   return (
     <>
+      <Hero trip={trip} />
       <Proposals />
-      <TripFrame tripId={trip.id} tab="overview">
-        {(data) => (
-          <>
-            <TripDashboard trip={data} />
-            <p>
-              <Link href={`/reisen/${data.id}`} className="underline">
-                Reise bearbeiten, Fahrzeug und Mitglieder
-              </Link>
-            </p>
-          </>
-        )}
-      </TripFrame>
+      <TripDashboard trip={trip} />
+      <p>
+        <Link href={`/reisen/${trip.id}`} className="underline">
+          Reise bearbeiten, Fahrzeug und Mitglieder
+        </Link>
+      </p>
     </>
   );
 }

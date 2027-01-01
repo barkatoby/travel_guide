@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  editDays,
 } from "./helpers";
 
 // Die Routenberechnung wird im Browser abgefangen.
@@ -55,6 +56,7 @@ test("Routenart je Reise und Tag wählen", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Seenrunde" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await page.goto(`${tripUrl}/orte`);
@@ -62,6 +64,7 @@ test("Routenart je Reise und Tag wählen", async ({ page }) => {
   await createPlace(page, "Zielort", "47.3, 8.4");
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   await page.getByRole("button", { name: "Tag 1 bearbeiten" }).click();
   await dialog(page).getByLabel("Start").selectOption("Startplatz");
   await dialog(page).getByLabel("Ziel").selectOption("Zielort");
@@ -84,6 +87,7 @@ test("Routenart je Reise und Tag wählen", async ({ page }) => {
   await standard.click();
   await expect(standard).toHaveAttribute("aria-pressed", "true");
   await page.goto(`${tripUrl}/planung`);
+  await editDays(page);
   await chosen("Schön");
   await expect(
     page.getByText("Schön: 40 % am Wasser, 30 % im Wald, 2 Aussichtspunkte."),
@@ -177,11 +181,13 @@ test("Bei schlechtem Wetter ein Ziel drinnen als Plan B", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Regentour" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   await page.goto(`${tripUrl}/orte`);
   await createPlace(page, "Zielort", "47.3, 8.4");
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   await page.getByRole("button", { name: "Tag 1 bearbeiten" }).click();
   await dialog(page).getByLabel("Ziel").selectOption("Zielort");
   await dialog(page).getByRole("button", { name: "Tag speichern" }).click();

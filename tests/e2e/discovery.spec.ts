@@ -32,6 +32,7 @@ async function newTrip(page: Page, name: string) {
   await expect(
     page.getByRole("heading", { level: 1, name: `${name} Tour` }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   await page.goto(`${tripUrl}/orte`);
   return tripUrl;

@@ -2,11 +2,12 @@
 
 import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Checkbox, Field, Select } from "@/components/field";
 import { ConfirmButton, FormDialog } from "@/components/form-dialog";
 import { EmptyState, ErrorState, Loading } from "@/components/states";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { drivenTotals, suggestedVisit, type DrivenDay } from "@/domain/driven";
@@ -47,6 +48,7 @@ import {
 } from "@/services/data/modules";
 import { routeProblem } from "@/services/data/route-calculation";
 import { getTripDistances } from "@/services/data/trip-distances";
+import { DayList } from "./day-list";
 import { DayProgram } from "./day-program";
 import { FuelStops } from "./fuel-stops";
 import { OffroadHint } from "./offroad-hint";
@@ -54,6 +56,7 @@ import { RainPlan } from "./rain-plan";
 import { useDayWeather } from "./use-day-weather";
 import { DrivenSummary } from "./driven";
 import { ProfilePicker, profileSummary } from "./profile-picker";
+import { PROFILE_LABELS } from "@/domain/route-profile";
 import type { Place } from "@/services/data/places";
 import type { DayForecast } from "./use-day-weather";
 import { RouteAttribution } from "./route-attribution";
@@ -76,6 +79,11 @@ export function DayPlan({
   canEdit: boolean;
 }) {
   const user = useUser();
+  // „?tag=3“ zeigt nur diesen Tag, „?tag=alle“ alle zum Umplanen (auch Ziehen
+  // von Tag zu Tag), sonst die Liste. In der Adresse, damit Neuladen bleibt.
+  const tag = useSearchParams().get("tag");
+  const selected = Number(tag);
+  const [editing, setEditing] = useState<number | null>(null);
   const plan = useQuery(`itinerary:${tripId}`, () => getItinerary(tripId));
   const routing = useQuery(`distances:${tripId}`, () =>
     getTripDistances(user.id, tripId),
@@ -145,10 +153,40 @@ export function DayPlan({
     vehicle,
   );
 
+  const open = Number.isInteger(selected) ? days[selected - 1] : undefined;
+  const all = canEdit && tag === "alle";
+  const edit = all || (canEdit && editing === selected);
+  const names = new Map(
+    (routing.data?.places ?? []).map((p) => [p.id, p.name]),
+  );
+
   return (
     <div className="flex flex-col gap-4">
-      {canEdit && (
+      {open && (
+        <div className="flex items-center justify-between gap-2">
+          <Link href={`/reisen/${tripId}/planung`} className="py-2 underline">
+            Alle Tage
+          </Link>
+          {canEdit && (
+            <Button
+              variant={edit ? "default" : "outline"}
+              onClick={() => setEditing(edit ? null : selected)}
+            >
+              {edit ? "Fertig" : "Bearbeiten"}
+            </Button>
+          )}
+        </div>
+      )}
+      {canEdit && !open && (
         <div className="flex flex-wrap gap-2">
+          {days.length > 0 && (
+            <Link
+              href={`/reisen/${tripId}/planung${all ? "" : "?tag=alle"}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {all ? "Fertig" : "Alle Tage bearbeiten"}
+            </Link>
+          )}
           {missing.length > 0 && (
             <Button
               disabled={busy}
@@ -213,59 +251,73 @@ export function DayPlan({
           </p>
         </EmptyState>
       )}
-      <ol className="flex flex-col gap-4">
-        {days.map((day, index) => (
-          <DayCard
-            key={day.id}
-            number={index + 1}
-            tripProfile={routing.data?.profile ?? "fast"}
-            last={index === days.length - 1}
-            tripId={tripId}
-            day={day}
-            places={places}
-            canEdit={canEdit}
-            isToday={day.date === today}
-            outsideTrip={
-              (!!start && day.date < start) || (!!end && day.date > end)
-            }
-            busy={busy}
-            run={run}
-            dragging={dragging}
-            reload={plan.reload}
-            distance={routing.data?.distances.find((d) => d.dayId === day.id)}
-            driven={driven.find((d) => d.dayId === day.id)}
-            suggestion={suggestedVisit(
-              day,
-              places,
-              driven
-                .find((d) => d.dayId === days[index - 1]?.id)
-                ?.visited.at(-1) ??
-                routing.data?.distances.find((d) => d.dayId === day.id)
-                  ?.fromId ??
-                null,
-            )}
-            placeList={placeList}
-            activities={program.data?.activities ?? []}
-            bookings={program.data?.bookings ?? []}
-            fuel={fuel.get(day.id)}
-            past={day.date <= today}
-            forecast={day.date >= today ? weather.get(day.id) : undefined}
-            tripPlaces={routing.data?.places ?? []}
-            unlocated={[
-              // Auch der vom Vortag geerbte Start.
-              routing.data?.distances.find((d) => d.dayId === day.id)?.fromId,
-              ...places.filter((p) => p.dayId === day.id).map((p) => p.placeId),
-              day.end_place_id,
-              day.overnight_place_id,
-            ]
-              .filter((id, i, all) => id && all.indexOf(id) === i)
-              .filter((id) => routing.data?.coordinates.get(id!) === null)
-              .map((id) => places.find((p) => p.placeId === id)?.name)
-              .filter((name) => name !== undefined)}
-          />
-        ))}
+      {!open && !all && (
+        <DayList
+          tripId={tripId}
+          days={days}
+          distances={routing.data?.distances ?? []}
+          names={names}
+          today={today}
+        />
+      )}
+      <ol className="flex flex-col gap-4 empty:hidden">
+        {days.map((day, index) =>
+          !all && day !== open ? null : (
+            <DayCard
+              key={day.id}
+              number={index + 1}
+              tripProfile={routing.data?.profile ?? "fast"}
+              last={index === days.length - 1}
+              tripId={tripId}
+              day={day}
+              places={places}
+              canEdit={canEdit}
+              editing={edit}
+              isToday={day.date === today}
+              outsideTrip={
+                (!!start && day.date < start) || (!!end && day.date > end)
+              }
+              busy={busy}
+              run={run}
+              dragging={dragging}
+              reload={plan.reload}
+              distance={routing.data?.distances.find((d) => d.dayId === day.id)}
+              driven={driven.find((d) => d.dayId === day.id)}
+              suggestion={suggestedVisit(
+                day,
+                places,
+                driven
+                  .find((d) => d.dayId === days[index - 1]?.id)
+                  ?.visited.at(-1) ??
+                  routing.data?.distances.find((d) => d.dayId === day.id)
+                    ?.fromId ??
+                  null,
+              )}
+              placeList={placeList}
+              activities={program.data?.activities ?? []}
+              bookings={program.data?.bookings ?? []}
+              fuel={fuel.get(day.id)}
+              past={day.date <= today}
+              forecast={day.date >= today ? weather.get(day.id) : undefined}
+              tripPlaces={routing.data?.places ?? []}
+              unlocated={[
+                // Auch der vom Vortag geerbte Start.
+                routing.data?.distances.find((d) => d.dayId === day.id)?.fromId,
+                ...places
+                  .filter((p) => p.dayId === day.id)
+                  .map((p) => p.placeId),
+                day.end_place_id,
+                day.overnight_place_id,
+              ]
+                .filter((id, i, all) => id && all.indexOf(id) === i)
+                .filter((id) => routing.data?.coordinates.get(id!) === null)
+                .map((id) => places.find((p) => p.placeId === id)?.name)
+                .filter((name) => name !== undefined)}
+            />
+          ),
+        )}
       </ol>
-      {routing.data?.distances.some((d) => d.road) && (
+      {(open || all) && routing.data?.distances.some((d) => d.road) && (
         <RouteAttribution
           scenic={routing.data.distances.some((d) => d.profile === "scenic")}
         />
@@ -282,6 +334,7 @@ function DayCard({
   day,
   places,
   canEdit,
+  editing,
   isToday,
   outsideTrip,
   busy,
@@ -307,6 +360,8 @@ function DayCard({
   day: TripDay;
   places: Stop[];
   canEdit: boolean;
+  /** Erst dann erscheinen die Knöpfe zum Umplanen. */
+  editing: boolean;
   isToday: boolean;
   outsideTrip: boolean;
   busy: boolean;
@@ -339,17 +394,11 @@ function DayCard({
   const others = stops.filter((s) => s.linkId !== drag?.linkId);
   const label = `Tag ${number}`;
   const anchor = `tag-${number}`;
-  // Die Tage laden nach, deshalb springt der Browser nicht selbst zum Anker.
-  useEffect(() => {
-    if (location.hash === `#${anchor}`) {
-      document.getElementById(anchor)?.scrollIntoView();
-    }
-  }, [anchor]);
 
   return (
     <li
       id={anchor}
-      data-drop-day={canEdit ? day.id : undefined}
+      data-drop-day={editing ? day.id : undefined}
       className={`rounded-xl border bg-card p-4 ${isToday ? "border-l-4 border-l-signal" : ""} ${over === null ? "" : "ring-3 ring-ring/50"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -364,10 +413,10 @@ function DayCard({
             {outsideTrip && ", außerhalb des Reisezeitraums"}
           </p>
         </div>
-        {canEdit && (
+        {editing && (
           <FormDialog
             title={`${label} bearbeiten`}
-            trigger="Bearbeiten"
+            trigger="Angaben"
             triggerLabel={`${label} bearbeiten`}
             triggerProps={{ variant: "ghost" }}
             schema={daySchema}
@@ -422,7 +471,7 @@ function DayCard({
         label={label}
         distance={distance}
         unlocated={unlocated}
-        canEdit={canEdit}
+        canEdit={editing}
         busy={busy}
         run={run}
       />
@@ -460,7 +509,7 @@ function DayCard({
           >
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="flex items-center gap-1">
-                {canEdit && (
+                {editing && (
                   // Nur für Zeiger; mit der Tastatur sortieren die Pfeile.
                   <Button
                     variant="ghost"
@@ -481,7 +530,7 @@ function DayCard({
                   {stop.name}
                 </Link>
               </span>
-              {canEdit && (
+              {editing && (
                 <span className="flex">
                   <Button
                     variant="ghost"
@@ -523,7 +572,7 @@ function DayCard({
         <Station label="Übernachtung" place={night} />
       </ol>
 
-      {canEdit && open.length > 0 && (
+      {editing && open.length > 0 && (
         <Select
           aria-label={`Zwischenstopp zu ${label} hinzufügen`}
           className="max-w-72"
@@ -555,7 +604,7 @@ function DayCard({
           reload={reload}
         />
       )}
-      {canEdit && (
+      {editing && (
         <div className="mt-2 flex justify-end gap-2">
           <FormDialog
             title={`${label} umstellen`}
@@ -644,11 +693,17 @@ function DayRoute({
   const problem = distance.road ? null : routeProblem(distance.key);
   return (
     <div className="mt-2 flex flex-col gap-1 text-sm">
-      {distance.key && (
+      {distance.key && !canEdit && (
+        <p className="text-muted-foreground">
+          Route: {PROFILE_LABELS[distance.profile]}
+          {day.avoid_ferries && ", ohne Fähre"}
+        </p>
+      )}
+      {distance.key && canEdit && (
         <ProfilePicker
           label={`Route ${label}`}
           value={distance.profile}
-          disabled={busy || !canEdit}
+          disabled={busy}
           onChange={(profile) =>
             run(() =>
               setDayProfile(day.id, profile === tripProfile ? null : profile),

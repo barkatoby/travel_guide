@@ -37,6 +37,7 @@ test("Ohne Verbindung starten, ändern und später abgleichen", async ({
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
   await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   await expect(title(page, "Flugmodus")).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   const tripId = tripUrl.split("/").pop()!;
 
@@ -78,6 +79,9 @@ test("Ohne Verbindung starten, ändern und später abgleichen", async ({
   await expect(
     page.getByRole("region", { name: "Karte", exact: true }),
   ).toHaveAttribute("data-places", "1");
+
+  await page.goto("/heute");
+  await expect(title(page, "Heute")).toBeVisible();
 
   await page.goto("/abgleich");
   await expect(page.getByText("Wartet auf die Übertragung.")).toHaveCount(3);

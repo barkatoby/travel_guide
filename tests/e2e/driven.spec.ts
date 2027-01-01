@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  editDays,
 } from "./helpers";
 
 // Routendienst und Adresssuche werden im Browser abgefangen.
@@ -67,6 +68,7 @@ test("Gefahrene Etappe erfassen und mit dem Plan vergleichen", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Fahrtenbuch" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await page.goto(`${tripUrl}/orte`);
@@ -76,6 +78,7 @@ test("Gefahrene Etappe erfassen und mit dem Plan vergleichen", async ({
 
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   await page.getByRole("button", { name: "Tag 1 bearbeiten" }).click();
   await dialog(page).getByLabel("Start").selectOption("Startplatz");
   await dialog(page).getByLabel("Ziel").selectOption("Zielort");
@@ -140,11 +143,13 @@ test("Gefahrene Etappe erfassen und mit dem Plan vergleichen", async ({
   await expect(driven).toContainText("+50 km gefahren");
 
   await page.goto("/karte");
+  await page.getByRole("button", { name: /^Filter/ }).click();
   await page.getByText("Ebenen").click();
   await expect(page.getByLabel("Tatsächliche Routen")).toBeChecked();
   await expect(page.getByText("Gefahren: 150 km.")).toBeVisible();
 
   await page.goto(`${tripUrl}/planung`);
+  await editDays(page);
   await page
     .getByRole("button", { name: "Aufzeichnung löschen, Tag 1" })
     .click();

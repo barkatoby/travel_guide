@@ -38,6 +38,7 @@ test("Aktivität mit GPX, Buchung und Stellplatz, auch ohne Verbindung", async (
   await expect(
     page.getByRole("heading", { level: 1, name: "Bergwoche" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   const tripId = tripUrl.split("/").pop()!;
 

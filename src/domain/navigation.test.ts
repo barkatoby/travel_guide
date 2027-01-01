@@ -34,6 +34,7 @@ describe("Untere Leiste", () => {
     expect(menuEntry("/orte/b")).toBe("/reise-orte");
     expect(menuEntry("/reisen/a/budget")).toBe("/mehr");
     expect(menuEntry("/einstellungen")).toBe("/mehr");
+    expect(menuEntry("/heute")).toBe("/heute");
   });
 
   it("merkt sich Weiterleitungen nicht", () => {

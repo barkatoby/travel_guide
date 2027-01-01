@@ -4,6 +4,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  editDays,
 } from "./helpers";
 
 // Die Tests rufen keine fremden Dienste auf: Die eigenen Schnittstellen werden
@@ -96,6 +97,7 @@ test("Programm des Tages und Tankstopp", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Tanktour" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   await page
     .getByLabel("Fahrzeug für die Routen")
@@ -115,6 +117,7 @@ test("Programm des Tages und Tankstopp", async ({ page }) => {
 
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   await page.getByRole("button", { name: "Tag 1 bearbeiten" }).click();
   await dialog(page).getByLabel("Start").selectOption({ label: "Hafen" });
   await dialog(page).getByLabel("Ziel").selectOption({ label: "Berg" });

@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  editDays,
 } from "./helpers";
 
 test.use({
@@ -45,6 +46,7 @@ test("Orte und Etappen auf der Karte", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Kartentour" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   const tripId = tripUrl.split("/").pop()!;
 
@@ -55,6 +57,7 @@ test("Orte und Etappen auf der Karte", async ({ page }) => {
 
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   const add = page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen");
   await add.selectOption({ label: "Nordplatz" });
   await add.selectOption({ label: "Südplatz" });
@@ -99,6 +102,7 @@ test("Orte und Etappen auf der Karte", async ({ page }) => {
   }).toPass();
 
   // Ebenen und Kategorien.
+  await page.getByRole("button", { name: /^Filter/ }).click();
   await page.getByText("Ebenen", { exact: true }).click();
   await page.getByLabel("Tatsächliche Routen").uncheck();
   await expect(map).toHaveAttribute("data-lines", "1");

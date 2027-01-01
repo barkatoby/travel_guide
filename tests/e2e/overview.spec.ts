@@ -23,9 +23,11 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
   await dialog(page).getByLabel("Ende").fill("2031-05-03");
   await dialog(page).getByRole("button", { name: "Reise anlegen" }).click();
   await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
-  const today = page.getByRole("region", { name: "Heute" });
-  await expect(today).toContainText("Start in");
+  await expect(
+    page.getByRole("region", { name: "Bis zur Abfahrt" }),
+  ).toBeVisible();
   await expectNoSideScroll(page);
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await openFromMore(page, "Packliste");
@@ -42,9 +44,11 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
   await expect(page.getByLabel("Fähre prüfen", { exact: true })).toBeVisible();
 
   await page.goto(tripUrl);
-  await expect(page.getByRole("region", { name: "Packliste" })).toContainText(
-    "1 von 1 gepackt",
-  );
+  // Alles gepackt: Die Packliste entfällt auf dem Dashboard.
+  await expect(
+    page.getByRole("region", { name: "Bis zur Abfahrt" }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Packliste" })).toHaveCount(0);
   await expect(
     page.getByRole("region", { name: "Offene Punkte" }),
   ).toContainText("Fähre prüfen");
@@ -55,35 +59,45 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Übersichtsreise" }),
   ).toBeVisible();
-  await expect(page.getByRole("region", { name: "Heute" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Packliste" })).toHaveCount(0);
   const back = page.getByRole("button", { name: "Zurück" });
   await expect(back).toHaveCount(0);
 
   // Jede Kachel führt in ihren Bereich.
   for (const [tile, url] of [
-    [/^Dauer/, /\/planung$/],
-    [/^Nächstes Ziel/, /\/planung$/],
-    [/^Strecke/, /\/karte\?reise=/],
-    [/^Kosten/, /\/budget$/],
+    ["Bis zur Abfahrt", /\/planung$/],
+    ["Zeitstrahl", /\/planung$/],
+    [/^Gefahren/, /\/karte\?reise=/],
+    ["Kosten", /\/budget$/],
   ] as const) {
-    await page.getByRole("link", { name: tile }).click();
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: tile, exact: typeof tile === "string" })
+      .click();
     await expect(page).toHaveURL(url);
     await back.click();
     await expect(page).toHaveURL(/\/$/);
   }
 
-  // Wetter und Tagesplan lassen sich zuklappen; das Gerät merkt es sich.
-  for (const name of ["Wetter", "Tagesplan"]) {
-    const toggle = page
-      .getByRole("region", { name, exact: true })
-      .getByRole("button", { name, exact: true });
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await page.reload();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  }
+  // „Heute“ zeigt den ersten Reisetag schon vorher.
+  await page
+    .getByRole("navigation", { name: "Hauptnavigation" })
+    .getByRole("link", { name: "Heute" })
+    .click();
+  await expect(page.getByText(/Start in \d+ Tagen/)).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.goto("/");
+
+  // Das Wetter lässt sich zuklappen; das Gerät merkt es sich.
+  const toggle = page
+    .getByRole("region", { name: "Wetter", exact: true })
+    .getByRole("button", { name: "Wetter", exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expectNoSideScroll(page);
 
   await openFromMore(page, "Packliste");

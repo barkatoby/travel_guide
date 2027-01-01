@@ -5,6 +5,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  editDays,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -53,6 +54,7 @@ async function planTrip(page: Page) {
   await expect(
     page.getByRole("heading", { level: 1, name: "Kartentour" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
   await page.goto(`${tripUrl}/orte`);
   for (const [name, coordinates] of [
@@ -67,6 +69,7 @@ async function planTrip(page: Page) {
   }
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   const add = page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen");
   await add.selectOption({ label: "Nordplatz" });
   await add.selectOption({ label: "Südplatz" });

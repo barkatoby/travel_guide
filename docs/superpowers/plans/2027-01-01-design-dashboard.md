@@ -25,14 +25,17 @@
 - Direktaufruf `?tag=99`: Liste statt Fehler.
 
 ### Task 1: Rechnungen (`src/domain/dashboard.ts`, Test zuerst)
+
 `daysLeft(progress): number`, `drivenMeters(legs, driven, today): number`,
 `tripCountries(tripCodes, dayCountries, today): {code, visited}[]`,
 `packingDone(items): boolean`; `menuEntry("/heute") === "/heute"`.
 
 ### Task 2: Design
+
 Farben, Schrift, `theme-color`, Manifest.
 
 ### Task 3: Dashboard
+
 `trip-data.ts`, `trip-dashboard.tsx` neu, `components/palm-header.tsx`,
 Route `/`, sechster Knopf.
 

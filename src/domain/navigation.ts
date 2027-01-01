@@ -29,7 +29,7 @@ export function backTarget(stack: string[], path: string): string {
 
 /** Welcher Knopf der Leiste zur Seite gehört. */
 export function menuEntry(pathname: string): string {
-  if (pathname === "/") return "/";
+  if (pathname === "/" || pathname === "/heute") return pathname;
   if (pathname.endsWith("/planung")) return "/planung";
   if (pathname === "/karte") return "/karte";
   if (

@@ -1,12 +1,12 @@
 "use client";
 
-import { LocateFixed, X } from "lucide-react";
+import { LocateFixed, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Checkbox, Field, Select } from "@/components/field";
 import { NavigationLinks } from "@/components/navigation-links";
-import { ErrorState, Loading, PageHeader } from "@/components/states";
+import { ErrorState, Loading } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { canOnTrip } from "@/domain/trip-permissions";
@@ -92,6 +92,7 @@ export function MapScreen() {
     "alternative",
     "actual",
   ]);
+  const [showFilters, setShowFilters] = useState(false);
   const [text, setText] = useState("");
   const [radiusKm, setRadiusKm] = useState<number | null>(null);
   const [origin, setOrigin] = useState<"map" | "me">("map");
@@ -185,116 +186,144 @@ export function MapScreen() {
   const toggle = <T,>(list: T[], value: T) =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
+  const active = [tripId, radiusKm, hidden.length].filter(Boolean).length;
+
   return (
     <>
-      <PageHeader title="Karte">
-        <Button variant="outline" onClick={locate}>
-          <LocateFixed aria-hidden /> Mein Standort
-        </Button>
-      </PageHeader>
+      <h1 className="sr-only">Karte</h1>
       {positionError && (
         <p role="alert" className="text-destructive">
           {positionError}
         </p>
       )}
 
-      <search className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Field label="Reise">
-          <Select value={tripId} onChange={(e) => setTripId(e.target.value)}>
-            <option value="">Alle</option>
-            {trips.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Ort suchen">
-          <Input
-            type="search"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-        </Field>
-        <Field label="Umkreis">
-          <Select
-            value={radiusKm ?? ""}
-            onChange={(e) => setRadiusKm(Number(e.target.value) || null)}
+      <search className="-mt-3 flex flex-col gap-3">
+        <div className="flex items-end gap-2">
+          <Field label="Ort suchen" className="min-w-0 flex-1">
+            <Input
+              type="search"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </Field>
+          <Button
+            variant="outline"
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters(!showFilters)}
           >
-            <option value="">Überall</option>
-            {[5, 25, 100, 300].map((km) => (
-              <option key={km} value={km}>
-                {km} km
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Entfernung ab">
-          <Select
-            value={position ? origin : "map"}
-            onChange={(e) => setOrigin(e.target.value as "map" | "me")}
-          >
-            <option value="map">Kartenmitte</option>
-            <option value="me" disabled={!position}>
-              Meinem Standort
-            </option>
-          </Select>
-        </Field>
-      </search>
-
-      <details className="rounded-xl border bg-card px-4 py-2">
-        <summary className="cursor-pointer py-2 font-medium">Ebenen</summary>
-        <div className="grid gap-x-6 sm:grid-cols-2">
-          <fieldset>
-            <legend className="text-sm text-muted-foreground">
-              Kategorien
-            </legend>
-            {[
-              ...categories,
-              { id: NO_CATEGORY, label: "Ohne Kategorie", key: "" },
-            ].map((c) => (
-              <div key={c.id} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="size-3 shrink-0 rounded-full"
-                  style={{
-                    background: CATEGORY_COLORS[c.key] ?? FALLBACK_COLOR,
-                  }}
-                />
-                <Checkbox
-                  label={c.label}
-                  checked={!hidden.includes(c.id)}
-                  onChange={() => setHidden((h) => toggle(h, c.id))}
-                />
-              </div>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend className="text-sm text-muted-foreground">Linien</legend>
-            {(Object.keys(LINE_LABELS) as LineLayer[]).map((layer) => (
-              <Checkbox
-                key={layer}
-                label={LINE_LABELS[layer]}
-                checked={layers.includes(layer)}
-                onChange={() => setLayers((l) => toggle(l, layer))}
-              />
-            ))}
-          </fieldset>
+            <SlidersHorizontal aria-hidden />
+            Filter{active > 0 && ` (${active})`}
+          </Button>
         </div>
-      </details>
+        <div
+          hidden={!showFilters}
+          className={showFilters ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : ""}
+        >
+          <Field label="Reise">
+            <Select value={tripId} onChange={(e) => setTripId(e.target.value)}>
+              <option value="">Alle</option>
+              {trips.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Umkreis">
+            <Select
+              value={radiusKm ?? ""}
+              onChange={(e) => setRadiusKm(Number(e.target.value) || null)}
+            >
+              <option value="">Überall</option>
+              {[5, 25, 100, 300].map((km) => (
+                <option key={km} value={km}>
+                  {km} km
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Entfernung ab">
+            <Select
+              value={position ? origin : "map"}
+              onChange={(e) => setOrigin(e.target.value as "map" | "me")}
+            >
+              <option value="map">Kartenmitte</option>
+              <option value="me" disabled={!position}>
+                Meinem Standort
+              </option>
+            </Select>
+          </Field>
+          <details className="col-span-full rounded-xl border bg-card px-4 py-2">
+            <summary className="cursor-pointer py-2 font-medium">
+              Ebenen
+            </summary>
+            <div className="grid gap-x-6 sm:grid-cols-2">
+              <fieldset>
+                <legend className="text-sm text-muted-foreground">
+                  Kategorien
+                </legend>
+                {[
+                  ...categories,
+                  { id: NO_CATEGORY, label: "Ohne Kategorie", key: "" },
+                ].map((c) => (
+                  <div key={c.id} className="flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className="size-3 shrink-0 rounded-full"
+                      style={{
+                        background: CATEGORY_COLORS[c.key] ?? FALLBACK_COLOR,
+                      }}
+                    />
+                    <Checkbox
+                      label={c.label}
+                      checked={!hidden.includes(c.id)}
+                      onChange={() => setHidden((h) => toggle(h, c.id))}
+                    />
+                  </div>
+                ))}
+              </fieldset>
+              <fieldset>
+                <legend className="text-sm text-muted-foreground">
+                  Linien
+                </legend>
+                {(Object.keys(LINE_LABELS) as LineLayer[]).map((layer) => (
+                  <Checkbox
+                    key={layer}
+                    label={LINE_LABELS[layer]}
+                    checked={layers.includes(layer)}
+                    onChange={() => setLayers((l) => toggle(l, layer))}
+                  />
+                ))}
+              </fieldset>
+            </div>
+          </details>
+        </div>
+      </search>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <MapCanvas
-            places={places}
-            lines={lines}
-            selectedId={selectedId}
-            position={position}
-            fitKey={[tripId, position?.lat, position?.lng].join("|")}
-            onSelect={setSelectedId}
-            onCenter={setMapCenter}
-            onBounds={setBounds}
-          />
+          <div className="relative">
+            <MapCanvas
+              heightClass="h-[calc(100dvh-16rem)] min-h-80"
+              places={places}
+              lines={lines}
+              selectedId={selectedId}
+              position={position}
+              fitKey={[tripId, position?.lat, position?.lng].join("|")}
+              onSelect={setSelectedId}
+              onCenter={setMapCenter}
+              onBounds={setBounds}
+            />
+            <Button
+              size="icon"
+              variant="secondary"
+              aria-label="Mein Standort"
+              className="absolute right-3 bottom-10 rounded-full shadow-lg"
+              onClick={locate}
+            >
+              <LocateFixed aria-hidden />
+            </Button>
+          </div>
           {region ? (
             <DownloadCard
               request={{ kind: "region", bounds: region }}

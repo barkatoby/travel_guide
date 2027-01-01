@@ -2,10 +2,11 @@
 
 import {
   CalendarDays,
-  House,
+  LayoutDashboard,
   Map as MapIcon,
   MapPin,
   Menu,
+  Sun,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,9 +16,10 @@ import { menuEntry } from "@/domain/navigation";
 import { cn } from "@/lib/utils";
 import { BackButton } from "./back-button";
 
-/** Fünf Knöpfe; alles Weitere steht unter „Mehr“. */
+/** Sechs Knöpfe; alles Weitere steht unter „Mehr“. */
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/", label: "Heute", icon: House },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/heute", label: "Heute", icon: Sun },
   { href: "/planung", label: "Tagesplan", icon: CalendarDays },
   { href: "/karte", label: "Karte", icon: MapIcon },
   { href: "/reise-orte", label: "Orte", icon: MapPin },
@@ -26,14 +28,14 @@ const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
 
 function NavList({ current }: { current?: string }) {
   return (
-    <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1">
+    <ul className="grid grid-cols-6 md:flex md:flex-col md:gap-1">
       {ITEMS.map(({ href, label, icon: Icon }) => (
         <li key={href}>
           <Link
             href={href}
             aria-current={current === href ? "page" : undefined}
             className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted-foreground md:min-h-10 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.6875rem] text-muted-foreground md:min-h-10 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm",
               "hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-primary",
             )}
           >
