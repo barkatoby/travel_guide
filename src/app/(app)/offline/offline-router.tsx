@@ -2,6 +2,7 @@
 
 import { Suspense, useSyncExternalStore } from "react";
 import { Loading, PageHeader } from "@/components/states";
+import { CountryScreen } from "@/features/countries/country-screen";
 import { Start } from "@/features/dashboard/start";
 import { Today } from "@/features/dashboard/today";
 import { MoreScreen } from "@/features/menu/more-screen";
@@ -67,6 +68,8 @@ function view(path: string) {
           <PlaceBrowser />
         </>
       );
+    case "laender":
+      return id ? <CountryScreen code={id} /> : <Start />;
     case "karte":
       return <MapScreen />;
     case "heute":

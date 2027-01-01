@@ -66,3 +66,12 @@ export function formatInEuro(
   const euro = formatMoney(Math.round(amount * rate * 100) / 100, "EUR");
   return `${approximate ? "ca. " : ""}${euro} (${formatMoney(amount, currency)})`;
 }
+
+/** Deutscher Ländername zum ISO-Kürzel. */
+export function countryName(code: string) {
+  try {
+    return new Intl.DisplayNames(["de"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
