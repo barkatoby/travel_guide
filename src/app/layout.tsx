@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Newsreader } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { SessionProvider } from "@/features/auth/session";
 import { ErrorLog } from "./error-log";
 import { ServiceWorker } from "./service-worker";
@@ -10,8 +10,8 @@ const sans = Instrument_Sans({
   subsets: ["latin", "latin-ext"],
 });
 
-const display = Newsreader({
-  variable: "--font-newsreader",
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#f4f6f5",
+  themeColor: "#0d1626",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -6,6 +6,7 @@ import {
   signIn,
   useBlankMap,
   openFromMore,
+  editDays,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -73,6 +74,7 @@ test("Tage umstellen, Regionen, Duplizieren und Fotos", async ({
   await save(page, "Reise anlegen");
   await expect(title(page, "Rundfahrt")).toBeVisible();
   await expect(page.getByText("Hochland, Seenland")).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await page.goto(`${tripUrl}/orte`);
@@ -101,6 +103,7 @@ test("Tage umstellen, Regionen, Duplizieren und Fotos", async ({
 
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "2 Reisetage anlegen" }).click();
+  await editDays(page);
   const add = page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen");
   await add.selectOption({ label: "Mole" });
   await add.selectOption({ label: "Turm" });
@@ -191,7 +194,11 @@ test("Tage umstellen, Regionen, Duplizieren und Fotos", async ({
   await expect(
     page.getByText("Hochland, Seenland").filter({ visible: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Tagesplan" }).last().click();
+  await page
+    .getByRole("list", { name: "Bereiche der Reise" })
+    .getByRole("link", { name: "Tagesplan" })
+    .click();
+  await editDays(page);
   await expect(list(2)).toContainText("Mole");
   await expect(page.getByText("Donnerstag, 10. Juni")).toBeVisible();
   expect(errors).toEqual([]);

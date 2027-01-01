@@ -3,36 +3,39 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Gestaltung: ruhiges Feldbuch. Kühles Papier, Tinte in Fjordblau, Tannengrün
- * für Handlungen. Das Ocker der Wegweiser markiert nur, was heute ist.
- * Prägendes Element ist die Wegelinie der Tagesplanung (.spine).
+ * Gestaltung: „Polarnacht“. Nachtblauer Grund, Karten eine Stufe heller,
+ * Polarlicht-Türkis für Handlungen. Das Orange markiert nur, was heute ist.
  */
 :root {
-  --radius: 0.5rem;
-  --background: #f4f6f5;
-  --foreground: #172b31;
-  --card: #ffffff;
-  --card-foreground: #172b31;
-  --popover: #ffffff;
-  --popover-foreground: #172b31;
-  --primary: #1d5a5e;
-  --primary-foreground: #ffffff;
-  --secondary: #e4ecea;
-  --secondary-foreground: #172b31;
-  --muted: #e9eeed;
-  --muted-foreground: #53676c;
-  --accent: #e4ecea;
-  --accent-foreground: #172b31;
-  --signal: #e2a62b;
-  --destructive: #a5342a;
-  --border: #d5dedc;
-  --input: #bccac8;
-  --ring: #1d5a5e;
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --background: #0d1626;
+  --foreground: #eef4ff;
+  --card: #17243a;
+  --card-foreground: #eef4ff;
+  --popover: #17243a;
+  --popover-foreground: #eef4ff;
+  --primary: #4fd8b8;
+  --primary-foreground: #0d1626;
+  --secondary: #1f304c;
+  --secondary-foreground: #eef4ff;
+  --muted: #1f304c;
+  --muted-foreground: #9db0cd;
+  --accent: #1f304c;
+  --accent-foreground: #eef4ff;
+  --signal: #ffb454;
+  --destructive: #ff8f85;
+  --border: #283a58;
+  --input: #3a5075;
+  --ring: #4fd8b8;
 }
+
+/* Die App ist immer dunkel, auch bei hellem Gerät. */
+@custom-variant dark (&:is(*));
 
 @theme inline {
   --font-sans: var(--font-instrument);
-  --font-display: var(--font-newsreader);
+  --font-display: var(--font-bricolage);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -69,15 +72,16 @@
   h2,
   h3 {
     @apply font-display text-balance;
+    letter-spacing: -0.01em;
   }
   h1 {
-    @apply text-3xl leading-tight font-medium md:text-4xl;
+    @apply text-3xl leading-tight font-bold md:text-4xl;
   }
   h2 {
-    @apply text-2xl leading-snug font-medium;
+    @apply text-xl leading-snug font-semibold;
   }
   h3 {
-    @apply text-lg leading-snug font-medium;
+    @apply text-lg leading-snug font-semibold;
   }
   a {
     @apply underline-offset-4;

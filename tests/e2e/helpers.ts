@@ -165,9 +165,16 @@ export async function openFromMore(page: Page, name: string) {
     .getByRole("navigation", { name: "Hauptnavigation" })
     .getByRole("link", { name: "Mehr", exact: true })
     .click();
+  // Erst dann: Auf der Seite davor stehen zum Teil gleichnamige Links.
+  await expect(page).toHaveURL(/\/mehr$/);
   // Zeilen tragen oft den Stand hinter dem Namen.
   await page
     .getByRole("link", { name: new RegExp(`^${name}`) })
     .filter({ visible: true })
     .click();
+}
+
+/** Zeigt im Tagesplan alle Tage mit den Knöpfen zum Umplanen. */
+export async function editDays(page: Page) {
+  await page.getByRole("link", { name: "Alle Tage bearbeiten" }).click();
 }

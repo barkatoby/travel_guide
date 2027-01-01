@@ -1,10 +1,11 @@
 "use client";
 
-import { Plus, Star } from "lucide-react";
+import { Ellipsis, Plus, SlidersHorizontal, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Checkbox, Field, Select } from "@/components/field";
 import { FormDialog } from "@/components/form-dialog";
+import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Loading } from "@/components/states";
 import { Input } from "@/components/ui/input";
 import { placeSchema } from "@/domain/forms";
@@ -45,6 +46,8 @@ export function PlaceBrowser({
   const categories = useQuery("categories", listCategories);
   const [filter, setFilter] = useState(EMPTY_FILTER);
   const [error, setError] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [showMore, setShowMore] = useState<boolean>();
   const set = (change: Partial<typeof filter>) =>
     setFilter((old) => ({ ...old, ...change }));
 
@@ -74,6 +77,16 @@ export function PlaceBrowser({
       !p.linkRoles.includes("viewer"),
   );
 
+  // Ohne Orte stehen die Wege zum ersten Ort gleich offen, und sie bleiben es.
+  if (showMore === undefined && inTrip.length === 0) setShowMore(true);
+  const more = showMore ?? false;
+  const active = [
+    filter.categoryId,
+    filter.verification,
+    filter.planning,
+    filter.favoritesOnly,
+  ].filter(Boolean).length;
+
   async function run(action: () => Promise<void>) {
     setError(null);
     try {
@@ -86,8 +99,8 @@ export function PlaceBrowser({
 
   return (
     <div className="flex flex-col gap-4">
-      {canEdit && (
-        <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {canEdit && (
           <FormDialog
             title="Neuer Ort"
             trigger={
@@ -106,7 +119,20 @@ export function PlaceBrowser({
               <PlaceFields categories={categories.data!} errors={errors} />
             )}
           </FormDialog>
-          {tripId && addable.length > 0 && (
+        )}
+        {tripId && inTrip.length > 0 && (
+          <Button
+            variant="outline"
+            aria-expanded={more}
+            onClick={() => setShowMore(!more)}
+          >
+            <Ellipsis aria-hidden /> Weitere Aktionen
+          </Button>
+        )}
+      </div>
+      {tripId && (
+        <div hidden={!more} className={more ? "flex flex-col gap-4" : ""}>
+          {canEdit && addable.length > 0 && (
             <Select
               aria-label="Vorhandenen Ort zur Reise hinzufügen"
               className="max-w-72"
@@ -124,24 +150,22 @@ export function PlaceBrowser({
               ))}
             </Select>
           )}
+          {canEdit && (
+            <NearbySearch
+              tripId={tripId}
+              places={inTrip}
+              categories={categories.data}
+              onSaved={places.reload}
+            />
+          )}
+          <ResearchTransfer
+            tripId={tripId}
+            places={inTrip}
+            categories={categories.data}
+            canEdit={canEdit}
+            onImported={places.reload}
+          />
         </div>
-      )}
-      {tripId && canEdit && (
-        <NearbySearch
-          tripId={tripId}
-          places={inTrip}
-          categories={categories.data}
-          onSaved={places.reload}
-        />
-      )}
-      {tripId && (
-        <ResearchTransfer
-          tripId={tripId}
-          places={inTrip}
-          categories={categories.data}
-          canEdit={canEdit}
-          onImported={places.reload}
-        />
       )}
       {error && (
         <p role="alert" className="text-destructive">
@@ -159,64 +183,79 @@ export function PlaceBrowser({
         </EmptyState>
       ) : (
         <>
-          <search className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Field label="Suche" className="col-span-2 lg:col-span-1">
-              <Input
-                type="search"
-                value={filter.text}
-                onChange={(e) => set({ text: e.target.value })}
+          <search className="flex flex-col gap-3">
+            <div className="flex items-end gap-2">
+              <Field label="Suche" className="min-w-0 flex-1">
+                <Input
+                  type="search"
+                  value={filter.text}
+                  onChange={(e) => set({ text: e.target.value })}
+                />
+              </Field>
+              <Button
+                variant="outline"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                <SlidersHorizontal aria-hidden />
+                Filter{active > 0 && ` (${active})`}
+              </Button>
+            </div>
+            <div
+              hidden={!showFilters}
+              className={showFilters ? "grid grid-cols-2 gap-3" : ""}
+            >
+              <Field label="Kategorie">
+                <Select
+                  value={filter.categoryId}
+                  onChange={(e) => set({ categoryId: e.target.value })}
+                >
+                  <option value="">Alle</option>
+                  {categories.data.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Prüfstatus">
+                <Select
+                  value={filter.verification}
+                  onChange={(e) =>
+                    set({
+                      verification: e.target.value as VerificationStatus | "",
+                    })
+                  }
+                >
+                  <option value="">Alle</option>
+                  {VERIFICATION_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {VERIFICATION_LABELS[s]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Planung">
+                <Select
+                  value={filter.planning}
+                  onChange={(e) =>
+                    set({ planning: e.target.value as PlanningStatus | "" })
+                  }
+                >
+                  <option value="">Alle</option>
+                  {PLANNING_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {PLANNING_LABELS[s]}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Checkbox
+                label="Nur Favoriten"
+                checked={filter.favoritesOnly}
+                onChange={(e) => set({ favoritesOnly: e.target.checked })}
               />
-            </Field>
-            <Field label="Kategorie">
-              <Select
-                value={filter.categoryId}
-                onChange={(e) => set({ categoryId: e.target.value })}
-              >
-                <option value="">Alle</option>
-                {categories.data.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Prüfstatus">
-              <Select
-                value={filter.verification}
-                onChange={(e) =>
-                  set({
-                    verification: e.target.value as VerificationStatus | "",
-                  })
-                }
-              >
-                <option value="">Alle</option>
-                {VERIFICATION_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {VERIFICATION_LABELS[s]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Planung">
-              <Select
-                value={filter.planning}
-                onChange={(e) =>
-                  set({ planning: e.target.value as PlanningStatus | "" })
-                }
-              >
-                <option value="">Alle</option>
-                {PLANNING_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {PLANNING_LABELS[s]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Checkbox
-              label="Nur Favoriten"
-              checked={filter.favoritesOnly}
-              onChange={(e) => set({ favoritesOnly: e.target.checked })}
-            />
+            </div>
           </search>
           <p role="status" className="text-sm text-muted-foreground">
             {shown.length} von {inTrip.length} Orten

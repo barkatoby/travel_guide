@@ -5,6 +5,7 @@ import {
   openFromMore,
   signIn,
   useBlankMap as blankMap,
+  editDays,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -81,6 +82,7 @@ test("Entdecken: filtern, Eintrag öffnen, bewerten und einplanen", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Sina Tour" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   // Ohne Stationen gibt es keine Strecke.
@@ -96,6 +98,7 @@ test("Entdecken: filtern, Eintrag öffnen, bewerten und einplanen", async ({
 
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   // Erst wenn die Orte geladen sind, stehen sie auch im Dialog zur Wahl.
   await expect(
     page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen"),

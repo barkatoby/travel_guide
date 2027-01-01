@@ -4,6 +4,7 @@ import {
   expectNoSideScroll,
   signIn,
   openFromMore,
+  editDays,
 } from "./helpers";
 
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -57,6 +58,7 @@ test("Reise planen, teilen und mit Rollen nutzen", async ({
 
   await createTrip(page, "Testreise Küste");
   await expectNoSideScroll(page);
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   // Orte anlegen und filtern.
@@ -69,6 +71,7 @@ test("Reise planen, teilen und mit Rollen nutzen", async ({
   await page
     .getByLabel("Planungsstatus von Leuchtturm")
     .selectOption("planned");
+  await page.getByRole("button", { name: /^Filter/ }).click();
   await page.getByLabel("Planung", { exact: true }).selectOption("planned");
   await expect(page.getByText("1 von 2 Orten")).toBeVisible();
   await expectNoSideScroll(page);
@@ -92,6 +95,7 @@ test("Reise planen, teilen und mit Rollen nutzen", async ({
   // Tagesplanung.
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "3 Reisetage anlegen" }).click();
+  await editDays(page);
   await expect(page.getByRole("heading", { name: "Tag 3" })).toBeVisible();
   const add = page.getByLabel("Zwischenstopp zu Tag 1 hinzufügen");
   await add.selectOption({ label: "Leuchtturm" });
@@ -172,6 +176,7 @@ test("Stopps ziehen, auch auf einen anderen Tag", async ({ page }) => {
   await page.goto("/");
   await signIn(page, await createAccount("Kim"));
   await createTrip(page, "Testreise Ziehen");
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await page.goto(`${tripUrl}/orte`);
@@ -180,6 +185,7 @@ test("Stopps ziehen, auch auf einen anderen Tag", async ({ page }) => {
   }
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "3 Reisetage anlegen" }).click();
+  await editDays(page);
   for (const name of ["Erster", "Zweiter", "Dritter"]) {
     await page
       .getByLabel("Zwischenstopp zu Tag 1 hinzufügen")

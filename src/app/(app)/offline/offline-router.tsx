@@ -3,6 +3,7 @@
 import { Suspense, useSyncExternalStore } from "react";
 import { Loading, PageHeader } from "@/components/states";
 import { Start } from "@/features/dashboard/start";
+import { Today } from "@/features/dashboard/today";
 import { MoreScreen } from "@/features/menu/more-screen";
 import { CurrentPlaces } from "@/features/trips/current-places";
 import { MapScreen } from "@/features/map/map-screen";
@@ -68,6 +69,8 @@ function view(path: string) {
       );
     case "karte":
       return <MapScreen />;
+    case "heute":
+      return <Today />;
     case "mehr":
       return <MoreScreen />;
     case "reise-orte":

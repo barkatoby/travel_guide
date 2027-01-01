@@ -4,6 +4,7 @@ import {
   expectNoSideScroll,
   signIn,
   useBlankMap,
+  editDays,
 } from "./helpers";
 
 test.use({
@@ -28,6 +29,7 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
   await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const weather = page.getByRole("region", { name: "Wetter" });
   await expect(weather).toContainText("Orte mit Koordinaten");
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await page.goto(`${tripUrl}/orte`);
@@ -38,6 +40,7 @@ test("Wetter je Station, am Standort und als Regenradar", async ({ page }) => {
   await expect(dialog(page)).toBeHidden();
   await page.goto(`${tripUrl}/planung`);
   await page.getByRole("button", { name: "1 Reisetag anlegen" }).click();
+  await editDays(page);
   await page
     .getByLabel("Zwischenstopp zu Tag 1 hinzufügen")
     .selectOption({ label: "Hafen" });

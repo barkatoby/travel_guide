@@ -28,6 +28,7 @@ test("Gebuchtes zählt im Budget und nach der Zahlung nicht doppelt", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "Überfahrt" }),
   ).toBeVisible();
+  await expect(page).toHaveURL(/\/reisen\/[^/]+$/);
   const tripUrl = page.url();
 
   await openFromMore(page, "Buchungen");

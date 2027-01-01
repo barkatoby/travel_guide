@@ -11,7 +11,7 @@ export interface LinkRow {
 /** Große, antippbare Zeilen, etwa im Menü „Mehr“. */
 export function LinkList({ label, rows }: { label: string; rows: LinkRow[] }) {
   return (
-    <ul aria-label={label} className="divide-y rounded-xl border bg-card px-3">
+    <ul aria-label={label} className="divide-y rounded-2xl bg-card px-3">
       {rows.map(({ href, label, icon: Icon, note }) => (
         <li key={href}>
           <Link href={href} className="flex min-h-12 items-center gap-3">
