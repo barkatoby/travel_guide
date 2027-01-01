@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { calculateProfileRoute, insertVia } from "./profile";
 
 /** Polyline mit 6 Nachkommastellen. */
@@ -78,6 +78,24 @@ describe("calculateProfileRoute", () => {
       highlights: ["Turm"],
     });
   }, 20_000);
+});
+
+describe("lange Etappen", () => {
+  const far = [points[0], { lat: 52, lng: 8 }];
+
+  it.each(["eco", "scenic"] as const)(
+    "kommt beim Profil %s mit einer Anfrage aus",
+    async (profile) => {
+      const fetcher = vi.fn(service);
+      const result = await calculateProfileRoute(
+        { points: far, avoidFerries: true, profile },
+        { fetcher },
+      );
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(result.info).toMatchObject({ long: true });
+      expect(result.unpavedM).toBeNull();
+    },
+  );
 });
 
 describe("Fähren vermeiden", () => {

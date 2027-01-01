@@ -231,7 +231,9 @@ async function calculate(tripId: string, job: Job) {
     const until = status === 422 ? Infinity : Date.now() + RETRY_AFTER_MS;
     failed.set(key, { message, until });
     // Ein einzelner Tag soll die übrigen nicht aufhalten.
-    if (status === 429 || (status !== null && status >= 500 && ++outages > 1)) {
+    // 504 ist das Zeitlimit für genau diesen Tag, kein Ausfall des Dienstes.
+    const outage = status !== null && status >= 500 && status !== 504;
+    if (status === 429 || (outage && ++outages > 1)) {
       pausedUntil = Date.now() + RETRY_AFTER_MS;
       pauseMessage = message;
     }

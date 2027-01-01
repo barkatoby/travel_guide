@@ -38,8 +38,10 @@ describe("Routendienst", () => {
       legs: [{ shape: "_izlhA~rlgdF_{geC~ywl@" }],
     };
     const edges = [{ length: 2.5, unpaved: true }, { length: 10 }];
+    // Kurze Etappe; nur bei ihr wird der Schotter ausgewertet.
+    const short = { ...request, points: [points[0], points[0]] };
     await expect(
-      calculateRoute(request, answer({ trip, edges })),
+      calculateRoute(short, answer({ trip, edges })),
     ).resolves.toEqual({
       path: points,
       distanceM: 12_500,
@@ -48,6 +50,17 @@ describe("Routendienst", () => {
       unpavedM: 2500,
       info: { ferries: [] },
     });
+  });
+
+  it("wertet lange Etappen nicht aus, damit die Anfrage fertig wird", async () => {
+    const trip = {
+      summary: { length: 300, time: 9000 },
+      legs: [{ shape: "_izlhA~rlgdF_{geC~ywl@" }],
+    };
+    const fetcher = answer({ trip });
+    const result = await calculateRoute(request, fetcher);
+    expect(result.unpavedM).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it("merkt sich die Fähr-Abschnitte", async () => {
