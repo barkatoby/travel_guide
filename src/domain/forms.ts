@@ -423,5 +423,7 @@ export const vehicleSchema = z.object({
   tyre_size: z.preprocess((value) => value ?? "", optionalText(40)),
   tyre_front_bar: pressure,
   tyre_rear_bar: pressure,
+  consumption_l_100km: z.preprocess((value) => value ?? "", measure(1, 60)),
+  tank_l: z.preprocess((value) => value ?? "", measure(5, 500)),
 });
 export type VehicleInput = z.output<typeof vehicleSchema>;

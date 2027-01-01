@@ -34,6 +34,12 @@ const dateTime = new Intl.DateTimeFormat("de-DE", {
 });
 /** In der Zeitzone des Geräts. */
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
+const time = new Intl.DateTimeFormat("de-DE", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+export const formatTime = (iso: string) => time.format(new Date(iso));
+
 export const formatNumber = (value: number) => value.toLocaleString("de-DE");
 
 export const formatMeters = (meters: number) =>

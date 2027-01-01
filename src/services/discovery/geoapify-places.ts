@@ -106,6 +106,10 @@ export async function searchNearby(
         !/strandbad|freibad|waldbad|liegewiese/i.test(f.properties.name ?? ""),
     )
     .map((f) => toHit(f, center))
+    // Viele Tankstellen tragen keinen Namen, gebraucht werden sie trotzdem.
+    .map((hit) =>
+      kind === "fuel" && !hit.name ? { ...hit, name: "Tankstelle" } : hit,
+    )
     .filter((hit) => hit.name)
     .sort((a, b) => a.distanceM - b.distanceM);
   return {

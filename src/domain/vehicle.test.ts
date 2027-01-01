@@ -35,3 +35,23 @@ describe("tripVehicle", () => {
     expect(parseTripVehicle(tripVehicle(car))).toEqual(tripVehicle(car));
   });
 });
+
+describe("Verbrauch und Tank", () => {
+  it("wandern in die Kopie an der Reise", () => {
+    const copy = tripVehicle({
+      ...car,
+      consumption_l_100km: 10.2,
+      tank_l: 89,
+    });
+    expect(parseTripVehicle(copy)).toMatchObject({
+      consumption: 10.2,
+      tankL: 89,
+    });
+  });
+
+  it("fehlen bei alten Kopien", () => {
+    expect(
+      parseTripVehicle({ vehicleId: "v1", height: 2, width: 2 }),
+    ).toMatchObject({ consumption: null, tankL: null });
+  });
+});

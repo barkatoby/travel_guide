@@ -9,7 +9,12 @@ export interface VehicleModel {
   key: string;
   label: string;
   /** Werte, die bei der Auswahl in das Formular übernommen werden. */
-  dimensions: { height_m: number; width_m: number; length_m: number };
+  dimensions: {
+    height_m: number;
+    width_m: number;
+    length_m: number;
+    tank_l: number;
+  };
   specs: { title: string; rows: [string, string][] }[];
   source: Source;
   /** Straßendruck aus Drittquellen, nicht vom Hersteller bestätigt. */
@@ -25,7 +30,7 @@ export const VEHICLE_MODELS: VehicleModel[] = [
   {
     key: "defender-110-d300",
     label: "Land Rover Defender 110 D300 (L663)",
-    dimensions: { height_m: 1.97, width_m: 2.11, length_m: 5.02 },
+    dimensions: { height_m: 1.97, width_m: 2.11, length_m: 5.02, tank_l: 89 },
     specs: [
       {
         title: "Motor",

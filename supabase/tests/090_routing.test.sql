@@ -1,6 +1,6 @@
 -- Fahrzeuge gehören ihrem Besitzer; Angaben zur Route ändern nur Owner und Editor.
 begin;
-select plan(10);
+select plan(12);
 
 select tests.create_user(tests.uid(n), n || '@example.com')
 from unnest(array['owner', 'editor', 'viewer', 'stranger']) n;
@@ -31,6 +31,12 @@ select lives_ok(
 select throws_ok(
   $$ update public.vehicles set tyre_front_bar = 9 $$,
   '23514', null, 'Unmöglicher Reifendruck wird abgelehnt');
+select lives_ok(
+  $$ update public.vehicles set consumption_l_100km = 10.2, tank_l = 89 $$,
+  'Verbrauch und Tankgröße speichern');
+select throws_ok(
+  $$ update public.vehicles set consumption_l_100km = 0 $$,
+  '23514', null, 'Verbrauch null wird abgelehnt');
 
 select tests.login('editor');
 select is_empty($$ select 1 from public.vehicles $$, 'Fremde Fahrzeuge bleiben unsichtbar');

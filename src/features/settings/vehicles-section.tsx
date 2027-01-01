@@ -55,8 +55,8 @@ function VehicleFields({
     if (!model || !form) return;
     const input = (name: string) =>
       form.elements.namedItem(name) as HTMLInputElement;
-    for (const [name, meters] of Object.entries(model.dimensions)) {
-      input(name).value = String(meters).replace(".", ",");
+    for (const [name, value] of Object.entries(model.dimensions)) {
+      input(name).value = String(value).replace(".", ",");
     }
     if (!input("name").value.trim()) input("name").value = model.label;
   }
@@ -68,7 +68,7 @@ function VehicleFields({
         error={errors.model}
         hint={
           modelKey
-            ? "Maße laut Hersteller eingetragen, Breite mit Spiegeln. Du kannst sie ändern."
+            ? "Maße und Tankgröße laut Hersteller eingetragen, Breite mit Spiegeln. Du kannst sie ändern."
             : undefined
         }
       >
@@ -94,6 +94,16 @@ function VehicleFields({
         "Länge (m)",
         "Wird gespeichert, ändert aber die Route nicht.",
       )}
+      <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
+        <legend className="px-1 text-sm font-medium">Tank</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {field("consumption_l_100km", "Verbrauch (l/100 km)")}
+          {field("tank_l", "Tankgröße (l)")}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Daraus berechnet die Tagesplanung die Tankstopps.
+        </p>
+      </fieldset>
       <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
         <legend className="px-1 text-sm font-medium">Reifen</legend>
         <Field label="Reifen (Marke und Größe)" error={errors.tyre_size}>
