@@ -72,6 +72,20 @@ test("Übersicht, Packliste und offene Punkte", async ({ page }) => {
     await expect(page).toHaveURL(/\/$/);
   }
 
+  // Wetter und Tagesplan lassen sich zuklappen; das Gerät merkt es sich.
+  for (const name of ["Wetter", "Tagesplan"]) {
+    const toggle = page
+      .getByRole("region", { name, exact: true })
+      .getByRole("button", { name, exact: true });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await page.reload();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+  await expectNoSideScroll(page);
+
   await openFromMore(page, "Packliste");
   await expect(
     page
