@@ -64,6 +64,26 @@ describe("Import planen", () => {
     });
   });
 
+  it("kennzeichnet Freistehplätze und nimmt die Kennzeichnung nie zurück", () => {
+    const wild = { ...entry, wild_spot: true };
+    expect(plan([wild]).items[0].changes[0].fields.wild_spot).toBe(true);
+    expect(
+      plan([{ ...wild, id: "p1" }], [place()]).items[0].changes[0].fields
+        .wild_spot,
+    ).toBe(true);
+    // Ohne Angabe bleibt, was gespeichert ist.
+    for (const over of [{}, { wild_spot: false }]) {
+      const [item] = plan(
+        [{ ...entry, ...over, id: "p1" }],
+        [place({ wild_spot: true })],
+      ).items;
+      expect(item.changes[0].fields).not.toHaveProperty("wild_spot");
+    }
+    expect(plan([entry]).items[0].changes[0].fields).not.toHaveProperty(
+      "wild_spot",
+    );
+  });
+
   it("ändert bei bekannter ID nur die Einschätzung und ihre Quellen", () => {
     const [item] = plan(
       [{ ...entry, id: "p1", name: "Anders" }],

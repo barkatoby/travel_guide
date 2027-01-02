@@ -613,13 +613,6 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "expenses_trip_id_booking_id_fkey";
-            columns: ["trip_id", "booking_id"];
-            isOneToOne: false;
-            referencedRelation: "bookings";
-            referencedColumns: ["trip_id", "id"];
-          },
-          {
             foreignKeyName: "expenses_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
@@ -632,6 +625,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_trip_id_booking_id_fkey";
+            columns: ["trip_id", "booking_id"];
+            isOneToOne: false;
+            referencedRelation: "bookings";
+            referencedColumns: ["trip_id", "id"];
           },
           {
             foreignKeyName: "expenses_trip_id_fkey";
@@ -1057,6 +1057,7 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"];
           verified_at: string | null;
           version: number;
+          wild_spot: boolean | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1087,6 +1088,7 @@ export type Database = {
           verification_status?: Database["public"]["Enums"]["verification_status"];
           verified_at?: string | null;
           version?: number;
+          wild_spot?: boolean | null;
         };
         Update: {
           activity_kind?: string | null;
@@ -1116,6 +1118,7 @@ export type Database = {
           verification_status?: Database["public"]["Enums"]["verification_status"];
           verified_at?: string | null;
           version?: number;
+          wild_spot?: boolean | null;
         };
         Relationships: [
           {
@@ -2092,6 +2095,7 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"];
           verified_at: string | null;
           version: number;
+          wild_spot: boolean | null;
         }[];
         SetofOptions: {
           from: "*";
@@ -2130,6 +2134,7 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"];
           verified_at: string | null;
           version: number;
+          wild_spot: boolean | null;
         }[];
         SetofOptions: {
           from: "*";

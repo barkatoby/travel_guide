@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CATEGORIES,
   categoryOf,
   dedupeSights,
   distanceToPath,
@@ -28,6 +29,16 @@ const found = (over: Partial<FoundSight> = {}): FoundSight => ({
   wikidata: "Q37387",
   wikipedia: "no:Låtefossen",
   ...over,
+});
+
+describe("Freistehplätze", () => {
+  it("sind eine eigene Art, egal welche Kategorie der Ort hat", () => {
+    expect(kindFor(null, "camping", true)).toBe("wild");
+    expect(kindFor("hiking", "nature", true)).toBe("wild");
+    expect(kindFor(null, "camping", false)).toBeNull();
+    expect(categoryOf("wild")).toBe("wild");
+    expect(CATEGORIES.wild).toBe("Freistehen");
+  });
 });
 
 describe("distanceToPath", () => {

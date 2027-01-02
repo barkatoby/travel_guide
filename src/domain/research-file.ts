@@ -48,6 +48,8 @@ export const entrySchema = z.object({
   summary: text(z.string().trim().min(1).max(1500)),
   researched_at: date,
   confidence: z.enum(["high", "medium", "low"]).optional(),
+  /** Freistehplatz: Übernachten außerhalb von Camping- und Stellplätzen. */
+  wild_spot: z.boolean().optional(),
   /** Claudes Einschätzung in Sternen, keine Bewertung eines Portals. */
   rating: z.number().int().min(1).max(5).optional(),
   activity: z

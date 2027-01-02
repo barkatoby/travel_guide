@@ -186,3 +186,33 @@ test("Recherche importieren, offline lesen und entfernen", async ({
   await dialog(page).getByRole("button", { name: "Entfernen" }).click();
   await expect(assessment).toBeHidden();
 });
+
+test("Freistehplatz importieren und unter „Freistehen“ finden", async ({
+  page,
+}) => {
+  await newTrip(page, "Wim");
+  await page.getByLabel("Recherche importieren").setInputFiles(
+    jsonFile(
+      JSON.stringify({
+        format: "travel-guide-research",
+        version: 1,
+        places: [
+          { ...research("Uferwiese"), wild_spot: true, rating: 4 },
+          { ...research("Zeltplatz"), rating: 5 },
+        ],
+      }),
+    ),
+  );
+  await page.getByRole("button", { name: "2 Orte übernehmen" }).click();
+  await expect(page.getByText("2 von 2 Orten")).toBeVisible();
+
+  await page.goto(`${page.url().replace(/\/orte.*$/, "")}/sehenswuerdigkeiten`);
+  await page.getByRole("button", { name: "Freistehen" }).click();
+  const list = page.getByRole("list", { name: "Einträge" });
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  await expect(list).toContainText("Uferwiese");
+  await expect(list).toContainText("Freistehplatz");
+  await expectNoSideScroll(page);
+  await list.getByRole("button").click();
+  await expect(page.getByText("Uferwiese: ruhig, aber nass.")).toBeVisible();
+});

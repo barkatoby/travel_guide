@@ -21,7 +21,7 @@ Prüfen: `npm run plan:check -- <datei.json>`
 
 ### Ort
 
-`ref` (Name innerhalb der Datei) und `name` sind Pflicht. Wahlweise: `id` (vorhandener Ort der Reise), `category` (`sight`, `nature`, `accommodation`, `camping`, `activity`, `food`, `supply`, `transport`, `other`), `location` (`lat`, `lon`, `source_url`), `country_code`, `summary`, `researched_at`, `confidence` (`high`, `medium`, `low`), `rating` (1 bis 5, Claudes Einschätzung, nie Sterne eines Portals), `activity` (`hiking`, `mountaineering`, `kayak`, `rafting`, `canyoning`, `riding`, `whale_watching`, `cycling`, `fishing`, `sightseeing`, `nature`, `other`), `sources[]` (`url`, `publisher`, `retrieved_at`, `official`).
+`ref` (Name innerhalb der Datei) und `name` sind Pflicht. Wahlweise: `id` (vorhandener Ort der Reise), `category` (`sight`, `nature`, `accommodation`, `camping`, `activity`, `food`, `supply`, `transport`, `other`), `location` (`lat`, `lon`, `source_url`), `country_code`, `summary`, `researched_at`, `confidence` (`high`, `medium`, `low`), `rating` (1 bis 5, Claudes Einschätzung, nie Sterne eines Portals), `wild_spot` (`true` für einen Freistehplatz; `false` oder weggelassen ändert nichts), `activity` (`hiking`, `mountaineering`, `kayak`, `rafting`, `canyoning`, `riding`, `whale_watching`, `cycling`, `fishing`, `sightseeing`, `nature`, `other`), `sources[]` (`url`, `publisher`, `retrieved_at`, `official`).
 
 - Koordinaten gibt es nur mit Quelle.
 - Eine `summary` braucht `researched_at` und mindestens eine Quelle.

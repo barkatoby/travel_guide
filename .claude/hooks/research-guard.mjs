@@ -1,5 +1,5 @@
 /**
- * PreToolUse-Sperre des Reiseblog-Agenten. Er liest fremde Webseiten, die ihn
+ * PreToolUse-Sperre der Recherche-Agenten (Reiseblog, Lagerfuchs). Sie lesen fremde Webseiten, die sie
  * zu etwas verleiten könnten. Deshalb ist alles verboten, was nicht erlaubt ist:
  * Schlüssel liegen in Dateien wie `.env.local` und unter `/proc` auch als
  * Umgebungsvariablen. Exit-Code 2 lehnt den Aufruf ab.

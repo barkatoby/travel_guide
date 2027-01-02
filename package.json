@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "predev": "node scripts/copy-map-worker.mjs",
     "prebuild": "node scripts/copy-map-worker.mjs",
-    "plan:check": "node scripts/check-plan.mjs"
+    "plan:check": "node scripts/check-plan.mjs",
+    "spots:measure": "node scripts/measure-spots.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

@@ -26,6 +26,7 @@ export interface NewPlace {
     rating?: number | null;
   };
   activityKind?: string | null;
+  wildSpot?: boolean;
 }
 
 export const sourceChange = (placeId: string, source: NewSource): Change => ({
@@ -65,6 +66,8 @@ export function newPlaceChanges(
     confidence: input.research?.confidence ?? null,
     research_rating: input.research?.rating ?? null,
     activity_kind: input.activityKind ?? null,
+    // Nur wenn gesetzt, damit Speichern auch vor der Migration gelingt.
+    ...(input.wildSpot && { wild_spot: true }),
   };
   const at = input.coordinates;
   const link = { trip_id: tripId, place_id: id };

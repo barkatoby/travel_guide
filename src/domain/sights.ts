@@ -10,6 +10,7 @@ export type SightKind = "sight" | "nature" | "waterfall" | "viewpoint";
 
 export const CATEGORIES = {
   sight: "Sehenswert",
+  wild: "Freistehen",
   hiking: "Wandern",
   water: "Kajak & Wasser",
   riding: "Reiten",
@@ -34,17 +35,20 @@ const KINDS = {
   cycling: [ACTIVITY_KINDS.cycling, "other"],
   fishing: [ACTIVITY_KINDS.fishing, "other"],
   activity: ["Aktivität", "other"],
+  wild: ["Freistehplatz", "wild"],
 } as const satisfies Record<string, readonly [string, Category]>;
 export type Kind = keyof typeof KINDS;
 
 export const kindLabel = (kind: Kind) => KINDS[kind][0];
 export const categoryOf = (kind: Kind): Category => KINDS[kind][1];
 
-/** Art einer Aktivität, sonst die der Ortskategorie. */
+/** Freistehplatz, sonst Art einer Aktivität oder die der Ortskategorie. */
 export function kindFor(
   activity: string | null | undefined,
   category: string | null | undefined,
+  wildSpot?: boolean | null,
 ): Kind | null {
+  if (wildSpot) return "wild";
   // „nature“ heißt bei Aktivitäten Tiere beobachten, bei Orten Landschaft.
   if (activity === "nature") return "wildlife";
   if (activity === "sightseeing") return "sight";

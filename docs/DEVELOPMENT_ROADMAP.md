@@ -17,6 +17,7 @@
 - Anmeldung, Reisen mit Rollen und Einladung per Link, Regionen, Titelbild, Duplizieren.
 - Orte mit Region und Fotos, Kategorien, Filtern, Quellen, persönlichen Angaben und Übernachtungsangaben; Suche in der Nähe und Import recherchierter Einschätzungen ([ADR 0013](adr/0013-recherche-im-projekt.md)).
 - „Entdecken“ je Reise: Sehenswertes und Aktivitäten mit Fotos, Sternen (eigene oder Claudes Einschätzung), Filtern und Detailansicht ([Entwurf](superpowers/specs/2027-01-01-entdecken-design.md)).
+- Freistehplätze: Agent „Lagerfuchs“ (`.claude/agents/lagerfuchs.md`) und Filter „Freistehen“ in „Entdecken“ ([Entwurf](superpowers/specs/2027-01-02-lagerfuchs-design.md), [ADR 0022](adr/0022-freistehen-trotz-verbot.md)). Ein echter Suchlauf steht aus.
 - Dunkles Design und Reise-Dashboard als Startseite, „Heute“ als eigene Seite, Tagesplan als Liste mit geöffnetem Tag ([Entwurf](superpowers/specs/2027-01-01-design-dashboard-design.md)).
 - Tagesplan mit Zwischenstopps (auch per Ziehen, auf andere Tage), Tage verschieben, einfügen, teilen und zusammenführen; Straßenrouten nach Fahrzeugmaßen mit Schotter-Alternative ([ADR 0011](adr/0011-routing-und-adresssuche.md)).
 - Programm je Reisetag (Notiz, Aktivitäten, Buchungen) und Tankstopps aus Strecke, Verbrauch und Tankgröße mit Tankstellensuche an der Stelle.

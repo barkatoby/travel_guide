@@ -35,6 +35,7 @@ const PLACE = [
   "researched_at",
   "research_rating",
   "activity_kind",
+  "wild_spot",
 ];
 const DETAILS = {
   accommodations: [

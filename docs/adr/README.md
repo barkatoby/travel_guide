@@ -21,5 +21,6 @@
 | [0019](0019-daten-bei-beendeter-sitzung.md)     | Daten löschen bei beendeter Sitzung         | angenommen    |
 | [0020](0020-hosting-netlify.md)                 | Hosting bei Netlify                         | angenommen    |
 | [0021](0021-claude-connector.md)                | Claude über eigenen Connector               | angenommen    |
+| [0022](0022-freistehen-trotz-verbot.md)         | Freistehplätze trotz Übernachtungsverbot    | angenommen    |
 
 „Vorgeschlagen“ heißt: Die Richtung steht, sie muss sich aber zuerst in einem Versuch auf einem echten iPhone bewähren.
