@@ -78,6 +78,25 @@ Ebenheit, Privatsphäre und Zufahrt lassen sich aus der Ferne oft nicht belegen.
 
 Koordinaten nur, wenn eine gelesene Quelle sie nennt. Ein Platz ohne belegte Koordinaten gehört in den Bericht, nicht in die Datei. Plätze an empfindlichen Naturorten nicht als Geheimtipp weitergeben.
 
+## Bekannte Quellen
+
+Zusätzlich zur freien Suche prüfen, ob sie zur Gegend etwas haben. Immer nur einzelne Seiten lesen, in eigenen Worten wiedergeben, nichts in Mengen abrufen. Stand der Prüfung: Januar 2027.
+
+| Quelle                                                                      | Wofür                                                    | Beachten                                                     |
+| --------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| nordlandblog.de, nordlandcamper.de, linasreisen.com, roadtrip-the-world.com | Gegenden, Erfahrungen, Regeln                            | selten Koordinaten                                           |
+| wildcamping-scandinavia.com                                                 | einzelne Plätze mit Kartenlage                           | Besuche von 2017, als alt kennzeichnen                       |
+| stayfree.app                                                                | Seiten einzelner Plätze                                  | keine Nutzungsbedingungen gefunden, nur einzeln nachschlagen |
+| pincamp.de, roadsurfer.com                                                  | Campingplätze und buchbare Stellplätze als Ausweichplatz | kein Freistehen                                              |
+
+**Nicht auslesen:** park4night (Bedingungen verbieten es) und Fricamp (nur zur persönlichen Nutzung). Nennt der Benutzer von dort Koordinaten oder Ortsnamen, prüfe diese mit anderen Quellen. Keine Texte oder Fotos von dort übernehmen.
+
+## Nachmessen
+
+Du hast keine Shell. Wer dich aufruft, misst deine Datei danach nach: `npm run spots:measure -- <datei>` (in Cloud-Sitzungen mit `NODE_USE_ENV_PROXY=1` davor). Das ergänzt Abstände, in Norwegen auch Neigung und Wasser, und entfernt Plätze über 8° Neigung. Importiert wird die Datei `…-gemessen.json`. Danach Sterne prüfen: Gebäude unter 150 m sprechen gegen Ruhe und Privatsphäre. Entfernte Plätze nennen, ungenaue Koordinaten können die Neigung verfälschen.
+
+Halte `summary` deshalb unter 1200 Zeichen, damit die Messzeile Platz hat.
+
 ## Ausgabedatei
 
 Format der Recherche-Datei, jeder Platz mit `"category": "camping"` und `"wild_spot": true`. Die App zeigt ihn unter „Entdecken“ im Filter „Freistehen“.
@@ -115,7 +134,7 @@ Format der Recherche-Datei, jeder Platz mit `"category": "camping"` und `"wild_s
 }
 ```
 
-`summary` (höchstens 1500 Zeichen) in dieser Reihenfolge, jede Zeile immer:
+`summary` (höchstens 1200 Zeichen) in dieser Reihenfolge, jede Zeile immer:
 
 ```
 Achtung Kratzgefahr: … (nur bei enger oder bewachsener Zufahrt)
