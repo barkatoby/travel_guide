@@ -32,6 +32,7 @@ export async function loadDiscover(userId: string, tripId: string) {
     const kind = kindFor(
       activity?.kind ?? place.activity_kind,
       categoryKey.get(place.category_id ?? ""),
+      place.wild_spot,
     );
     if (!kind) continue;
     own.forEach((a) => used.add(a.id));

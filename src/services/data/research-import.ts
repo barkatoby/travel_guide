@@ -57,6 +57,7 @@ function updateChanges(
         confidence: entry.confidence ? CONFIDENCE[entry.confidence] : null,
         research_rating: entry.rating ?? null,
         ...(entry.activity && { activity_kind: entry.activity }),
+        ...(entry.wild_spot && { wild_spot: true }),
         verification_status:
           place.verification_status === "verified" ? "verified" : "researched",
       },
@@ -166,6 +167,7 @@ export function planImport(
             rating: entry.rating ?? null,
           },
           activityKind: entry.activity ?? null,
+          wildSpot: entry.wild_spot,
         },
         userId,
         tripId,

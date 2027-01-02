@@ -8,6 +8,7 @@ import {
   Landmark,
   Sailboat,
   Route,
+  Tent,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -49,6 +50,7 @@ const ENTRY = "eintrag";
 
 const ICONS: Record<Category, typeof Landmark> = {
   sight: Landmark,
+  wild: Tent,
   hiking: Footprints,
   water: Sailboat,
   riding: Route,

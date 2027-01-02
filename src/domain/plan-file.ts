@@ -39,6 +39,7 @@ const placeSchema = z
     confidence: shape.confidence,
     rating: shape.rating,
     activity: shape.activity,
+    wild_spot: shape.wild_spot,
     sources: shape.sources.element.array().max(10).default([]),
   })
   .refine((p) => !p.rating || p.summary, {

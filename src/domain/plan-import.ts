@@ -481,6 +481,13 @@ export function buildImport(
       ) {
         fields.activity_kind = place.activity;
       }
+      if (
+        place.wild_spot &&
+        !current.wild_spot &&
+        item("wild_spot", "Freistehplatz", null, "ja")
+      ) {
+        fields.wild_spot = true;
+      }
       if (Object.keys(fields).length) {
         update("places", "places", match.id, current.version, fields);
       }
@@ -523,6 +530,7 @@ export function buildImport(
       verification_status: place.summary ? "researched" : "unverified",
       ...(place.summary ? research(place) : {}),
       ...(place.activity && { activity_kind: place.activity }),
+      ...(place.wild_spot && { wild_spot: true }),
     });
     insert("links", "trip_places", newId(), {
       trip_id: id,

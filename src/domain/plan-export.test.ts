@@ -77,6 +77,15 @@ describe("exportPlan", () => {
     expect(result.problems).toEqual([]);
   });
 
+  it("behält Freistehplätze", () => {
+    const { snapshot, tripId } = imported();
+    snapshot.places[0].wild_spot = true;
+    const { plan } = exportPlan(snapshot, tripId, categories)!;
+    const places = plan.places as Record<string, unknown>[];
+    expect(places.filter((p) => p.wild_spot === true)).toHaveLength(1);
+    expect(reimport(snapshot, tripId).items).toEqual([]);
+  });
+
   it("zeigt Lage und Einschätzung ohne Quelle nur zur Ansicht", () => {
     const { snapshot, tripId } = imported();
     snapshot.sources = [];

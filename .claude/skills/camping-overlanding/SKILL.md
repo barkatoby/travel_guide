@@ -28,6 +28,8 @@ Für jedes Land getrennt dokumentieren:
 
 Ohne amtliche Quelle lautet das Ergebnis `unknown`. Eine App oder ein Forum belegt keine Erlaubnis. Das ist eine Recherche, keine Rechtsberatung, und örtliche Schilder gehen vor.
 
+Die gezielte Suche nach Freistehplätzen übernimmt der Agent `.claude/agents/lagerfuchs.md`.
+
 ## Zusätzliche Felder
 
 ```json

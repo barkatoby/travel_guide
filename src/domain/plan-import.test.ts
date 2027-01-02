@@ -412,3 +412,29 @@ describe("Bestehende Reise", () => {
     });
   });
 });
+
+describe("Freistehplätze", () => {
+  const wild: PlanFile = {
+    ...example,
+    places: example.places.map((p) =>
+      p.ref === "see" ? { ...p, wild_spot: true } : p,
+    ),
+  };
+  const seeOf = (ops: Op[]) =>
+    of(ops, "places").filter((op) => op.fields.wild_spot !== undefined);
+
+  it("kennzeichnet nur den genannten neuen Ort", () => {
+    const marked = seeOf(run(nothing, {}, wild).ops);
+    expect(marked).toHaveLength(1);
+    expect(marked[0].fields).toMatchObject({ wild_spot: true });
+  });
+
+  it("ergänzt die Kennzeichnung bei einem vorhandenen Ort", () => {
+    const result = run(existing(), { tripId: "t1" }, wild);
+    expect(byKey(result, "place:see:wild_spot")).toMatchObject({
+      kind: "new",
+      after: "ja",
+    });
+    expect(seeOf(result.ops)[0].record_id).toBe("see");
+  });
+});

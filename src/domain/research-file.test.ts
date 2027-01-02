@@ -85,3 +85,12 @@ describe("Zeichen und Daten, die die Datenbank ablehnt", () => {
     expect(invalid).toHaveLength(1);
   });
 });
+
+describe("Freistehplatz in der Recherche-Datei", () => {
+  it("behält die Kennzeichnung", () => {
+    const { entries } = parseResearchFile(
+      file([{ ...entry, wild_spot: true }]),
+    );
+    expect(entries[0].wild_spot).toBe(true);
+  });
+});

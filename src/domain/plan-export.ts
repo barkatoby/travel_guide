@@ -82,6 +82,7 @@ export function exportPlan(
         confidence: sourced ? confidence(p.confidence) : null,
         rating: sourced ? p.research_rating : null,
         activity: p.activity_kind,
+        wild_spot: p.wild_spot ? true : null,
         sources: sourced
           ? evidence.map((s) => ({
               url: s.url,

@@ -17,5 +17,6 @@ export const FIELD_LABELS: Record<string, string> = {
   confidence: "Verlässlichkeit",
   research_rating: "Sterne der Einschätzung",
   activity_kind: "Art der Aktivität",
+  wild_spot: "Freistehplatz",
   verification_status: "Prüfstatus",
 };
